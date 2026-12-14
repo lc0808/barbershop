@@ -20,7 +20,15 @@ function clock(time: string): number {
 }
 
 /** Desktop: uma coluna por profissional sobre a grade de horas, com expediente, bloqueios e agendamentos. */
-export function DayColumns({ day, bookings }: { day: AdminDayResponse; bookings: AdminBookingView[] }) {
+export function DayColumns({
+  day,
+  bookings,
+  onSelect,
+}: {
+  day: AdminDayResponse;
+  bookings: AdminBookingView[];
+  onSelect: (id: string) => void;
+}) {
   const range = gridRange(
     day.professionals.map((professional) => professional.shifts),
     bookings,
@@ -115,6 +123,7 @@ export function DayColumns({ day, bookings }: { day: AdminDayResponse; bookings:
                   >
                     <BookingBlock
                       booking={booking}
+                      onSelect={() => onSelect(booking.id)}
                       timeZone={day.timeZone}
                       compact={place.height < FULL_CARD_MIN}
                       className="h-full"

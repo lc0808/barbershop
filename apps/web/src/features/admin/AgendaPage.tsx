@@ -1,6 +1,6 @@
 import type { StaffUserView } from '@barbershop/contracts';
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
 import { BTN_SECONDARY } from '../../components/ui/styles';
@@ -12,6 +12,7 @@ import { addDays, longDate, todayIn, weekdayLong } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { weekdayOf } from '@barbershop/core';
 import { AdminHeader } from './AdminHeader';
+import { BookingSheet, type BookingOutcome } from './BookingSheet';
 import { DayColumns } from './DayColumns';
 import { DayList } from './DayList';
 
@@ -25,6 +26,18 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
   const now = useNow();
   const [params, setParams] = useSearchParams();
   const [showCancelled, setShowCancelled] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<BookingOutcome | null>(null);
+  const queryClient = useQueryClient();
+  const closeSheet = useCallback(() => setSelectedId(null), []);
+  const finish = useCallback(
+    (outcome: BookingOutcome) => {
+      setSelectedId(null);
+      setNotice(outcome);
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'agenda'] });
+    },
+    [queryClient],
+  );
   const timeZone = business.data?.timeZone;
   const today = timeZone ? todayIn(timeZone, now) : undefined;
   const requested = params.get('data');
@@ -36,11 +49,15 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
   });
 
   /** Troca o dia mostrado, guardando-o na URL. */
-  const goTo = (next: string) => setParams(next === today ? {} : { data: next });
+  const goTo = (next: string) => {
+    setNotice(null);
+    setParams(next === today ? {} : { data: next });
+  };
 
   const bookings = agenda.data
     ? visibleBookings(agenda.data.bookings, { showCancelled, professionalId: null })
     : [];
+  const selected = agenda.data?.bookings.find((booking) => booking.id === selectedId);
   const active = agenda.data?.bookings.filter((booking) => booking.status !== 'cancelled').length ?? 0;
 
   return (
@@ -104,6 +121,23 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
             {errorMessage(agenda.error instanceof ApiError ? agenda.error.code : 'INTERNAL')}
           </p>
         )}
+        {notice && (
+          <p role="status" className="m-0 rounded-xl border border-open/30 bg-open/[0.08] p-3 text-[15px]">
+            {UI_MESSAGES.ADMIN.DONE[notice]}
+          </p>
+        )}
+        {agenda.data && selected && (
+          <BookingSheet
+            booking={selected}
+            timeZone={agenda.data.timeZone}
+            professionalName={
+              agenda.data.professionals.find((p) => p.id === selected.professionalId)?.name ?? ''
+            }
+            now={now}
+            onClose={closeSheet}
+            onDone={finish}
+          />
+        )}
         {agenda.data && (
           <>
             {bookings.length === 0 && (
@@ -111,8 +145,8 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
                 {UI_MESSAGES.ADMIN.EMPTY_DAY}
               </p>
             )}
-            <DayColumns day={agenda.data} bookings={bookings} />
-            <DayList day={agenda.data} bookings={bookings} user={user} />
+            <DayColumns day={agenda.data} bookings={bookings} onSelect={setSelectedId} />
+            <DayList day={agenda.data} bookings={bookings} user={user} onSelect={setSelectedId} />
           </>
         )}
       </main>

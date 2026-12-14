@@ -9,38 +9,44 @@ const TONE: Record<AdminBookingView['status'], string> = {
   cancelled: 'border-l-line bg-mist text-muted line-through',
 };
 
-/** Conteúdo de um agendamento na agenda: horário, cliente, serviços e status quando não é confirmado. */
+/** Cartão de um agendamento na agenda (horário, cliente, serviços e status); abre os detalhes ao tocar. */
 export function BookingBlock({
   booking,
   timeZone,
   professionalName,
   compact = false,
   className = '',
+  onSelect,
 }: {
   booking: AdminBookingView;
   timeZone: string;
   professionalName?: string | undefined;
   compact?: boolean;
   className?: string;
+  onSelect: () => void;
 }) {
   const details = [booking.services.map((service) => service.name).join(' + '), professionalName]
     .filter(Boolean)
     .join(' · ');
   if (compact)
     return (
-      <div
-        className={`flex items-center gap-2 overflow-hidden rounded-lg border border-line border-l-4 px-2.5 text-[13px] ${TONE[booking.status]} ${className}`}
+      <button
+        type="button"
+        onClick={onSelect}
+        className={`press flex w-full cursor-pointer items-center text-left text-ink gap-2 overflow-hidden rounded-lg border border-line border-l-4 px-2.5 text-[13px] ${TONE[booking.status]} ${className}`}
       >
         <span className="shrink-0 font-semibold tabular-nums">
           {timeRange(booking.startsAt, booking.endsAt, timeZone)}
         </span>
         <span className="truncate font-semibold">{booking.customer.name}</span>
         <span className="truncate text-muted">{details}</span>
-      </div>
+      </button>
     );
   return (
-    <div
-      className={`overflow-hidden rounded-lg border border-line border-l-4 px-3 py-2 ${TONE[booking.status]} ${className}`}
+    <button
+      type="button"
+      onClick={onSelect}
+      className={`press block w-full cursor-pointer overflow-hidden rounded-lg text-left text-ink border border-line border-l-4 px-3 py-2 ${TONE[booking.status]} ${className}`}
     >
       <p className="m-0 flex items-baseline justify-between gap-2 text-[13px] font-semibold tabular-nums">
         <span>{timeRange(booking.startsAt, booking.endsAt, timeZone)}</span>
@@ -52,6 +58,6 @@ export function BookingBlock({
       </p>
       <p className="m-0 truncate text-[15px] font-semibold">{booking.customer.name}</p>
       <p className="m-0 truncate text-[13px] text-muted">{details}</p>
-    </div>
+    </button>
   );
 }

@@ -24,10 +24,12 @@ export function DayList({
   day,
   bookings,
   user,
+  onSelect,
 }: {
   day: AdminDayResponse;
   bookings: AdminBookingView[];
   user: StaffUserView;
+  onSelect: (id: string) => void;
 }) {
   const [professionalId, setProfessionalId] = useState<string | null>(null);
   const names = new Map(day.professionals.map((professional) => [professional.id, professional.name]));
@@ -85,6 +87,7 @@ export function DayList({
             {entry.kind === 'booking' ? (
               <BookingBlock
                 booking={entry.booking}
+                onSelect={() => onSelect(entry.booking.id)}
                 timeZone={day.timeZone}
                 professionalName={showFilter ? names.get(entry.booking.professionalId) : undefined}
               />

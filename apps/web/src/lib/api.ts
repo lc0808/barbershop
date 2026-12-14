@@ -3,6 +3,7 @@ import type {
   CreateBookingBody,
   CreateBookingResponse,
   AdminDayResponse,
+  AdminBookingResponse,
   FaqResponse,
   LoginBody,
   SessionResponse,
@@ -92,6 +93,16 @@ export const api = {
   login: (body: LoginBody) => request<SessionResponse>('/admin/auth/login', { method: 'POST', body }),
   logout: () => request<null>('/admin/auth/logout', { method: 'POST', body: {} }),
   me: () => request<SessionResponse>('/admin/auth/me'),
+  cancelBooking: (id: string) =>
+    request<AdminBookingResponse>(`/admin/bookings/${encodeURIComponent(id)}/cancel`, {
+      method: 'POST',
+      body: {},
+    }),
+  setBookingStatus: (id: string, status: 'completed' | 'no_show') =>
+    request<AdminBookingResponse>(`/admin/bookings/${encodeURIComponent(id)}/status`, {
+      method: 'POST',
+      body: { status },
+    }),
   agenda: (date: string) =>
     request<AdminDayResponse>(`/admin/agenda?${new URLSearchParams({ date }).toString()}`),
 };
