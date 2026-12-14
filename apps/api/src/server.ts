@@ -21,6 +21,7 @@ async function main(): Promise<void> {
     logger,
     corsOrigins: env.CORS_ORIGIN,
     bookingRateLimit: { max: env.BOOKING_RATE_LIMIT_PER_MIN, timeWindowMs: 60_000 },
+    secureCookies: env.NODE_ENV === 'production',
   });
 
   const shutdown = (): void => {

@@ -20,6 +20,12 @@ export interface CreateBookingInput {
   customer: { name: string; phone: string; notes?: string | undefined };
 }
 
+export interface CreateOptions {
+  source: 'public' | 'staff';
+}
+
+const PUBLIC: CreateOptions = { source: 'public' };
+
 export interface CreatedBooking {
   booking: {
     id: string;
@@ -45,13 +51,14 @@ export class BookingService {
 
   /**
    * Confirma um agendamento: revalida o horário, escolhe o profissional e grava com garantia contra conflito.
+   * Feito pela equipe (`source: 'staff'`), ignora a antecedência mínima e o limite por telefone.
    *
    * @throws DomainError com INVALID_PHONE, SERVICE_NOT_FOUND, PROFESSIONAL_NOT_FOUND, SERVICE_NOT_OFFERED,
    *   SLOT_UNAVAILABLE, SLOT_TAKEN ou BOOKING_LIMIT_REACHED
    */
-  async create(input: CreateBookingInput): Promise<CreatedBooking> {
+  async create(input: CreateBookingInput, options: CreateOptions = PUBLIC): Promise<CreatedBooking> {
     try {
-      return await this.tryCreate(input);
+      return await this.tryCreate(input, options);
     } catch (error) {
       if (error instanceof DomainError) this.logger.warn({ reason: error.code }, 'Agendamento recusado');
       throw error;
@@ -59,7 +66,8 @@ export class BookingService {
   }
 
   /** Executa o fluxo de criação; erros de regra sobem para `create` registrar. */
-  private async tryCreate(input: CreateBookingInput): Promise<CreatedBooking> {
+  private async tryCreate(input: CreateBookingInput, options: CreateOptions): Promise<CreatedBooking> {
+    const staff = options.source === 'staff';
     const phone = normalizeBrazilianMobile(input.customer.phone);
     if (!phone) throw new DomainError('INVALID_PHONE');
 
@@ -68,13 +76,15 @@ export class BookingService {
       context,
       input.startsAt,
       input.professionalId === ANY_PROFESSIONAL,
+      undefined,
+      staff ? 0 : context.settings.leadTimeMin,
     );
     if (ordered.length === 0) throw new DomainError('SLOT_UNAVAILABLE');
 
     const manageToken = this.tokens.generate();
     const endsAt = input.startsAt + context.durationMin * MINUTE_MS;
     for (const professional of ordered) {
-      const saved = await this.tryInsert(professional, context, {
+      const saved = await this.tryInsert(professional, context, options.source, {
         phone,
         name: input.customer.name,
         notes: input.customer.notes ?? null,
@@ -89,6 +99,7 @@ export class BookingService {
           professionalId: professional.id,
           startsAt: input.startsAt,
           serviceCount: context.services.length,
+          source: options.source,
         },
         'Agendamento criado',
       );
@@ -115,6 +126,7 @@ export class BookingService {
   private async tryInsert(
     professional: ProfessionalRecord,
     context: BookingContext,
+    source: CreateOptions['source'],
     data: {
       phone: string;
       name: string;
@@ -132,11 +144,11 @@ export class BookingService {
         startsAt: data.startsAt,
         endsAt: data.endsAt,
         occupiedUntil: data.endsAt + context.settings.bufferMin * MINUTE_MS,
-        source: 'public',
+        source,
         notes: data.notes,
         manageTokenHash: data.tokenHash,
         createdAt: this.clock.now(),
-        phoneLimit: context.settings.maxActiveBookingsPerPhone,
+        phoneLimit: source === 'staff' ? null : context.settings.maxActiveBookingsPerPhone,
       });
     } catch (error) {
       if (error instanceof DomainError && error.code === 'SLOT_TAKEN') return null;

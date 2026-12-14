@@ -6,6 +6,8 @@ import type {
   ManagedBooking,
   NewBooking,
   NewSchedule,
+  StaffBookingRecord,
+  StaffBookingWriter,
 } from '../../application/ports.js';
 import type { Database } from './client.js';
 import { bookingServices, bookings, customers, professionals } from './schema.js';
@@ -23,7 +25,7 @@ function sqlState(error: unknown): string | undefined {
 }
 
 /** Gravação e consulta de agendamentos no Postgres. */
-export class BookingRepository implements BookingWriter {
+export class BookingRepository implements BookingWriter, StaffBookingWriter {
   /** Recebe a conexão Drizzle. */
   constructor(private readonly db: Database) {}
 
@@ -185,5 +187,50 @@ export class BookingRepository implements BookingWriter {
       if (sqlState(error) === EXCLUSION_VIOLATION) throw new DomainError('SLOT_TAKEN');
       throw error;
     }
+  }
+
+  /** Agendamento pelo id, com o necessário para as ações da equipe. */
+  async findForStaff(id: string): Promise<StaffBookingRecord | null> {
+    const [row] = await this.db
+      .select({
+        id: bookings.id,
+        professionalId: bookings.professionalId,
+        status: bookings.status,
+        startsAt: bookings.startsAt,
+      })
+      .from(bookings)
+      .where(eq(bookings.id, id));
+    if (!row) return null;
+    const items = await this.db
+      .select({
+        id: bookingServices.serviceId,
+        name: bookingServices.name,
+        durationMin: bookingServices.durationMin,
+        priceCents: bookingServices.priceCents,
+      })
+      .from(bookingServices)
+      .where(eq(bookingServices.bookingId, id))
+      .orderBy(asc(bookingServices.position));
+    return { ...row, services: items };
+  }
+
+  /** Cancela pela equipe; `false` se já não estava confirmado. */
+  async cancelByStaff(id: string): Promise<boolean> {
+    const updated = await this.db
+      .update(bookings)
+      .set({ status: 'cancelled', cancelledBy: 'staff' })
+      .where(and(eq(bookings.id, id), eq(bookings.status, 'confirmed')))
+      .returning({ id: bookings.id });
+    return updated.length > 0;
+  }
+
+  /** Marca concluído ou falta; `false` se já não estava confirmado. */
+  async markStatus(id: string, status: 'completed' | 'no_show'): Promise<boolean> {
+    const updated = await this.db
+      .update(bookings)
+      .set({ status })
+      .where(and(eq(bookings.id, id), eq(bookings.status, 'confirmed')))
+      .returning({ id: bookings.id });
+    return updated.length > 0;
   }
 }

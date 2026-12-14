@@ -107,3 +107,94 @@ export interface BookingWriter {
   cancel(bookingId: string): Promise<boolean>;
   reschedule(bookingId: string, schedule: NewSchedule): Promise<boolean>;
 }
+
+export type StaffRole = 'admin' | 'professional';
+
+/** Quem fez a requisição no painel: identifica o usuário e limita o que ele pode ver. */
+export interface Actor {
+  userId: string;
+  role: StaffRole;
+  professionalId: string | null;
+}
+
+export interface StaffUserRecord {
+  id: string;
+  email: string;
+  passwordHash: string;
+  role: StaffRole;
+  professionalId: string | null;
+  name: string;
+  active: boolean;
+}
+
+export interface StaffSessionRecord {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: number;
+  lastSeenAt: number;
+}
+
+/** Hash de senha lento e com sal (argon2id em produção). */
+export interface PasswordHasher {
+  hash(plain: string): Promise<string>;
+  verify(hash: string, plain: string): Promise<boolean>;
+}
+
+/** Usuários da equipe e suas sessões. */
+export interface StaffStore {
+  findUserByEmail(email: string): Promise<StaffUserRecord | null>;
+  findUserById(id: string): Promise<StaffUserRecord | null>;
+  createSession(session: Omit<StaffSessionRecord, 'id'>): Promise<void>;
+  findSession(tokenHash: string): Promise<StaffSessionRecord | null>;
+  touchSession(id: string, expiresAt: number, lastSeenAt: number): Promise<void>;
+  deleteSession(id: string): Promise<void>;
+  deleteUserSessions(userId: string): Promise<void>;
+}
+
+export interface AgendaProfessional {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  shifts: { start: string; end: string }[];
+  timeOff: { startsAt: number; endsAt: number; reason: string | null }[];
+}
+
+export interface AgendaBooking {
+  id: string;
+  professionalId: string;
+  startsAt: number;
+  endsAt: number;
+  status: BookingStatus;
+  source: 'public' | 'staff';
+  services: { id: string; name: string; priceCents: number }[];
+  customer: { name: string; phone: string };
+  notes: string | null;
+  cancelledBy: 'customer' | 'staff' | null;
+}
+
+/** Leitura da agenda de um dia para o painel (inclui dados do cliente: só para a equipe). */
+export interface AdminAgendaReader {
+  day(query: {
+    from: number;
+    to: number;
+    weekday: number;
+    professionalId: string | null;
+  }): Promise<{ professionals: AgendaProfessional[]; bookings: AgendaBooking[] }>;
+  booking(id: string): Promise<AgendaBooking | null>;
+}
+
+export interface StaffBookingRecord {
+  id: string;
+  professionalId: string;
+  status: BookingStatus;
+  startsAt: number;
+  services: ServiceRecord[];
+}
+
+/** Operações da equipe sobre um agendamento pelo id (o cliente usa o token). */
+export interface StaffBookingWriter {
+  findForStaff(id: string): Promise<StaffBookingRecord | null>;
+  cancelByStaff(id: string): Promise<boolean>;
+  markStatus(id: string, status: 'completed' | 'no_show'): Promise<boolean>;
+}

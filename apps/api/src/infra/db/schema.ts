@@ -8,6 +8,7 @@ import {
   integer,
   pgEnum,
   pgTable,
+  uniqueIndex,
   primaryKey,
   real,
   smallint,
@@ -204,4 +205,42 @@ export const bookingServices = pgTable(
     priceCents: integer('price_cents').notNull(),
   },
   (table) => [primaryKey({ columns: [table.bookingId, table.serviceId] })],
+);
+
+export const staffRole = pgEnum('staff_role', ['admin', 'professional']);
+
+export const staffUsers = pgTable(
+  'staff_users',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    email: text('email').notNull(),
+    passwordHash: text('password_hash').notNull(),
+    role: staffRole('role').notNull(),
+    professionalId: uuid('professional_id').references(() => professionals.id),
+    active: boolean('active').notNull().default(true),
+    createdAt: instant('created_at')
+      .notNull()
+      .default(sql`now()`),
+  },
+  (table) => [
+    uniqueIndex('staff_users_email_unique').on(sql`lower(${table.email})`),
+    check(
+      'staff_users_professional_link',
+      sql`(${table.role} = 'professional') = (${table.professionalId} IS NOT NULL)`,
+    ),
+  ],
+);
+
+export const staffSessions = pgTable(
+  'staff_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => staffUsers.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique(),
+    expiresAt: instant('expires_at').notNull(),
+    lastSeenAt: instant('last_seen_at').notNull(),
+  },
+  (table) => [index('staff_sessions_user_idx').on(table.userId)],
 );

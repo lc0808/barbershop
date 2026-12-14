@@ -1,4 +1,6 @@
+import type { PasswordHasher } from '../../application/ports.js';
 import type { Database } from './client.js';
+import { StaffRepository } from './StaffRepository.js';
 import {
   businessSettings,
   faqItems,
@@ -12,12 +14,20 @@ import {
 const WEEKDAYS = [2, 3, 4, 5];
 const SATURDAY = 6;
 
+export const DEV_ADMIN = { email: 'admin@demo.local', password: 'demo-admin-123' } as const;
+
+export interface SeedOptions {
+  hasher: PasswordHasher;
+  devAdmin: boolean;
+}
+
 /**
- * Popula uma barbearia de demonstração (3 profissionais, 5 serviços e 2 combos, expediente de terça a sábado com almoço).
+ * Popula uma barbearia de demonstração (3 profissionais, 5 serviços e 2 combos, expediente de terça a sábado com almoço)
+ * e, com `devAdmin`, o login de teste do painel. Nunca use `devAdmin` em produção.
  *
  * @returns `false` se o banco já tinha um estabelecimento configurado e nada foi alterado
  */
-export async function seedDemo(db: Database): Promise<boolean> {
+export async function seedDemo(db: Database, options: SeedOptions): Promise<boolean> {
   const existing = await db.select({ id: businessSettings.id }).from(businessSettings);
   if (existing.length > 0) return false;
 
@@ -218,5 +228,7 @@ export async function seedDemo(db: Database): Promise<boolean> {
       ]),
     );
   });
+  if (options.devAdmin)
+    await new StaffRepository(db).upsertAdmin(DEV_ADMIN.email, await options.hasher.hash(DEV_ADMIN.password));
   return true;
 }

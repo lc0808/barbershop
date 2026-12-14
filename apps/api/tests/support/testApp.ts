@@ -10,7 +10,9 @@ import {
   workingHours,
 } from '../../src/infra/db/schema.js';
 import { createLogger } from '../../src/infra/logger.js';
-import { FakeClock } from './fakes.js';
+import { FakeClock, FakeHasher } from './fakes.js';
+
+export const SITE_ORIGIN = 'http://localhost:5173';
 import { ANA, BEARD, BRUNO, CUT, at } from './scenario.js';
 
 export interface TestApp {
@@ -51,7 +53,7 @@ export async function seedScenario(db: Database): Promise<void> {
  * Usa um PGlite novo, a menos que outro banco (ex.: Postgres real) seja informado.
  */
 export async function createTestApp(
-  options: { rateLimitMax?: number; database?: DatabaseHandle } = {},
+  options: { rateLimitMax?: number; loginRateLimitMax?: number; database?: DatabaseHandle } = {},
 ): Promise<TestApp> {
   const database = options.database ?? (await openPglite());
   await seedScenario(database.db);
@@ -68,6 +70,9 @@ export async function createTestApp(
     clock,
     logger: createLogger({ level: 'info', destination }),
     bookingRateLimit: { max: options.rateLimitMax ?? 1000, timeWindowMs: 60_000 },
+    loginRateLimit: { max: options.loginRateLimitMax ?? 1000, timeWindowMs: 60_000 },
+    corsOrigins: [SITE_ORIGIN],
+    passwordHasher: new FakeHasher(),
   });
   await app.ready();
   return {

@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
+    "admin:create": "tsx --conditions=@barbershop/source src/scripts/adminCreate.ts",
     "db:seed": "tsx --conditions=@barbershop/source src/scripts/seed.ts",
     "e2e:serve": "tsx --conditions=@barbershop/source src/scripts/e2eServe.ts"
   },
@@ -17,8 +18,10 @@
     "@barbershop/contracts": "workspace:*",
     "@barbershop/core": "workspace:*",
     "@electric-sql/pglite": "^0.6.3",
+    "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
     "@fastify/rate-limit": "^11.3.0",
+    "@node-rs/argon2": "^2.2.2",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.9",
     "pino": "^10.4.0",

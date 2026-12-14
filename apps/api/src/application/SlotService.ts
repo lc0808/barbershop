@@ -122,23 +122,19 @@ export class SlotService {
   /**
    * Candidatos do contexto que estão livres no horário pedido, na ordem de preferência: com "qualquer",
    * menos agendamentos no dia primeiro (empate pela ordem de cadastro); com profissional definido, só ele.
+   * A antecedência mínima é a do estabelecimento, a menos que outra seja informada (a equipe usa zero).
    */
   async freeCandidatesAt(
     context: BookingContext,
     startsAt: Instant,
     byLoad: boolean,
     excludeBookingId?: string,
+    leadTimeMin: number = context.settings.leadTimeMin,
   ): Promise<ProfessionalRecord[]> {
     const date = localDateOf(startsAt, context.settings.timeZone);
     const free: ProfessionalRecord[] = [];
     for (const professional of context.candidates) {
-      const starts = await this.slotsFor(
-        professional.id,
-        date,
-        context,
-        context.settings.leadTimeMin,
-        excludeBookingId,
-      );
+      const starts = await this.slotsFor(professional.id, date, context, leadTimeMin, excludeBookingId);
       if (starts.includes(startsAt)) free.push(professional);
     }
     if (!byLoad) return free;

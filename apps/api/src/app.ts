@@ -1,18 +1,26 @@
+import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
+import { AdminAgendaService } from './application/AdminAgendaService.js';
+import { AdminBookingService } from './application/AdminBookingService.js';
+import { AuthService } from './application/AuthService.js';
 import { BookingService } from './application/BookingService.js';
 import { CatalogService } from './application/CatalogService.js';
 import { ManageBookingService } from './application/ManageBookingService.js';
-import type { Clock, TokenService } from './application/ports.js';
+import type { Clock, PasswordHasher, TokenService } from './application/ports.js';
 import { SlotService } from './application/SlotService.js';
+import { registerAdminRoutes } from './http/adminRoutes.js';
 import { registerCatalogRoutes } from './http/catalogRoutes.js';
 import { handleError, sendError } from './http/errors.js';
 import { registerPublicRoutes } from './http/publicRoutes.js';
 import { BookingRepository } from './infra/db/BookingRepository.js';
+import { Argon2Hasher } from './infra/argon2.js';
+import { AdminAgendaRepository } from './infra/db/AdminAgendaRepository.js';
 import { CatalogRepository } from './infra/db/CatalogRepository.js';
 import type { Database } from './infra/db/client.js';
 import { ScheduleRepository } from './infra/db/ScheduleRepository.js';
+import { StaffRepository } from './infra/db/StaffRepository.js';
 import { CryptoTokens, SystemClock } from './infra/system.js';
 
 export interface AppDependencies {
@@ -22,6 +30,9 @@ export interface AppDependencies {
   tokens?: TokenService;
   corsOrigins?: string[];
   bookingRateLimit?: { max: number; timeWindowMs: number };
+  loginRateLimit?: { max: number; timeWindowMs: number };
+  passwordHasher?: PasswordHasher;
+  secureCookies?: boolean;
 }
 
 /**
@@ -38,6 +49,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
   const manage = new ManageBookingService(schedule, writer, slots, clock, tokens, app.log);
 
   void app.register(cors, { origin: deps.corsOrigins ?? false });
+  void app.register(cookie);
   void app.register(rateLimit, { global: false });
 
   app.setErrorHandler(handleError);
@@ -56,6 +68,33 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
       tokens,
       clock,
       bookingRateLimit: deps.bookingRateLimit ?? { max: 10, timeWindowMs: 60_000 },
+    });
+  });
+  const agendaReader = new AdminAgendaRepository(deps.db);
+  const auth = new AuthService(
+    new StaffRepository(deps.db),
+    deps.passwordHasher ?? new Argon2Hasher(),
+    tokens,
+    clock,
+    app.log,
+  );
+  void app.register(async (scope) => {
+    registerAdminRoutes(scope, {
+      auth,
+      agenda: new AdminAgendaService(agendaReader, schedule),
+      bookings: new AdminBookingService(
+        bookings,
+        writer,
+        writer,
+        agendaReader,
+        schedule,
+        slots,
+        clock,
+        app.log,
+      ),
+      allowedOrigins: deps.corsOrigins ?? [],
+      secureCookies: deps.secureCookies ?? false,
+      loginRateLimit: deps.loginRateLimit ?? { max: 5, timeWindowMs: 60_000 },
     });
   });
 

@@ -1,3 +1,4 @@
+import { Argon2Hasher } from '../infra/argon2.js';
 import { mkdir, rm } from 'node:fs/promises';
 import { loadEnv } from '../config/env.js';
 import { openPglite } from '../infra/db/client.js';
@@ -10,7 +11,7 @@ async function main(): Promise<void> {
   await rm(env.PGLITE_DATA_DIR, { recursive: true, force: true });
   await mkdir(env.PGLITE_DATA_DIR, { recursive: true });
   const database = await openPglite(env.PGLITE_DATA_DIR);
-  await seedDemo(database.db);
+  await seedDemo(database.db, { hasher: new Argon2Hasher(), devAdmin: true });
   await database.close();
   await import('../server.js');
 }

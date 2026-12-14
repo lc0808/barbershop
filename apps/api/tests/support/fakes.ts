@@ -11,7 +11,11 @@ import type {
   NewSchedule,
   ProfessionalRecord,
   ScheduleReader,
+  PasswordHasher,
   ServiceRecord,
+  StaffSessionRecord,
+  StaffStore,
+  StaffUserRecord,
   TokenService,
 } from '../../src/application/ports.js';
 
@@ -183,5 +187,78 @@ export class FakeSchedule implements ScheduleReader, BookingWriter {
     booking.startsAt = schedule.startsAt;
     booking.endsAt = schedule.endsAt;
     return true;
+  }
+}
+
+/** Hash de senha de teste: legível e contando as conferências. */
+export class FakeHasher implements PasswordHasher {
+  verifyCalls = 0;
+
+  /** Prefixa a senha, para ser fácil de conferir. */
+  async hash(plain: string): Promise<string> {
+    return `hashed:${plain}`;
+  }
+
+  /** Compara com o prefixo e conta a chamada. */
+  async verify(hash: string, plain: string): Promise<boolean> {
+    this.verifyCalls += 1;
+    return hash === `hashed:${plain}`;
+  }
+}
+
+/** Equipe e sessões em memória. */
+export class MemoryStaffStore implements StaffStore {
+  readonly users: StaffUserRecord[] = [];
+  sessions: StaffSessionRecord[] = [];
+  private counter = 0;
+
+  /** Cadastra um usuário com padrões de teste nos campos omitidos. */
+  addUser(
+    user: Pick<StaffUserRecord, 'id' | 'email' | 'passwordHash' | 'role'> & Partial<StaffUserRecord>,
+  ): void {
+    this.users.push({ professionalId: null, name: 'Dono', active: true, ...user });
+  }
+
+  /** Desativa o usuário, como faria o admin no painel. */
+  deactivate(id: string): void {
+    for (const user of this.users) if (user.id === id) user.active = false;
+  }
+
+  /** Busca pelo e-mail exato. */
+  async findUserByEmail(email: string): Promise<StaffUserRecord | null> {
+    return this.users.find((user) => user.email === email) ?? null;
+  }
+
+  /** Busca pelo id. */
+  async findUserById(id: string): Promise<StaffUserRecord | null> {
+    return this.users.find((user) => user.id === id) ?? null;
+  }
+
+  /** Grava a sessão com id sequencial. */
+  async createSession(session: Omit<StaffSessionRecord, 'id'>): Promise<void> {
+    this.counter += 1;
+    this.sessions.push({ id: `s${this.counter}`, ...session });
+  }
+
+  /** Busca pelo hash do token. */
+  async findSession(tokenHash: string): Promise<StaffSessionRecord | null> {
+    return this.sessions.find((session) => session.tokenHash === tokenHash) ?? null;
+  }
+
+  /** Atualiza validade e último uso. */
+  async touchSession(id: string, expiresAt: number, lastSeenAt: number): Promise<void> {
+    this.sessions = this.sessions.map((session) =>
+      session.id === id ? { ...session, expiresAt, lastSeenAt } : session,
+    );
+  }
+
+  /** Remove uma sessão. */
+  async deleteSession(id: string): Promise<void> {
+    this.sessions = this.sessions.filter((session) => session.id !== id);
+  }
+
+  /** Remove todas as sessões do usuário. */
+  async deleteUserSessions(userId: string): Promise<void> {
+    this.sessions = this.sessions.filter((session) => session.userId !== userId);
   }
 }
