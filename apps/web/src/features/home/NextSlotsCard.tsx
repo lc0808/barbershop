@@ -8,11 +8,11 @@ import { formatPrice } from '../../lib/format';
 import { useNextSlots } from '../../lib/queries';
 import { formatTime, longDate, longDateOf, todayIn, weekdayLong } from '../../lib/time';
 import { Avatar } from '../../components/ui/Avatar';
+import { ChipScroller } from '../../components/ui/ChipScroller';
 import { SlotPreviewDialog, type SlotPreview } from './SlotPreviewDialog';
 import { weekdayOf } from '@barbershop/core';
 
 const VISIBLE = 4;
-const TABS = 4;
 const STAGGER_MS = [0, 50, 90, 120];
 
 interface NextSlotsCardProps {
@@ -48,12 +48,13 @@ export function NextSlotsCard({ business, services, professionals, now }: NextSl
         </h2>
         {next.data ? <span className="text-sm text-muted">{dayLabel}</span> : null}
       </div>
-      <div
+      <ChipScroller
         role="group"
         aria-label={UI_MESSAGES.HOME.SERVICE_FILTER}
-        className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 sm:-mx-7 sm:px-7"
+        activeKey={serviceId}
+        className="mt-4"
       >
-        {services.slice(0, TABS).map((item) => (
+        {services.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -64,7 +65,7 @@ export function NextSlotsCard({ business, services, professionals, now }: NextSl
             {item.name}
           </button>
         ))}
-      </div>
+      </ChipScroller>
       <div className="mt-4 min-h-[232px] border-t border-line">
         {next.isPending ? (
           <p className="m-0 py-5 text-[15px] text-muted">{UI_MESSAGES.HOME.LOADING}</p>

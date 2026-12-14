@@ -1,0 +1,94 @@
+spec: auth-and-day-agenda
+module: admin
+status: approved
+description: >
+  Fase (a) do painel da equipe: login por e-mail e senha, sessão em cookie e agenda do dia.
+  Admin vê e mexe em tudo; profissional só na própria agenda. A equipe cria agendamentos
+  (cliente que ligou ou chegou), cancela, remarca e marca concluído ou faltou.
+
+decisions:
+  - painel em /painel no mesmo site; o front chama /api, que a Vercel repassa para a API (rewrite), para o cookie de sessão ser do mesmo site (Safari bloqueia cookie de terceiros)
+  - primeiro admin por comando (pnpm --filter api admin:create, pede e-mail e senha); o mesmo comando redefine a senha de um admin existente
+  - seed de desenvolvimento cria admin de teste (admin@demo.local / demo-admin-123) só quando NODE_ENV != production
+  - sessão de 14 dias renovada a cada uso, guardada no banco (só o hash do token), com "sair de todos os aparelhos"
+  - login de profissional é opcional; o admin cria, desativa e redefine a senha dos acessos
+  - equipe vê o telefone completo do cliente e tem atalho para o WhatsApp; rotas públicas continuam sem dados de cliente
+  - agenda do dia: colunas por profissional no desktop; lista por horário com troca de profissional no celular
+
+data:
+  staff_users: 'id, email (único, minúsculo), password_hash (argon2id), role admin|professional, professional_id (obrigatório se professional), active, created_at'
+  staff_sessions: 'id, user_id, token_hash (sha-256, único), expires_at, created_at, last_used_at'
+
+endpoints:
+  login:
+    method: POST
+    path: /admin/auth/login
+    body: '{ email, password }'
+    response_200: '{ user: { id, email, role, professionalId: uuid | null, name } }   # Set-Cookie: sid (httpOnly, Secure, SameSite=Lax, Path=/, 14 dias)'
+    errors: [VALIDATION (400), INVALID_CREDENTIALS (401), RATE_LIMITED (429)]
+  logout:
+    method: POST
+    path: /admin/auth/logout
+    query: 'all=1 encerra todas as sessões do usuário'
+    response_204: apaga o cookie
+  me:
+    method: GET
+    path: /admin/auth/me
+    response_200: '{ user }'
+    errors: [UNAUTHENTICATED (401)]
+  day:
+    method: GET
+    path: /admin/agenda
+    query: 'date=YYYY-MM-DD (fuso do estabelecimento); professionalId opcional (admin)'
+    response_200: |
+      {
+        date, timeZone,
+        professionals: Array<{ id, name, photoUrl, shifts: Array<{ start: "HH:mm", end: "HH:mm" }>, timeOff: Array<{ startsAt, endsAt, reason }> }>,
+        bookings: Array<{ id, professionalId, startsAt, endsAt, status, source, services: Array<{ id, name }>, priceCents,
+                          customer: { name, phone }, notes, cancelledBy }>
+      }
+    rules: 'profissional só recebe a própria coluna; cancelados vêm por último no dia e o front os esconde por padrão'
+  create:
+    method: POST
+    path: /admin/bookings
+    body: '{ serviceIds, professionalId, startsAt, customer: { name, phone }, notes? }'
+    rules: 'ignora antecedência mínima e o limite por telefone; respeita expediente, bloqueios e nunca sobreposição (SLOT_TAKEN); source = staff'
+  cancel:
+    method: POST
+    path: /admin/bookings/:id/cancel
+    rules: 'cancelledBy = staff; só confirmed'
+  reschedule:
+    method: POST
+    path: /admin/bookings/:id/reschedule
+    body: '{ startsAt, professionalId? }'
+    rules: 'mesmas regras do create; só confirmed'
+  status:
+    method: POST
+    path: /admin/bookings/:id/status
+    body: "{ status: 'completed' | 'no_show' }"
+    rules: 'só confirmed e já iniciado (NOT_STARTED se ainda não começou)'
+
+authorization:
+  - todas as rotas /admin/* exigem sessão válida (UNAUTHENTICATED 401), checado no caso de uso
+  - profissional só lê e altera agendamentos da própria agenda (FORBIDDEN 403); criar/remarcar para outro profissional → FORBIDDEN
+  - usuário desativado perde as sessões na hora
+
+security:
+  - rate limit no login (5 tentativas por minuto por IP e por e-mail)
+  - mesma mensagem e tempo parecido para e-mail inexistente e senha errada
+  - cookie httpOnly, Secure (fora de dev), SameSite=Lax; mudanças exigem header Origin do próprio site (CSRF)
+  - logs: login ok/falho (sem e-mail completo, sem senha), criar/cancelar/remarcar/status pela equipe; nunca telefone ou nome completo
+
+web:
+  - /painel/entrar (login), /painel (agenda do dia, hoje por padrão), navegação de dias e "hoje"
+  - desktop: colunas por profissional com a grade de horas, faixas de expediente, bloqueios e cartões de agendamento
+  - celular: seletor de profissional e lista por horário; botão fixo "Novo agendamento"
+  - cartão abre detalhes: serviços, valor, cliente com WhatsApp, observação, ações (concluído, faltou, remarcar, cancelar) conforme o status
+  - novo agendamento: serviços, profissional, horário livre (reusa o cálculo de horários), nome e WhatsApp
+  - sessão expirada volta para o login mantendo a página de destino
+
+definition_of_done:
+  - unit: hash e verificação de senha, expiração e renovação da sessão
+  - integração: login/logout/me, rate limit, rotas sem sessão → 401, profissional vendo só a própria agenda (403 nas outras), criar com sobreposição → SLOT_TAKEN, status só após o início, cancelar/remarcar só confirmed
+  - E2E: login no celular e no desktop, criar agendamento pelo painel e marcar concluído; layout sem rolagem horizontal e axe em 360, 768 e 1440 px
+  - docs/api.md, docs/personalizacao.md (criar admin) e changelog

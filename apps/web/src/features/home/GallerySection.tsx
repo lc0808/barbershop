@@ -1,6 +1,7 @@
 import type { CatalogProfessionalView, GalleryPhotoView } from '@barbershop/contracts';
 import { useCallback, useState } from 'react';
 import { UI_MESSAGES } from '../../app/messages';
+import { ChipScroller } from '../../components/ui/ChipScroller';
 import { WRAP } from '../../components/ui/styles';
 import { GalleryViewer } from './GalleryViewer';
 
@@ -40,20 +41,23 @@ export function GallerySection({
         {UI_MESSAGES.HOME.WORKS}
       </h2>
       <p className="m-0 mt-4 max-w-[52ch] text-[17px] text-muted">{UI_MESSAGES.HOME.WORKS_LEAD}</p>
-      <div className="no-scrollbar -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-        <div role="group" aria-label={UI_MESSAGES.HOME.WORKS_FILTER} className="flex gap-2">
-          {[null, ...styles].map((item) => (
-            <button
-              key={item ?? 'all'}
-              type="button"
-              aria-pressed={style === item}
-              onClick={() => setStyle(item)}
-              className={CHIP}
-            >
-              {item ?? UI_MESSAGES.HOME.WORKS_ALL}
-            </button>
-          ))}
-        </div>
+      <ChipScroller
+        role="group"
+        aria-label={UI_MESSAGES.HOME.WORKS_FILTER}
+        activeKey={`${style}-${professionalId}`}
+        className="mt-8 sm:flex-wrap"
+      >
+        {[null, ...styles].map((item) => (
+          <button
+            key={item ?? 'all'}
+            type="button"
+            aria-pressed={style === item}
+            onClick={() => setStyle(item)}
+            className={CHIP}
+          >
+            {item ?? UI_MESSAGES.HOME.WORKS_ALL}
+          </button>
+        ))}
         {filteredName ? (
           <button
             type="button"
@@ -67,7 +71,7 @@ export function GallerySection({
             </span>
           </button>
         ) : null}
-      </div>
+      </ChipScroller>
       <ul className="m-0 mt-6 grid list-none grid-cols-2 gap-2 p-0 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
         {visible.map((photo, index) => (
           <li key={photo.id} className="rise" style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}>

@@ -181,3 +181,16 @@
     opacity: 0;
   }
 }
+
+.chip-scroller > * {
+  scroll-snap-align: start;
+}
+.chip-scroller[data-fade-start] {
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+.chip-scroller[data-fade-end] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.chip-scroller[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}

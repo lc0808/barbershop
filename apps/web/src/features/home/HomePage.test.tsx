@@ -485,4 +485,27 @@ describe('HomePage', () => {
     await screen.findByText('Aberto agora, fecha às 19:00');
     expect(screen.queryByText(/avaliações no Google/)).not.toBeInTheDocument();
   });
+
+  it('oferece todos os serviços nos próximos horários', async () => {
+    // Arrange
+    const extra = ['Sobrancelha', 'Pigmentação', 'Hidratação', 'Luzes'].map((name, index) => ({
+      ...services.services[0],
+      id: `c0000000-0000-4000-8000-00000000010${index}`,
+      name,
+    }));
+    server.use(
+      http.get(`${API_URL}/public/services`, () =>
+        HttpResponse.json({ services: [...services.services, ...extra, COMBO_SERVICE] }),
+      ),
+    );
+
+    // Act
+    renderRoute(<HomePage />);
+
+    // Assert
+    const card = await screen.findByRole('region', { name: 'Próximos horários' });
+    const filters = await within(card).findByRole('group', { name: 'Serviço' });
+    await within(filters).findByRole('button', { name: 'Corte + barba' });
+    expect(within(filters).getAllByRole('button')).toHaveLength(7);
+  });
 });

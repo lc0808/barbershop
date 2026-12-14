@@ -1,5 +1,6 @@
 import type { CatalogServiceView } from '@barbershop/contracts';
 import { UI_MESSAGES } from '../../app/messages';
+import { ChipScroller } from '../../components/ui/ChipScroller';
 import { PANEL, WRAP } from '../../components/ui/styles';
 import { groupByCategory } from '../../lib/catalog';
 import { formatPrice } from '../../lib/format';
@@ -33,7 +34,10 @@ export function ServicesSection({
           <p className="m-0 mt-4 max-w-[36ch] text-[17px] text-muted">{UI_MESSAGES.HOME.SERVICES_LEAD}</p>
           {named.length > 1 ? (
             <nav aria-label={UI_MESSAGES.HOME.SERVICES_INDEX} className="mt-6 lg:mt-8">
-              <ul className="no-scrollbar -mx-4 m-0 flex list-none gap-2 overflow-x-auto px-4 lg:mx-0 lg:block lg:overflow-visible lg:border-t lg:border-line lg:px-0">
+              <ChipScroller
+                as="ul"
+                className="m-0 list-none p-0 lg:block lg:overflow-visible lg:border-t lg:border-line lg:[mask-image:none]"
+              >
                 {groups.map((group, index) =>
                   group.name ? (
                     <li key={group.name} className="shrink-0">
@@ -52,7 +56,7 @@ export function ServicesSection({
                     </li>
                   ) : null,
                 )}
-              </ul>
+              </ChipScroller>
             </nav>
           ) : null}
           {image ? (
