@@ -5,6 +5,7 @@ import type {
   ProfessionalsResponse,
   ServicesResponse,
 } from '@barbershop/contracts';
+import { AMENITIES, PAYMENT_METHODS } from '@barbershop/contracts';
 import { mergeOpeningHours, type WeeklyShift } from '@barbershop/core';
 
 export interface BusinessProfile {
@@ -21,6 +22,18 @@ export interface BusinessProfile {
   heroImageUrl: string | null;
   servicesImageUrl: string | null;
   placeImageUrl: string | null;
+  addressReference: string | null;
+  parking: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  paymentMethods: string[];
+  amenities: string[];
+  lateToleranceMin: number | null;
+}
+
+/** Valores conhecidos de `allowed` presentes em `values`, na ordem de `allowed`. */
+function known<T extends string>(allowed: readonly T[], values: string[]): T[] {
+  return allowed.filter((item) => values.includes(item));
 }
 
 export interface CatalogProfessional {
@@ -79,12 +92,22 @@ export class CatalogService {
         services: profile.servicesImageUrl,
         place: profile.placeImageUrl,
       },
+      location: {
+        reference: profile.addressReference,
+        parking: profile.parking,
+        ...(profile.latitude !== null && profile.longitude !== null
+          ? { latitude: profile.latitude, longitude: profile.longitude }
+          : { latitude: null, longitude: null }),
+      },
+      paymentMethods: known(PAYMENT_METHODS, profile.paymentMethods),
+      amenities: known(AMENITIES, profile.amenities),
       openingHours: mergeOpeningHours(shifts),
       booking: {
         slotStepMin: profile.slotStepMin,
         leadTimeMin: profile.leadTimeMin,
         horizonDays: profile.horizonDays,
         changeCutoffMin: profile.changeCutoffMin,
+        lateToleranceMin: profile.lateToleranceMin,
       },
     };
   }

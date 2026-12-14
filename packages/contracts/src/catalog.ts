@@ -1,3 +1,9 @@
+export const PAYMENT_METHODS = ['pix', 'credit', 'debit', 'cash'] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+export const AMENITIES = ['wifi', 'coffee', 'beer', 'ac', 'accessible', 'kids', 'tv', 'games'] as const;
+export type Amenity = (typeof AMENITIES)[number];
+
 export interface OpeningHoursView {
   weekday: number;
   open: string;
@@ -10,8 +16,22 @@ export interface BusinessResponse {
   address: { line: string | null; city: string | null };
   contacts: { whatsapp: string | null; instagram: string | null };
   images: { hero: string | null; services: string | null; place: string | null };
+  location: {
+    reference: string | null;
+    parking: string | null;
+    latitude: number | null;
+    longitude: number | null;
+  };
+  paymentMethods: PaymentMethod[];
+  amenities: Amenity[];
   openingHours: OpeningHoursView[];
-  booking: { slotStepMin: number; leadTimeMin: number; horizonDays: number; changeCutoffMin: number };
+  booking: {
+    slotStepMin: number;
+    leadTimeMin: number;
+    horizonDays: number;
+    changeCutoffMin: number;
+    lateToleranceMin: number | null;
+  };
 }
 
 export interface CatalogServiceView {

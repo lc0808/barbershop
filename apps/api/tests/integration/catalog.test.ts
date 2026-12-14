@@ -33,6 +33,13 @@ describe('GET /public/business', () => {
       heroImageUrl: '/media/hero.jpg',
       servicesImageUrl: '/media/tools.jpg',
       placeImageUrl: '/media/place.jpg',
+      addressReference: 'Ao lado da padaria',
+      parking: 'Vagas na rua',
+      latitude: -23.55,
+      longitude: -46.63,
+      paymentMethods: ['cash', 'pix', 'bitcoin'],
+      amenities: ['coffee', 'wifi'],
+      lateToleranceMin: 10,
     });
     await ctx.db.insert(workingHours).values([
       { professionalId: ANA, weekday: 2, startTime: '13:00', endTime: '19:00' },
@@ -55,7 +62,21 @@ describe('GET /public/business', () => {
         { weekday: 2, open: '09:00', close: '19:00' },
         { weekday: 6, open: '08:00', close: '12:00' },
       ],
-      booking: { slotStepMin: 15, leadTimeMin: 60, horizonDays: 30, changeCutoffMin: 120 },
+      location: {
+        reference: 'Ao lado da padaria',
+        parking: 'Vagas na rua',
+        latitude: -23.55,
+        longitude: -46.63,
+      },
+      paymentMethods: ['pix', 'cash'],
+      amenities: ['wifi', 'coffee'],
+      booking: {
+        slotStepMin: 15,
+        leadTimeMin: 60,
+        horizonDays: 30,
+        changeCutoffMin: 120,
+        lateToleranceMin: 10,
+      },
     });
   });
 
@@ -75,6 +96,22 @@ describe('GET /public/business', () => {
     expect(body.address).toEqual({ line: null, city: null });
     expect(body.contacts).toEqual({ whatsapp: null, instagram: null });
     expect(body.images).toEqual({ hero: null, services: null, place: null });
+    expect(body.location).toEqual({ reference: null, parking: null, latitude: null, longitude: null });
+    expect(body.paymentMethods).toEqual([]);
+    expect(body.amenities).toEqual([]);
+    expect(body.booking.lateToleranceMin).toBeNull();
+  });
+
+  it('descarta coordenada incompleta', async () => {
+    // Arrange
+    ctx = await createTestApp();
+    await ctx.db.update(businessSettings).set({ latitude: -23.55 });
+
+    // Act
+    const body = (await get('/public/business')).json();
+
+    // Assert
+    expect(body.location).toMatchObject({ latitude: null, longitude: null });
   });
 });
 

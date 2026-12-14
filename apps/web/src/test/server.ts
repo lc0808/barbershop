@@ -22,11 +22,20 @@ export const business: BusinessResponse = {
   address: { line: 'Rua A, 10', city: 'São Paulo' },
   contacts: { whatsapp: '+5511987654321', instagram: 'barbeariateste' },
   images: { hero: null, services: null, place: null },
+  location: { reference: null, parking: null, latitude: null, longitude: null },
+  paymentMethods: [],
+  amenities: [],
   openingHours: [
     { weekday: 2, open: '09:00', close: '19:00' },
     { weekday: 6, open: '09:00', close: '14:00' },
   ],
-  booking: { slotStepMin: 15, leadTimeMin: 60, horizonDays: 30, changeCutoffMin: 120 },
+  booking: {
+    slotStepMin: 15,
+    leadTimeMin: 60,
+    horizonDays: 30,
+    changeCutoffMin: 120,
+    lateToleranceMin: null,
+  },
 };
 
 export const services: ServicesResponse = {

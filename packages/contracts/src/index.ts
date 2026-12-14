@@ -20,7 +20,10 @@ export type {
   RescheduleBody,
   SlotView,
 } from './booking.js';
+export { AMENITIES, PAYMENT_METHODS } from './catalog.js';
 export type {
+  Amenity,
+  PaymentMethod,
   BusinessResponse,
   CatalogProfessionalView,
   CatalogServiceView,

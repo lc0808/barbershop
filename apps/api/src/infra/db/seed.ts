@@ -29,6 +29,13 @@ export async function seedDemo(db: Database): Promise<boolean> {
       heroImageUrl: '/demo/hero.jpg',
       servicesImageUrl: '/demo/tools.jpg',
       placeImageUrl: '/demo/place.jpg',
+      addressReference: '[Ponto de referência]',
+      parking: 'Vagas na rua e estacionamento pago a 50 m',
+      latitude: -23.5505,
+      longitude: -46.6333,
+      paymentMethods: ['pix', 'credit', 'debit', 'cash'],
+      amenities: ['wifi', 'coffee', 'ac', 'accessible'],
+      lateToleranceMin: 10,
     });
     const singles = await tx
       .insert(services)

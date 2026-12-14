@@ -43,10 +43,26 @@ Dados do estabelecimento (cache 60 s). `openingHours` resume os expedientes da e
   "address": { "line": "Rua A, 10", "city": "São Paulo" },
   "contacts": { "whatsapp": "+5511987654321", "instagram": "barbearia" },
   "images": { "hero": "/demo/hero.jpg", "services": "/demo/tools.jpg", "place": "/demo/place.jpg" },
+  "location": {
+    "reference": "Ao lado da padaria",
+    "parking": "Vagas na rua",
+    "latitude": -23.5505,
+    "longitude": -46.6333
+  },
+  "paymentMethods": ["pix", "credit", "debit", "cash"],
+  "amenities": ["wifi", "coffee", "ac", "accessible"],
   "openingHours": [{ "weekday": 2, "open": "09:00", "close": "19:00" }],
-  "booking": { "slotStepMin": 15, "leadTimeMin": 60, "horizonDays": 30, "changeCutoffMin": 120 }
+  "booking": {
+    "slotStepMin": 15,
+    "leadTimeMin": 60,
+    "horizonDays": 30,
+    "changeCutoffMin": 120,
+    "lateToleranceMin": 10
+  }
 }
 ```
+
+`paymentMethods` aceita `pix`, `credit`, `debit` e `cash`; `amenities` aceita `wifi`, `coffee`, `beer`, `ac`, `accessible`, `kids`, `tv` e `games` (valores desconhecidos no banco são ignorados, na ordem dessas listas). `latitude` e `longitude` vêm juntas ou as duas `null`. `lateToleranceMin` é a tolerância de atraso em minutos, ou `null`.
 
 Campos de endereço e contato podem ser `null`.
 

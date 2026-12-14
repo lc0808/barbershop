@@ -50,6 +50,13 @@
       "when": 1797277600901,
       "tag": "0006_service_details",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797278596428,
+      "tag": "0007_business_location",
+      "breakpoints": true
     }
   ]
 }

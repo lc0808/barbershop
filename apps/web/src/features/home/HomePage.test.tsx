@@ -362,4 +362,69 @@ describe('HomePage', () => {
     const target = links[2]?.getAttribute('href')?.slice(1) ?? '';
     expect(section.querySelector(`[id="${target}"]`)).toHaveTextContent('Corte + barba');
   });
+
+  it('mostra mapa, rotas, referência, pagamento, comodidades e combinados', async () => {
+    // Arrange
+    server.use(
+      http.get(`${API_URL}/public/business`, () =>
+        HttpResponse.json({
+          ...business,
+          location: {
+            reference: 'Ao lado da padaria',
+            parking: 'Vagas na rua',
+            latitude: -23.55,
+            longitude: -46.63,
+          },
+          paymentMethods: ['pix', 'cash'],
+          amenities: ['wifi', 'coffee'],
+          booking: { ...business.booking, lateToleranceMin: 10 },
+        }),
+      ),
+    );
+
+    // Act
+    renderRoute(<HomePage />);
+
+    // Assert
+    const footer = await screen.findByRole('contentinfo');
+    const map = await within(footer).findByTitle('Mapa: Rua A, 10, São Paulo');
+    expect(map.getAttribute('src')).toContain('marker=-23.55%2C-46.63');
+    expect(within(footer).getByRole('link', { name: 'Como chegar' })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/dir/?api=1&destination=-23.55%2C-46.63',
+    );
+    expect(within(footer).getByRole('link', { name: 'Waze' })).toHaveAttribute(
+      'href',
+      'https://waze.com/ul?ll=-23.55%2C-46.63&navigate=yes',
+    );
+    expect(footer).toHaveTextContent('Ao lado da padaria');
+    expect(footer).toHaveTextContent('Vagas na rua');
+    expect(
+      within(within(footer).getByRole('list', { name: 'Formas de pagamento' }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Pix', 'Dinheiro']);
+    expect(
+      within(within(footer).getByRole('list', { name: 'Comodidades' }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Wi-Fi', 'Café']);
+    expect(footer).toHaveTextContent('Tolerância de 10 min de atraso');
+    expect(footer).toHaveTextContent('Remarque ou cancele até 2 h antes, pelo link do agendamento');
+  });
+
+  it('sem coordenadas, pagamento e comodidades esconde mapa, Waze e esses blocos', async () => {
+    // Act
+    renderRoute(<HomePage />);
+
+    // Assert
+    const footer = await screen.findByRole('contentinfo');
+    expect(await within(footer).findByRole('link', { name: 'Como chegar' })).toBeInTheDocument();
+    expect(within(footer).queryByTitle(/Mapa/)).not.toBeInTheDocument();
+    expect(within(footer).queryByRole('link', { name: 'Waze' })).not.toBeInTheDocument();
+    expect(within(footer).queryByRole('list', { name: 'Formas de pagamento' })).not.toBeInTheDocument();
+    expect(within(footer).queryByRole('list', { name: 'Comodidades' })).not.toBeInTheDocument();
+    expect(footer).not.toHaveTextContent('Tolerância');
+    expect(footer).toHaveTextContent('Remarque ou cancele até 2 h antes');
+  });
 });

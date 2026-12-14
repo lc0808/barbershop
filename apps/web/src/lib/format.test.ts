@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { errorMessage } from './errors';
-import { formatPrice, ticketNumber } from './format';
+import { formatPrice, ticketNumber, formatDuration } from './format';
 
 describe('formatação', () => {
   it('formata preço sem centavos quando redondo', () => {
@@ -18,5 +18,14 @@ describe('formatação', () => {
     // Act / Assert
     expect(errorMessage('SLOT_TAKEN')).toMatch(/acabou de ser reservado/);
     expect(errorMessage('QUALQUER')).toMatch(/Algo deu errado/);
+  });
+});
+
+describe('formatDuration', () => {
+  it('escreve minutos e horas por extenso curto', () => {
+    // Act + Assert
+    expect(formatDuration(30)).toBe('30 min');
+    expect(formatDuration(120)).toBe('2 h');
+    expect(formatDuration(90)).toBe('1 h 30 min');
   });
 });

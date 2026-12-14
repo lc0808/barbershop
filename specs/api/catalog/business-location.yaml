@@ -1,0 +1,52 @@
+spec: business-location
+module: catalog
+status: approved
+description: >
+  "Onde estamos" que responde o que o cliente precisa para chegar e se programar: referência,
+  estacionamento, mapa, formas de pagamento, comodidades e os combinados (tolerância de atraso e
+  prazo para remarcar/cancelar). Tudo configurado pelo estabelecimento.
+
+endpoints:
+  business:
+    method: GET
+    path: /public/business
+    response_200_adds: |
+      location: { reference: string | null, parking: string | null, latitude: number | null, longitude: number | null },
+      paymentMethods: Array<'pix' | 'credit' | 'debit' | 'cash'>,
+      amenities: Array<'wifi' | 'coffee' | 'beer' | 'ac' | 'accessible' | 'kids' | 'tv' | 'games'>,
+      booking: { ..., lateToleranceMin: number | null }
+
+effects:
+  - migration 0007 adiciona a business_settings address_reference, parking, latitude, longitude (double), payment_methods e amenities (text[] default '{}') e late_tolerance_min (opcional)
+  - seed com referência e estacionamento genéricos, coordenadas do centro de São Paulo, Pix/crédito/débito/dinheiro, Wi-Fi, café, ar-condicionado e acessibilidade, tolerância de 10 min
+
+rules:
+  - paymentMethods e amenities só devolvem valores conhecidos, na ordem da lista acima (valor desconhecido no banco é ignorado)
+  - latitude e longitude só valem juntas; se faltar uma, as duas vêm null
+  - nenhum dado de cliente
+
+web:
+  - 'mapa do OpenStreetMap (iframe com título, carregamento lazy) quando há coordenadas; sem coordenadas, sem mapa'
+  - 'como chegar: Google Maps e Waze pelas coordenadas, ou pelo endereço quando não há coordenadas (Waze só com coordenadas)'
+  - 'referência e estacionamento abaixo do endereço; pagamento e comodidades com ícone e texto; combinados: tolerância (se houver) e "remarque ou cancele até N antes" a partir de changeCutoffMin'
+  - 'blocos vazios somem; layout sem rolagem horizontal em 360, 768 e 1440 px'
+
+definition_of_done:
+  - integração: campos novos, filtro de valores desconhecidos, coordenada incompleta vira null
+  - componente: mapa, links de rota, pagamento, comodidades, combinados e blocos vazios
+  - E2E de layout verde; contrato, docs/api.md e changelog
+
+delivery:
+  date: 2026-12-14
+  branch: main
+  impact: rodapé "Onde estamos" responde como chegar, pagar e o que esperar
+  changelog: 'Onde estamos completo'
+  notes:
+    - mapa do OpenStreetMap embutido (sem chave nem cookies de rastreio); demo aponta para o centro de São Paulo sem simular endereço real
+    - novo token brass-light (#d4b98a) para texto em latão sobre o verde, por contraste (axe)
+  files:
+    - packages/contracts/src/catalog.ts
+    - apps/api/src/application/CatalogService.ts
+    - apps/api/drizzle/0007_business_location.sql
+    - apps/web/src/features/home/LocationBand.tsx
+    - apps/web/src/features/home/FeatureIcon.tsx

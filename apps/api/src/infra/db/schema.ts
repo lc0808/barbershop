@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   customType,
+  doublePrecision,
   index,
   integer,
   pgEnum,
@@ -42,6 +43,19 @@ export const businessSettings = pgTable(
     heroImageUrl: text('hero_image_url'),
     servicesImageUrl: text('services_image_url'),
     placeImageUrl: text('place_image_url'),
+    addressReference: text('address_reference'),
+    parking: text('parking'),
+    latitude: doublePrecision('latitude'),
+    longitude: doublePrecision('longitude'),
+    paymentMethods: text('payment_methods')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    amenities: text('amenities')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    lateToleranceMin: integer('late_tolerance_min'),
   },
   (table) => [check('business_settings_single_row', sql`${table.id} = 1`)],
 );
