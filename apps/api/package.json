@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:seed": "tsx --conditions=@barbershop/source src/scripts/seed.ts"
+    "db:seed": "tsx --conditions=@barbershop/source src/scripts/seed.ts",
+    "e2e:serve": "tsx --conditions=@barbershop/source src/scripts/e2eServe.ts"
   },
   "dependencies": {
     "@barbershop/contracts": "workspace:*",

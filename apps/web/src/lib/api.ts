@@ -1,0 +1,84 @@
+import type {
+  BusinessResponse,
+  CreateBookingBody,
+  CreateBookingResponse,
+  ListSlotsResponse,
+  ManageBookingResponse,
+  ProfessionalsResponse,
+  RescheduleBody,
+  ServicesResponse,
+} from '@barbershop/contracts';
+
+export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+
+/** Erro vindo da API (ou da falta dela), com o código do contrato para escolher a mensagem. */
+export class ApiError extends Error {
+  /** Cria o erro com o código e o status HTTP (0 quando não houve resposta). */
+  constructor(
+    readonly code: string,
+    readonly status: number,
+  ) {
+    super(code);
+    this.name = 'ApiError';
+  }
+}
+
+/**
+ * Faz uma chamada à API e devolve o JSON; resposta de erro vira `ApiError` com o código do envelope.
+ *
+ * @throws ApiError com o código da API, `NETWORK` sem conexão ou `INTERNAL` para resposta inesperada
+ */
+async function request<T>(path: string, init: { method?: 'GET' | 'POST'; body?: unknown } = {}): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: init.method ?? 'GET',
+      ...(init.body === undefined
+        ? {}
+        : { body: JSON.stringify(init.body), headers: { 'content-type': 'application/json' } }),
+    });
+  } catch {
+    throw new ApiError('NETWORK', 0);
+  }
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null);
+    const code =
+      body &&
+      typeof body === 'object' &&
+      'error' in body &&
+      body.error &&
+      typeof body.error === 'object' &&
+      'code' in body.error
+        ? String(body.error.code)
+        : 'INTERNAL';
+    throw new ApiError(code, response.status);
+  }
+  return (await response.json()) as T;
+}
+
+/** Codifica o token para uso seguro no caminho da URL. */
+function tokenPath(token: string): string {
+  return `/public/bookings/${encodeURIComponent(token)}`;
+}
+
+export const api = {
+  business: () => request<BusinessResponse>('/public/business'),
+  services: () => request<ServicesResponse>('/public/services'),
+  professionals: () => request<ProfessionalsResponse>('/public/professionals'),
+  slots: (query: { date: string; serviceIds: readonly string[]; professionalId: string }) =>
+    request<ListSlotsResponse>(
+      `/public/slots?${new URLSearchParams({
+        date: query.date,
+        serviceIds: query.serviceIds.join(','),
+        professionalId: query.professionalId,
+      }).toString()}`,
+    ),
+  createBooking: (body: CreateBookingBody) =>
+    request<CreateBookingResponse>('/public/bookings', { method: 'POST', body }),
+  booking: (token: string) => request<ManageBookingResponse>(tokenPath(token)),
+  cancel: (token: string) =>
+    request<ManageBookingResponse>(`${tokenPath(token)}/cancel`, { method: 'POST', body: {} }),
+  reschedule: (token: string, body: RescheduleBody) =>
+    request<ManageBookingResponse>(`${tokenPath(token)}/reschedule`, { method: 'POST', body }),
+  icsUrl: (token: string) => `${API_URL}${tokenPath(token)}/ics`,
+};

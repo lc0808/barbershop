@@ -1,11 +1,22 @@
-import { UI_MESSAGES } from './messages';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import { HomePage } from '../features/home/HomePage';
+import { NotFoundPage } from '../features/NotFoundPage';
 
-/** Raiz da aplicação web; por enquanto mostra só a página inicial provisória. */
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+});
+
+const router = createBrowserRouter([
+  { path: '/', element: <HomePage /> },
+  { path: '*', element: <NotFoundPage /> },
+]);
+
+/** Raiz da aplicação: cache de dados e rotas. */
 export function App() {
   return (
-    <main className="grid min-h-dvh place-content-center gap-2 text-center">
-      <h1 className="text-4xl font-semibold">{UI_MESSAGES.HOME.TITLE}</h1>
-      <p>{UI_MESSAGES.HOME.SUBTITLE}</p>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   );
 }

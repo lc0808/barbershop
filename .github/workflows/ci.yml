@@ -35,3 +35,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm --filter @barbershop/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @barbershop/web e2e
