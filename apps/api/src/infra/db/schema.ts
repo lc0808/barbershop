@@ -35,6 +35,10 @@ export const businessSettings = pgTable(
     bufferMin: integer('buffer_min').notNull().default(0),
     maxActiveBookingsPerPhone: integer('max_active_bookings_per_phone').notNull().default(2),
     changeCutoffMin: integer('change_cutoff_min').notNull().default(120),
+    addressLine: text('address_line'),
+    city: text('city'),
+    whatsapp: text('whatsapp'),
+    instagram: text('instagram'),
   },
   (table) => [check('business_settings_single_row', sql`${table.id} = 1`)],
 );

@@ -11,6 +11,7 @@
 - Barbearia de demonstração via `db:seed` e desenvolvimento local sem Postgres instalado (PGlite).
 - Gerenciamento pelo link do cliente: consultar (`GET /public/bookings/:token`), cancelar e remarcar até 2 h antes, com troca atômica de horário.
 - Testes de concorrência contra Postgres real no CI.
+- Catálogo público: `GET /public/business` (com horário de funcionamento), `/public/services` e `/public/professionals`; endereço e contatos configuráveis no banco.
 
 ### Corrigido
 

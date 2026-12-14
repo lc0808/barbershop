@@ -20,3 +20,11 @@ export type {
   RescheduleBody,
   SlotView,
 } from './booking.js';
+export type {
+  BusinessResponse,
+  CatalogProfessionalView,
+  CatalogServiceView,
+  OpeningHoursView,
+  ProfessionalsResponse,
+  ServicesResponse,
+} from './catalog.js';

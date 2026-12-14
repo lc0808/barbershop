@@ -32,6 +32,31 @@ Os textos exibidos ao usuário ficam no front, por código.
 
 `200 { "status": "ok" }`
 
+### `GET /public/business`
+
+Dados do estabelecimento (cache 60 s). `openingHours` resume os expedientes da equipe ativa: menor início e maior fim de cada dia da semana (0 = domingo).
+
+```json
+{
+  "name": "Barbearia Demo",
+  "timeZone": "America/Sao_Paulo",
+  "address": { "line": "Rua A, 10", "city": "São Paulo" },
+  "contacts": { "whatsapp": "+5511987654321", "instagram": "barbearia" },
+  "openingHours": [{ "weekday": 2, "open": "09:00", "close": "19:00" }],
+  "booking": { "slotStepMin": 15, "leadTimeMin": 60, "horizonDays": 30, "changeCutoffMin": 120 }
+}
+```
+
+Campos de endereço e contato podem ser `null`.
+
+### `GET /public/services`
+
+Serviços ativos em ordem (cache 60 s): `{ "services": [{ "id", "name", "description", "durationMin", "priceCents", "professionalIds": [] }] }`.
+
+### `GET /public/professionals`
+
+Profissionais ativos em ordem (cache 60 s): `{ "professionals": [{ "id", "name", "serviceIds": [] }] }`.
+
 ### `GET /public/slots`
 
 Horários livres de um dia para um conjunto de serviços.

@@ -14,7 +14,12 @@ export async function seedDemo(db: Database): Promise<boolean> {
   if (existing.length > 0) return false;
 
   await db.transaction(async (tx) => {
-    await tx.insert(businessSettings).values({ name: 'Barbearia Demo', timeZone: 'America/Sao_Paulo' });
+    await tx.insert(businessSettings).values({
+      name: 'Barbearia Demo',
+      timeZone: 'America/Sao_Paulo',
+      addressLine: '[Rua, número]',
+      city: '[Cidade]',
+    });
     const catalog = await tx
       .insert(services)
       .values([
