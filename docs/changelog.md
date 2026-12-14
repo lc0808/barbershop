@@ -9,3 +9,7 @@
 - Banco PostgreSQL com Drizzle, migrations e restrição que impede dois agendamentos sobrepostos do mesmo profissional.
 - API pública de agendamento: horários livres (`GET /public/slots`), confirmação (`POST /public/bookings`) e arquivo de agenda (`GET /public/bookings/:token/ics`).
 - Barbearia de demonstração via `db:seed` e desenvolvimento local sem Postgres instalado (PGlite).
+
+### Corrigido
+
+- Agendamentos simultâneos no mesmo horário podiam responder `INTERNAL` (deadlock no Postgres) em vez de `SLOT_TAKEN`; gravações do mesmo profissional agora entram em fila.

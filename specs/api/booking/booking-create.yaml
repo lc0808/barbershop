@@ -79,7 +79,8 @@ delivery:
   impact: primeira API do produto (fluxo público de agendamento)
   changelog: 'API pública de agendamento'
   notes:
-    - PGlite executa transações em série; por isso a corrida no lock por telefone não é exercitada nos testes de integração (a restrição de sobreposição e a nova tentativa com outro profissional são)
+    - PGlite executa transações em série; corridas são testadas contra Postgres real em tests/integration/concurrency.postgres.test.ts (CI com Postgres 17)
+    - lock por profissional (depois do de telefone) evita deadlock entre inserções que conflitam na restrição de sobreposição
     - logs de requisição registram o padrão da rota, nunca a URL, para o token não vazar
     - corrigido escape de ';' no .ics (teste de regressão em tests/unit/infra/ics.test.ts)
   files:

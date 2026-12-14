@@ -1,7 +1,7 @@
 import { Writable } from 'node:stream';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../src/app.js';
-import { openPglite, type Database } from '../../src/infra/db/client.js';
+import { openPglite, type Database, type DatabaseHandle } from '../../src/infra/db/client.js';
 import {
   businessSettings,
   professionalServices,
@@ -46,9 +46,14 @@ export async function seedScenario(db: Database): Promise<void> {
   ]);
 }
 
-/** Sobe a aplicação real sobre um PGlite novo com o cenário padrão, relógio falso e logs capturados. */
-export async function createTestApp(options: { rateLimitMax?: number } = {}): Promise<TestApp> {
-  const database = await openPglite();
+/**
+ * Sobe a aplicação real com o cenário padrão, relógio falso e logs capturados.
+ * Usa um PGlite novo, a menos que outro banco (ex.: Postgres real) seja informado.
+ */
+export async function createTestApp(
+  options: { rateLimitMax?: number; database?: DatabaseHandle } = {},
+): Promise<TestApp> {
+  const database = options.database ?? (await openPglite());
   await seedScenario(database.db);
   const logs: string[] = [];
   const destination = new Writable({

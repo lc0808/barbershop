@@ -137,6 +137,7 @@ pnpm --filter api db:migrate
   - horário fora do funcionamento / no passado / abaixo da antecedência → recusado;
   - cancelamento pelo token libera o horário; token inválido → recusado;
   - rotas `/admin/*` sem sessão → 401; rota pública nunca devolve dados de outros clientes.
+- **Concorrência em Postgres real** — `tests/integration/*.postgres.test.ts` só rodam com `TEST_DATABASE_URL` (o CI sobe um Postgres 17). O PGlite executa transações em série e não reproduz corridas; locks e deadlocks só aparecem no Postgres de verdade.
 - **E2E (Playwright)** — fluxo de agendamento no celular e fluxo principal do painel.
 - Proibido `it.only`/`it.skip` commitado e `setTimeout` real em teste.
 

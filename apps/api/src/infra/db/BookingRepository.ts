@@ -23,14 +23,16 @@ export class BookingRepository implements BookingWriter {
 
   /**
    * Grava cliente, agendamento e serviços numa transação. O limite por telefone é checado sob um lock
-   * por telefone, e a sobreposição é barrada pela restrição `bookings_no_overlap` do banco.
+   * por telefone, e a sobreposição é barrada pela restrição `bookings_no_overlap` do banco. Gravações do
+   * mesmo profissional entram em fila por um segundo lock, sempre tomado depois do de telefone: sem ele,
+   * inserções simultâneas que conflitam na restrição esperam uma pela outra e o Postgres aborta por deadlock.
    *
    * @throws DomainError com BOOKING_LIMIT_REACHED ou SLOT_TAKEN
    */
   async insert(booking: NewBooking): Promise<{ id: string }> {
     try {
       return await this.db.transaction(async (tx) => {
-        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${booking.customer.phone}))`);
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`phone:${booking.customer.phone}`}))`);
         if (booking.phoneLimit !== null) {
           const [row] = await tx
             .select({ total: count() })
@@ -53,6 +55,10 @@ export class BookingRepository implements BookingWriter {
           .onConflictDoUpdate({ target: customers.phone, set: { name: booking.customer.name } })
           .returning({ id: customers.id });
         if (!customer) throw new Error('Cliente não gravado');
+
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`professional:${booking.professionalId}`}))`,
+        );
 
         const [created] = await tx
           .insert(bookings)
