@@ -195,3 +195,11 @@
 .chip-scroller[data-fade-start][data-fade-end] {
   mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
 }
+
+.time-off {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-mist) 0 8px,
+    color-mix(in srgb, var(--color-line) 70%, transparent) 8px 10px
+  );
+}

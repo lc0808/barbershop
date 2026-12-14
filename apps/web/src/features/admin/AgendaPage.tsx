@@ -1,12 +1,143 @@
 import type { StaffUserView } from '@barbershop/contracts';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
+import { BTN_SECONDARY } from '../../components/ui/styles';
+import { visibleBookings } from '../../lib/agenda';
+import { api, ApiError } from '../../lib/api';
+import { errorMessage } from '../../lib/errors';
+import { useBusiness } from '../../lib/queries';
+import { addDays, longDate, todayIn, weekdayLong } from '../../lib/time';
+import { useNow } from '../../lib/useNow';
+import { weekdayOf } from '@barbershop/core';
+import { AdminHeader } from './AdminHeader';
+import { DayColumns } from './DayColumns';
+import { DayList } from './DayList';
 
-/** Agenda do dia do painel (provisória até o ciclo da agenda). */
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const ICON_BTN =
+  'press inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-line bg-paper text-ink hover:border-ink/30';
+
+/** Painel: agenda do dia escolhido (hoje por padrão), em colunas no desktop e em lista no celular. */
 export function AgendaPage({ user }: { user: StaffUserView }) {
+  const business = useBusiness();
+  const now = useNow();
+  const [params, setParams] = useSearchParams();
+  const [showCancelled, setShowCancelled] = useState(false);
+  const timeZone = business.data?.timeZone;
+  const today = timeZone ? todayIn(timeZone, now) : undefined;
+  const requested = params.get('data');
+  const date = requested && DATE_PATTERN.test(requested) ? requested : today;
+  const agenda = useQuery({
+    queryKey: ['admin', 'agenda', date],
+    queryFn: () => api.agenda(date ?? ''),
+    enabled: Boolean(date),
+  });
+
+  /** Troca o dia mostrado, guardando-o na URL. */
+  const goTo = (next: string) => setParams(next === today ? {} : { data: next });
+
+  const bookings = agenda.data
+    ? visibleBookings(agenda.data.bookings, { showCancelled, professionalId: null })
+    : [];
+  const active = agenda.data?.bookings.filter((booking) => booking.status !== 'cancelled').length ?? 0;
+
   return (
-    <main className="p-8">
-      <h1 className="m-0 text-2xl font-semibold">{UI_MESSAGES.ADMIN.TITLE}</h1>
-      <p className="text-muted">{user.name}</p>
-    </main>
+    <div className="min-h-dvh bg-mist">
+      <AdminHeader user={user} />
+      <main className="mx-auto grid w-full max-w-[1440px] gap-4 px-4 py-5 sm:px-6">
+        {date && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <div className="min-w-0 flex-1">
+              <h1 className="m-0 text-[24px] leading-tight font-semibold tracking-tight sm:text-[28px]">
+                {`${weekdayLong(weekdayOf(date))}, ${longDate(date)}`}
+              </h1>
+              {agenda.data && (
+                <p className="m-0 mt-1 text-[14px] text-muted">{UI_MESSAGES.ADMIN.DAY_SUMMARY(active)}</p>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label={UI_MESSAGES.ADMIN.PREVIOUS_DAY}
+                onClick={() => goTo(addDays(date, -1))}
+                className={ICON_BTN}
+              >
+                <Chevron direction="left" />
+              </button>
+              <button
+                type="button"
+                onClick={() => today && goTo(today)}
+                disabled={date === today}
+                className={`${BTN_SECONDARY} min-h-11 px-4`}
+              >
+                {UI_MESSAGES.ADMIN.TODAY}
+              </button>
+              <button
+                type="button"
+                aria-label={UI_MESSAGES.ADMIN.NEXT_DAY}
+                onClick={() => goTo(addDays(date, 1))}
+                className={ICON_BTN}
+              >
+                <Chevron direction="right" />
+              </button>
+            </div>
+            <label className="flex w-full items-center gap-2 text-[14px] sm:w-auto">
+              <input
+                type="checkbox"
+                checked={showCancelled}
+                onChange={(event) => setShowCancelled(event.target.checked)}
+                className="size-5 accent-[var(--color-brand)]"
+              />
+              {UI_MESSAGES.ADMIN.SHOW_CANCELLED}
+            </label>
+          </div>
+        )}
+        {(agenda.isPending || business.isPending) && (
+          <p role="status" className="m-0 text-muted">
+            {UI_MESSAGES.ADMIN.LOADING}
+          </p>
+        )}
+        {agenda.isError && (
+          <p role="alert" className="m-0 text-red">
+            {errorMessage(agenda.error instanceof ApiError ? agenda.error.code : 'INTERNAL')}
+          </p>
+        )}
+        {agenda.data && (
+          <>
+            {bookings.length === 0 && (
+              <p className="m-0 rounded-xl bg-paper p-4 text-[15px] text-muted">
+                {UI_MESSAGES.ADMIN.EMPTY_DAY}
+              </p>
+            )}
+            <DayColumns day={agenda.data} bookings={bookings} />
+            <DayList day={agenda.data} bookings={bookings} user={user} />
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
+/** Seta para os botões de dia anterior e próximo. */
+function Chevron({ direction }: { direction: 'left' | 'right' }) {
+  return (
+    <svg
+      className="shrink-0"
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+    >
+      <path
+        d={direction === 'left' ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

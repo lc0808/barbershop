@@ -1,0 +1,156 @@
+import type { AdminBookingView, AdminDayResponse } from '@barbershop/contracts';
+import { UI_MESSAGES } from '../../app/messages';
+import { Avatar } from '../../components/ui/Avatar';
+import { gridRange, minutesOf, minutesWithinDay, placeBlock, type GridRange } from '../../lib/agenda';
+import { BookingBlock } from './BookingBlock';
+
+const PX_PER_MIN = 1.8;
+const FULL_CARD_MIN = 40;
+const HOUR = 60;
+
+/** Converte minutos da grade em pixels. */
+function px(minutes: number): string {
+  return `${minutes * PX_PER_MIN}px`;
+}
+
+/** Minutos do dia de um "HH:mm". */
+function clock(time: string): number {
+  const [hours, minutes] = time.split(':');
+  return Number(hours) * HOUR + Number(minutes);
+}
+
+/** Desktop: uma coluna por profissional sobre a grade de horas, com expediente, bloqueios e agendamentos. */
+export function DayColumns({ day, bookings }: { day: AdminDayResponse; bookings: AdminBookingView[] }) {
+  const range = gridRange(
+    day.professionals.map((professional) => professional.shifts),
+    bookings,
+    day.timeZone,
+  );
+  const hours = Array.from(
+    { length: (range.endMin - range.startMin) / HOUR + 1 },
+    (_, index) => range.startMin + index * HOUR,
+  );
+  const height = px(range.endMin - range.startMin);
+  return (
+    <section
+      aria-label={UI_MESSAGES.ADMIN.COLUMNS_LABEL}
+      className="hidden rounded-2xl border border-line bg-paper lg:block"
+    >
+      <div
+        className="grid"
+        style={{
+          gridTemplateColumns: `64px repeat(${Math.max(day.professionals.length, 1)}, minmax(180px, 1fr))`,
+        }}
+      >
+        <div className="sticky top-0 z-10 border-b border-line bg-paper" />
+        {day.professionals.map((professional) => (
+          <div
+            key={professional.id}
+            className="sticky top-0 z-10 flex items-center gap-2 border-b border-l border-line bg-paper px-3 py-3"
+          >
+            <Avatar name={professional.name} photoUrl={professional.photoUrl} size={28} />
+            <span className="truncate text-[15px] font-semibold">{professional.name}</span>
+          </div>
+        ))}
+        <div className="relative" style={{ height }} aria-hidden="true">
+          {hours.map((minute) => (
+            <span
+              key={minute}
+              className="absolute right-2 -translate-y-1/2 text-[12px] text-muted tabular-nums first:translate-y-0"
+              style={{ top: px(minute - range.startMin) }}
+            >
+              {`${String(minute / HOUR).padStart(2, '0')}:00`}
+            </span>
+          ))}
+        </div>
+        {day.professionals.map((professional) => (
+          <div
+            key={professional.id}
+            role="group"
+            aria-label={professional.name}
+            className="relative border-l border-line bg-mist/60"
+            style={{ height }}
+          >
+            {professional.shifts.map((shift) => (
+              <Band
+                key={shift.start}
+                range={range}
+                start={clock(shift.start)}
+                end={clock(shift.end)}
+                className="bg-paper"
+              />
+            ))}
+            {hours.map((minute) => (
+              <span
+                key={minute}
+                aria-hidden="true"
+                className="absolute inset-x-0 border-t border-line/70"
+                style={{ top: px(minute - range.startMin) }}
+              />
+            ))}
+            {professional.timeOff.map((block) => (
+              <Band
+                key={block.startsAt}
+                range={range}
+                start={minutesWithinDay(block.startsAt, day.date, day.timeZone)}
+                end={minutesWithinDay(block.endsAt, day.date, day.timeZone)}
+                className="time-off flex items-start px-3 py-2 text-[13px] font-semibold text-muted"
+              >
+                {block.reason ?? UI_MESSAGES.ADMIN.TIME_OFF}
+              </Band>
+            ))}
+            {bookings
+              .filter((booking) => booking.professionalId === professional.id)
+              .map((booking) => {
+                const place = placeBlock(
+                  minutesOf(booking.startsAt, day.timeZone),
+                  minutesOf(booking.endsAt, day.timeZone),
+                  range,
+                );
+                return (
+                  <div
+                    key={booking.id}
+                    className="absolute inset-x-1.5 z-[1]"
+                    style={{ top: px(place.top), height: px(place.height) }}
+                  >
+                    <BookingBlock
+                      booking={booking}
+                      timeZone={day.timeZone}
+                      compact={place.height < FULL_CARD_MIN}
+                      className="h-full"
+                    />
+                  </div>
+                );
+              })}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Faixa horizontal posicionada na grade (expediente ou bloqueio). */
+function Band({
+  range,
+  start,
+  end,
+  className,
+  children,
+}: {
+  range: GridRange;
+  start: number;
+  end: number;
+  className: string;
+  children?: React.ReactNode;
+}) {
+  const place = placeBlock(start, end, range);
+  if (place.height === 0) return null;
+  return (
+    <div
+      className={`absolute inset-x-0 ${className}`}
+      style={{ top: px(place.top), height: px(place.height) }}
+    >
+      {children}
+    </div>
+  );
+}

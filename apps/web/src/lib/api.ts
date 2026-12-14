@@ -2,6 +2,7 @@ import type {
   BusinessResponse,
   CreateBookingBody,
   CreateBookingResponse,
+  AdminDayResponse,
   FaqResponse,
   LoginBody,
   SessionResponse,
@@ -91,4 +92,6 @@ export const api = {
   login: (body: LoginBody) => request<SessionResponse>('/admin/auth/login', { method: 'POST', body }),
   logout: () => request<null>('/admin/auth/logout', { method: 'POST', body: {} }),
   me: () => request<SessionResponse>('/admin/auth/me'),
+  agenda: (date: string) =>
+    request<AdminDayResponse>(`/admin/agenda?${new URLSearchParams({ date }).toString()}`),
 };
