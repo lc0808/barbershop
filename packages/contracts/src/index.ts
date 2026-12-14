@@ -35,3 +35,29 @@ export type {
   ProfessionalsResponse,
   ServicesResponse,
 } from './catalog.js';
+export {
+  STAFF_ROLES,
+  adminBookingParamsSchema,
+  adminAgendaQuerySchema,
+  adminCreateBookingBodySchema,
+  adminRescheduleBodySchema,
+  adminStatusBodySchema,
+  loginBodySchema,
+  logoutQuerySchema,
+} from './admin.js';
+export type {
+  AdminAgendaQuery,
+  AdminBookingResponse,
+  AdminBookingView,
+  AdminCreateBookingBody,
+  AdminDayResponse,
+  AdminProfessionalDay,
+  AdminRescheduleBody,
+  AdminShiftView,
+  AdminStatusBody,
+  AdminTimeOffView,
+  LoginBody,
+  SessionResponse,
+  StaffRole,
+  StaffUserView,
+} from './admin.js';

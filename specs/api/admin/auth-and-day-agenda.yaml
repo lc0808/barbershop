@@ -52,7 +52,7 @@ endpoints:
     method: POST
     path: /admin/bookings
     body: '{ serviceIds, professionalId, startsAt, customer: { name, phone }, notes? }'
-    rules: 'ignora antecedência mínima e o limite por telefone; respeita expediente, bloqueios e nunca sobreposição (SLOT_TAKEN); source = staff'
+    rules: 'ignora antecedência mínima e o limite por telefone; respeita expediente, bloqueios e nunca sobreposição: horário já ocupado ou fora do expediente → SLOT_UNAVAILABLE (pré-checagem, igual ao site); ocupado por outra pessoa no mesmo instante → SLOT_TAKEN (restrição do banco); source = staff'
   cancel:
     method: POST
     path: /admin/bookings/:id/cancel
@@ -74,7 +74,7 @@ authorization:
   - usuário desativado perde as sessões na hora
 
 security:
-  - rate limit no login (5 tentativas por minuto por IP e por e-mail)
+  - rate limit no login (5 tentativas por minuto por IP; sem limite por e-mail, para ninguém conseguir travar o login do dono)
   - mesma mensagem e tempo parecido para e-mail inexistente e senha errada
   - cookie httpOnly, Secure (fora de dev), SameSite=Lax; mudanças exigem header Origin do próprio site (CSRF)
   - logs: login ok/falho (sem e-mail completo, sem senha), criar/cancelar/remarcar/status pela equipe; nunca telefone ou nome completo
