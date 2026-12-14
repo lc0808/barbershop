@@ -7,7 +7,7 @@ import { flowSearch, parseFlow } from '../../lib/flow';
 import { formatPrice } from '../../lib/format';
 import { useServices } from '../../lib/queries';
 import { PopularBadge } from '../../components/ui/PopularBadge';
-import { savingsLabel } from '../../lib/catalog';
+import { coveringCombo, savingsLabel, toggleService } from '../../lib/catalog';
 import { ContinueAction } from './ContinueAction';
 import { useFlowSummary } from './useFlowSummary';
 
@@ -18,14 +18,10 @@ export function ServicesStep() {
   const services = useServices();
   const summary = useFlowSummary(state);
 
-  /** Marca ou desmarca um serviço, mantendo a ordem do catálogo, o profissional e o dia; o horário sai porque a duração mudou. */
+  /** Marca ou desmarca um serviço, mantendo profissional e dia; o horário sai porque a duração mudou. */
   const toggle = (id: string) => {
-    const next = state.serviceIds.includes(id)
-      ? state.serviceIds.filter((item) => item !== id)
-      : [...state.serviceIds, id];
-    const ordered =
-      services.data?.services.map((service) => service.id).filter((item) => next.includes(item)) ?? next;
-    setParams(new URLSearchParams(flowSearch({ ...state, serviceIds: ordered, startsAt: undefined })), {
+    const serviceIds = toggleService(state.serviceIds, id, services.data?.services ?? []);
+    setParams(new URLSearchParams(flowSearch({ ...state, serviceIds, startsAt: undefined })), {
       replace: true,
     });
   };
@@ -58,17 +54,21 @@ export function ServicesStep() {
       <ul className="m-0 grid list-none gap-3 p-0">
         {services.data?.services.map((service) => {
           const checked = state.serviceIds.includes(service.id);
+          const combo = coveringCombo(service.id, state.serviceIds, services.data.services);
           return (
             <li key={service.id}>
               <label
-                className={`press flex min-h-20 cursor-pointer items-center gap-4 rounded-xl border p-4 transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-forest sm:px-5 ${
-                  checked ? 'border-forest bg-forest/[0.04]' : 'border-line hover:border-ink/30'
+                className={`flex min-h-20 items-center gap-4 rounded-xl border p-4 transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-forest sm:px-5 ${
+                  combo
+                    ? 'cursor-not-allowed border-dashed border-line text-muted'
+                    : `press cursor-pointer ${checked ? 'border-forest bg-forest/[0.04]' : 'border-line hover:border-ink/30'}`
                 }`}
               >
                 <input
                   type="checkbox"
                   className="sr-only"
                   checked={checked}
+                  disabled={Boolean(combo)}
                   onChange={() => toggle(service.id)}
                 />
                 <span
@@ -102,6 +102,11 @@ export function ServicesStep() {
                   {savingsLabel(service, services.data.services) ? (
                     <span className="mt-1 block text-sm font-semibold text-forest">
                       {savingsLabel(service, services.data.services)}
+                    </span>
+                  ) : null}
+                  {combo ? (
+                    <span className="mt-1 block text-sm font-medium text-cognac">
+                      {UI_MESSAGES.FLOW.INCLUDED_IN.replace('{combo}', combo.name)}
                     </span>
                   ) : null}
                 </span>

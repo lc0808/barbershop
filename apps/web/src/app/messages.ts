@@ -119,6 +119,7 @@ export const UI_MESSAGES = {
     TOTAL: 'Total',
     PAY_NOTE: 'Pagamento no local, depois do atendimento.',
     SERVICES_TITLE: 'Escolha os serviços',
+    INCLUDED_IN: 'Incluso em {combo}',
     SERVICES_EMPTY: 'Escolha ao menos um serviço',
     PROFESSIONAL_TITLE: 'Escolha o profissional',
     ANY_TITLE: 'Qualquer profissional',

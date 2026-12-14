@@ -27,6 +27,7 @@ web:
   - 'cada serviço: nome, selo "Mais pedido", descrição, inclusos com ✓, duração, preço e "Agendar"'
   - 'combo: "Inclui corte e barba" e "R$ 10 a menos que separado" quando todas as partes estão ativas e a soma delas é maior que o preço'
   - 'em telas grandes a coluna da esquerda (título, índice das categorias com "a partir de" e foto) acompanha a rolagem da lista; no celular o índice vira uma linha de atalhos'
+  - 'no passo 1, marcar um combo desmarca as partes dele, que ficam desabilitadas com "Incluso em <combo>" enquanto o combo estiver marcado'
   - 'no passo 1 do agendamento, mesmo selo e economia, para quem escolhe por lá'
 
 definition_of_done:

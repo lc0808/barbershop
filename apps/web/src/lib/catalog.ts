@@ -39,3 +39,20 @@ export function savingsLabel(service: CatalogServiceView, services: CatalogServi
   const savings = comboSavingsCents(service, services);
   return savings === null ? null : UI_MESSAGES.HOME.COMBO_SAVES.replace('{valor}', formatPrice(savings));
 }
+
+/** Combo marcado que já inclui o serviço `id`, ou `undefined`. */
+export function coveringCombo(
+  id: string,
+  selectedIds: string[],
+  services: CatalogServiceView[],
+): CatalogServiceView | undefined {
+  return services.find((service) => selectedIds.includes(service.id) && service.comboOf.includes(id));
+}
+
+/** Marca ou desmarca um serviço na ordem do catálogo; marcar um combo desmarca as partes dele. */
+export function toggleService(selectedIds: string[], id: string, services: CatalogServiceView[]): string[] {
+  if (selectedIds.includes(id)) return selectedIds.filter((item) => item !== id);
+  const parts = services.find((service) => service.id === id)?.comboOf ?? [];
+  const next = [...selectedIds.filter((item) => !parts.includes(item)), id];
+  return services.map((service) => service.id).filter((item) => next.includes(item));
+}
