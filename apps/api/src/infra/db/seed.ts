@@ -143,6 +143,7 @@ export async function seedDemo(db: Database): Promise<boolean> {
         ['textura-1', 'Tesoura de desbaste dando textura ao topo do cabelo', 'Texturizado', 'Marina'],
         ['barba-2', 'Barba longa aparada na tesoura, em preto e branco', 'Barba', 'Diego'],
         ['social-1', 'Contorno da lateral na máquina, com o topo mais longo', 'Social', 'Rafael'],
+        ['social-3', 'Corte na tesoura sobre o pente, com laterais curtas', 'Social', 'Marina'],
       ].map(([file, alt, style, professional], index) => ({
         imageUrl: `/demo/gallery/${file}.jpg`,
         alt: alt as string,

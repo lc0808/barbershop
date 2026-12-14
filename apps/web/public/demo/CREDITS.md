@@ -15,6 +15,7 @@ Fotos do Unsplash, sob a [Licença Unsplash](https://unsplash.com/license) (uso 
 - `fade-2.jpg` (Hai Phung): https://unsplash.com/photos/m4Pd_e-4zKs
 - `social-1.jpg` (Salah Regouane): https://unsplash.com/photos/MRCdF3qUbp0
 - `social-2.jpg` (Josh Marty): https://unsplash.com/photos/oQspbwv1fmo
+- `social-3.jpg` (Peter Vimalis): https://unsplash.com/photos/CMt1rgM5Y0I
 - `barba-1.jpg` (Mr Shave): https://unsplash.com/photos/4k60yfGy7fU
 - `barba-2.jpg` (Nathon Oski): https://unsplash.com/photos/fE42nRlBcG8
 - `textura-1.jpg` (Gulom Nazarov): https://unsplash.com/photos/DrG4V5skbMY

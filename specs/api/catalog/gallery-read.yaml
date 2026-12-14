@@ -19,7 +19,7 @@ endpoints:
 effects:
   - migration 0005 cria gallery_photos (image_url, alt e style obrigatórios; professional_id opcional com on delete set null; sort_order)
   - migration 0005 adiciona specialty, career_start_year e instagram (opcionais) a professionals
-  - seed com 7 fotos de demonstração, cada uma atribuída a um profissional, e o perfil da equipe
+  - seed com 8 fotos de demonstração, cada uma atribuída a um profissional, e o perfil da equipe
 
 rules:
   - fotos na ordem de cadastro (sort_order, depois id)
