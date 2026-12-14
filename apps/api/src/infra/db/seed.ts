@@ -12,7 +12,7 @@ const WEEKDAYS = [2, 3, 4, 5];
 const SATURDAY = 6;
 
 /**
- * Popula uma barbearia de demonstração (3 profissionais, 5 serviços, expediente de terça a sábado com almoço).
+ * Popula uma barbearia de demonstração (3 profissionais, 5 serviços e 2 combos, expediente de terça a sábado com almoço).
  *
  * @returns `false` se o banco já tinha um estabelecimento configurado e nada foi alterado
  */
@@ -30,28 +30,82 @@ export async function seedDemo(db: Database): Promise<boolean> {
       servicesImageUrl: '/demo/tools.jpg',
       placeImageUrl: '/demo/place.jpg',
     });
-    const catalog = await tx
+    const singles = await tx
       .insert(services)
       .values([
         {
           name: 'Corte',
-          description: 'Tesoura e máquina, com acabamento',
+          description: 'Tesoura e máquina, do jeito que você pedir',
           durationMin: 40,
           priceCents: 4500,
           sortOrder: 1,
+          category: 'Cabelo',
+          includes: ['Lavagem', 'Acabamento na navalha', 'Finalização com pomada'],
+          popular: true,
+        },
+        {
+          name: 'Pigmentação',
+          description: 'Disfarça falhas e realça o desenho do corte',
+          durationMin: 30,
+          priceCents: 4000,
+          sortOrder: 2,
+          category: 'Cabelo',
         },
         {
           name: 'Barba',
-          description: 'Toalha quente e navalha',
+          description: 'Desenho e aparo com toalha quente',
           durationMin: 30,
           priceCents: 3500,
-          sortOrder: 2,
+          sortOrder: 3,
+          category: 'Barba e acabamento',
+          includes: ['Toalha quente', 'Navalha', 'Óleo hidratante'],
         },
-        { name: 'Sobrancelha', durationMin: 15, priceCents: 2000, sortOrder: 3 },
-        { name: 'Pigmentação', durationMin: 30, priceCents: 4000, sortOrder: 4 },
-        { name: 'Hidratação', durationMin: 20, priceCents: 3000, sortOrder: 5 },
+        {
+          name: 'Sobrancelha',
+          description: 'Limpeza na navalha, sem afinar demais',
+          durationMin: 15,
+          priceCents: 2000,
+          sortOrder: 4,
+          category: 'Barba e acabamento',
+        },
+        {
+          name: 'Hidratação',
+          description: 'Para cabelo e barba ressecados',
+          durationMin: 20,
+          priceCents: 3000,
+          sortOrder: 5,
+          category: 'Tratamentos',
+          includes: ['Lavagem', 'Máscara hidratante'],
+        },
       ])
       .returning({ id: services.id, name: services.name });
+    const singleId = (name: string) => singles.find((service) => service.name === name)?.id as string;
+    const combos = await tx
+      .insert(services)
+      .values([
+        {
+          name: 'Corte + barba',
+          description: 'O pacote completo em uma visita',
+          durationMin: 65,
+          priceCents: 7000,
+          sortOrder: 6,
+          category: 'Combos',
+          includes: ['Lavagem', 'Toalha quente', 'Finalização'],
+          popular: true,
+          comboOf: [singleId('Corte'), singleId('Barba')],
+        },
+        {
+          name: 'Corte + barba + sobrancelha',
+          durationMin: 80,
+          priceCents: 8500,
+          sortOrder: 7,
+          category: 'Combos',
+          includes: ['Lavagem', 'Toalha quente', 'Finalização'],
+          comboOf: [singleId('Corte'), singleId('Barba'), singleId('Sobrancelha')],
+        },
+      ])
+      .returning({ id: services.id, name: services.name });
+    const catalog = [...singles, ...combos];
     const team = await tx
       .insert(professionals)
       .values([
@@ -99,8 +153,15 @@ export async function seedDemo(db: Database): Promise<boolean> {
     );
 
     const offers: Record<string, string[]> = {
-      Rafael: ['Corte', 'Barba', 'Sobrancelha', 'Pigmentação'],
-      Diego: ['Corte', 'Barba', 'Hidratação'],
+      Rafael: [
+        'Corte',
+        'Barba',
+        'Sobrancelha',
+        'Pigmentação',
+        'Corte + barba',
+        'Corte + barba + sobrancelha',
+      ],
+      Diego: ['Corte', 'Barba', 'Hidratação', 'Corte + barba'],
       Marina: ['Corte', 'Sobrancelha', 'Pigmentação', 'Hidratação'],
     };
     await tx

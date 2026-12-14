@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Serviços agrupados por categoria, com o que está incluso, selo "Mais pedido" e combos com a economia em relação aos serviços separados (`category`, `includes`, `popular`, `comboOf` em `GET /public/services`); mesmo selo e economia no passo 1.
 - Galeria de trabalhos no início (`GET /public/gallery`): filtro por estilo, foto ampliada com navegação por teclado e "Agendar com" o profissional; 7 fotos gratuitas do Unsplash na demo.
 - Perfil da equipe: especialidade, tempo de profissão, Instagram, "Ver trabalhos" (filtra a galeria) e "Agendar com" direto no cartão.
 - Foto de cada profissional (`photoUrl` em `GET /public/professionals`) na equipe, no passo de profissional e nos próximos horários.

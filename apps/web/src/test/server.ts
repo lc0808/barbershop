@@ -37,6 +37,10 @@ export const services: ServicesResponse = {
       description: 'Tesoura e máquina',
       durationMin: 40,
       priceCents: 4500,
+      category: 'Cabelo',
+      includes: ['Lavagem', 'Finalização'],
+      popular: true,
+      comboOf: [],
       professionalIds: [RAFAEL, DIEGO],
     },
     {
@@ -45,9 +49,28 @@ export const services: ServicesResponse = {
       description: null,
       durationMin: 30,
       priceCents: 3500,
+      category: 'Barba',
+      includes: [],
+      popular: false,
+      comboOf: [],
       professionalIds: [RAFAEL],
     },
   ],
+};
+
+export const COMBO = 'c0000000-0000-4000-8000-000000000009';
+
+export const COMBO_SERVICE = {
+  id: COMBO,
+  name: 'Corte + barba',
+  description: null,
+  durationMin: 65,
+  priceCents: 7000,
+  category: 'Combos',
+  includes: [],
+  popular: false,
+  comboOf: [CUT, BEARD],
+  professionalIds: [RAFAEL],
 };
 
 export const professionals: ProfessionalsResponse = {

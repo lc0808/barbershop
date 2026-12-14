@@ -36,6 +36,10 @@ export class CatalogRepository implements CatalogReader {
         description: services.description,
         durationMin: services.durationMin,
         priceCents: services.priceCents,
+        category: services.category,
+        includes: services.includes,
+        popular: services.popular,
+        comboOf: services.comboOf,
       })
       .from(services)
       .where(eq(services.active, true))

@@ -15,7 +15,7 @@ describe('seedDemo', () => {
     // Assert
     expect([first, second]).toEqual([true, false]);
     expect(await db.select().from(professionals)).toHaveLength(3);
-    expect(await db.select().from(services)).toHaveLength(5);
+    expect(await db.select().from(services)).toHaveLength(7);
     await close();
   });
 });

@@ -6,6 +6,8 @@ import { errorMessage } from '../../lib/errors';
 import { flowSearch, parseFlow } from '../../lib/flow';
 import { formatPrice } from '../../lib/format';
 import { useServices } from '../../lib/queries';
+import { PopularBadge } from '../../components/ui/PopularBadge';
+import { savingsLabel } from '../../lib/catalog';
 import { ContinueAction } from './ContinueAction';
 import { useFlowSummary } from './useFlowSummary';
 
@@ -90,9 +92,17 @@ export function ServicesStep() {
                   </svg>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[17px] font-semibold">{service.name}</span>
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="text-[17px] font-semibold">{service.name}</span>
+                    {service.popular ? <PopularBadge /> : null}
+                  </span>
                   {service.description ? (
                     <span className="block text-[15px] text-muted">{service.description}</span>
+                  ) : null}
+                  {savingsLabel(service, services.data.services) ? (
+                    <span className="mt-1 block text-sm font-semibold text-forest">
+                      {savingsLabel(service, services.data.services)}
+                    </span>
                   ) : null}
                 </span>
                 <span className="text-right">

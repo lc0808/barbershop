@@ -52,7 +52,7 @@ Campos de endereço e contato podem ser `null`.
 
 ### `GET /public/services`
 
-Serviços ativos em ordem (cache 60 s): `{ "services": [{ "id", "name", "description", "durationMin", "priceCents", "professionalIds": [] }] }`.
+Serviços ativos em ordem (cache 60 s): `{ "services": [{ "id", "name", "description", "durationMin", "priceCents", "category", "includes": [], "popular", "comboOf": [], "professionalIds": [] }] }`. `category` é o grupo (texto livre ou `null`), `includes` o que vem no serviço, `popular` o selo "Mais pedido" e `comboOf` os serviços que o combo reúne (vazio se não for combo ou se alguma parte estiver inativa).
 
 ### `GET /public/professionals`
 

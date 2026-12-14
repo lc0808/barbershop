@@ -3,11 +3,9 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
 import { SiteHeader } from '../../components/layout/SiteHeader';
-import { BTN_PRIMARY, BTN_SECONDARY, LINK_ACTION, PANEL, WRAP } from '../../components/ui/styles';
+import { BTN_PRIMARY, BTN_SECONDARY, PANEL, WRAP } from '../../components/ui/styles';
 import { ApiError } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
-import { flowSearch } from '../../lib/flow';
-import { formatPrice } from '../../lib/format';
 import { useBusiness, useGallery, useProfessionals, useServices } from '../../lib/queries';
 import { openStatus, todayIn, weekdayLong, type OpenStatus } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
@@ -15,6 +13,8 @@ import { LocationBand } from './LocationBand';
 import { NextSlotsCard } from './NextSlotsCard';
 import { GALLERY_ID, GallerySection } from './GallerySection';
 import { TeamCard } from './TeamCard';
+import { ServiceCard } from './ServiceCard';
+import { groupByCategory } from '../../lib/catalog';
 
 /** Texto do status aberto/fechado. */
 function statusLabel(status: OpenStatus, todayWeekday: number): string {
@@ -132,12 +132,14 @@ export function HomePage() {
           </div>
         </section>
 
-        <section id="servicos" className="bg-mist">
+        <section id="servicos" aria-labelledby="services-title" className="bg-mist">
           <div
             className={`${WRAP} grid grid-cols-1 gap-8 py-16 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-20 lg:py-24`}
           >
             <div>
-              <h2 className="m-0 text-3xl font-semibold sm:text-4xl">{UI_MESSAGES.NAV.SERVICES}</h2>
+              <h2 id="services-title" className="m-0 text-3xl font-semibold sm:text-4xl">
+                {UI_MESSAGES.NAV.SERVICES}
+              </h2>
               <p className="m-0 mt-4 max-w-[36ch] text-[17px] text-muted">{UI_MESSAGES.HOME.SERVICES_LEAD}</p>
               {servicesImage ? (
                 <img
@@ -148,34 +150,24 @@ export function HomePage() {
                 />
               ) : null}
             </div>
-            <ul className={`${PANEL} m-0 list-none px-5 py-1 sm:px-8`}>
-              {services.data?.services.map((service) => (
-                <li
-                  key={service.id}
-                  className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line py-5 last:border-b-0"
-                >
-                  <div className="min-w-0 flex-[1_1_220px]">
-                    <p className="m-0 text-[17px] font-semibold">{service.name}</p>
-                    {service.description ? (
-                      <p className="m-0 text-[15px] text-muted">{service.description}</p>
+            <div className="grid gap-8">
+              {groupByCategory(services.data?.services ?? [], UI_MESSAGES.HOME.SERVICES_OTHERS).map(
+                (group) => (
+                  <div key={group.name ?? 'all'}>
+                    {group.name ? (
+                      <h3 className="m-0 mb-3 text-sm font-semibold tracking-[0.08em] text-cognac uppercase">
+                        {group.name}
+                      </h3>
                     ) : null}
+                    <div className={`${PANEL} px-5 sm:px-8`}>
+                      {group.services.map((service) => (
+                        <ServiceCard key={service.id} service={service} all={services.data?.services ?? []} />
+                      ))}
+                    </div>
                   </div>
-                  <span className="text-[15px] text-muted">
-                    {service.durationMin} {UI_MESSAGES.FLOW.MINUTES}
-                  </span>
-                  <span className="w-20 text-right text-[17px] font-semibold">
-                    {formatPrice(service.priceCents)}
-                  </span>
-                  <Link
-                    to={`/agendar/profissional${flowSearch({ serviceIds: [service.id] })}`}
-                    aria-label={`${UI_MESSAGES.HOME.BOOK} ${service.name}`}
-                    className={LINK_ACTION}
-                  >
-                    {UI_MESSAGES.HOME.BOOK}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                ),
+              )}
+            </div>
           </div>
         </section>
 
@@ -200,7 +192,10 @@ export function HomePage() {
                     professional={professional}
                     services={joinNames(
                       (services.data?.services ?? [])
-                        .filter((service) => professional.serviceIds.includes(service.id))
+                        .filter(
+                          (service) =>
+                            service.comboOf.length === 0 && professional.serviceIds.includes(service.id),
+                        )
                         .map((service, index) => (index === 0 ? service.name : service.name.toLowerCase())),
                     )}
                     currentYear={currentYear}

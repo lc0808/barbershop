@@ -2,7 +2,9 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '../../test/render';
-import { BEARD, CUT, RAFAEL } from '../../test/server';
+import { BEARD, COMBO_SERVICE, CUT, RAFAEL, server, services } from '../../test/server';
+import { http, HttpResponse } from 'msw';
+import { API_URL } from '../../lib/api';
 import { ServicesStep } from './ServicesStep';
 
 const PATH = '/agendar/servicos';
@@ -53,5 +55,23 @@ describe('ServicesStep', () => {
     // Assert
     expect(await screen.findByRole('checkbox', { name: /Barba/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /Corte/ })).not.toBeChecked();
+  });
+
+  it('mostra o selo de mais pedido e a economia do combo', async () => {
+    // Arrange
+    server.use(
+      http.get(`${API_URL}/public/services`, () =>
+        HttpResponse.json({ services: [...services.services, COMBO_SERVICE] }),
+      ),
+    );
+
+    // Act
+    renderRoute(<ServicesStep />, { path: PATH, url: PATH });
+
+    // Assert
+    expect(
+      await screen.findByRole('checkbox', { name: /Corte \+ barba.*R\$ 10 a menos/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /^Corte.*Mais pedido/ })).toBeInTheDocument();
   });
 });

@@ -32,6 +32,18 @@ export interface CatalogProfessional {
   instagram: string | null;
 }
 
+export interface CatalogServiceRow {
+  id: string;
+  name: string;
+  description: string | null;
+  durationMin: number;
+  priceCents: number;
+  category: string | null;
+  includes: string[];
+  popular: boolean;
+  comboOf: string[];
+}
+
 export interface CatalogLink {
   professionalId: string;
   serviceId: string;
@@ -39,9 +51,7 @@ export interface CatalogLink {
 
 export interface CatalogReader {
   getBusinessProfile(): Promise<BusinessProfile>;
-  listActiveServices(): Promise<
-    { id: string; name: string; description: string | null; durationMin: number; priceCents: number }[]
-  >;
+  listActiveServices(): Promise<CatalogServiceRow[]>;
   listActiveProfessionals(): Promise<CatalogProfessional[]>;
   listGalleryPhotos(): Promise<GalleryPhotoView[]>;
   listActiveLinks(): Promise<CatalogLink[]>;
@@ -79,7 +89,7 @@ export class CatalogService {
     };
   }
 
-  /** Serviços ativos em ordem, cada um com os profissionais ativos que o fazem. */
+  /** Serviços ativos em ordem, cada um com os profissionais ativos que o fazem e, se for combo, as partes (vazio se alguma estiver inativa). */
   async services(): Promise<ServicesResponse> {
     const [items, links] = await Promise.all([
       this.reader.listActiveServices(),
@@ -88,6 +98,7 @@ export class CatalogService {
     return {
       services: items.map((service) => ({
         ...service,
+        comboOf: service.comboOf.every((id) => items.some((item) => item.id === id)) ? service.comboOf : [],
         professionalIds: links
           .filter((link) => link.serviceId === service.id)
           .map((link) => link.professionalId),

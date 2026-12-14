@@ -20,6 +20,10 @@ export interface CatalogServiceView {
   description: string | null;
   durationMin: number;
   priceCents: number;
+  category: string | null;
+  includes: string[];
+  popular: boolean;
+  comboOf: string[];
   professionalIds: string[];
 }
 

@@ -74,6 +74,16 @@ export const services = pgTable('services', {
   priceCents: integer('price_cents').notNull(),
   active: boolean('active').notNull().default(true),
   sortOrder: integer('sort_order').notNull().default(0),
+  category: text('category'),
+  includes: text('includes')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  popular: boolean('popular').notNull().default(false),
+  comboOf: uuid('combo_of')
+    .array()
+    .notNull()
+    .default(sql`'{}'::uuid[]`),
 });
 
 export const professionalServices = pgTable(

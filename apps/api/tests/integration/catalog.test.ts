@@ -97,6 +97,10 @@ describe('GET /public/services', () => {
           description: null,
           durationMin: 30,
           priceCents: 4000,
+          category: null,
+          includes: [],
+          popular: false,
+          comboOf: [],
           professionalIds: [ANA],
         },
         {
@@ -105,10 +109,51 @@ describe('GET /public/services', () => {
           description: null,
           durationMin: 15,
           priceCents: 2500,
+          category: null,
+          includes: [],
+          popular: false,
+          comboOf: [],
           professionalIds: [ANA],
         },
       ],
     });
+  });
+
+  it('devolve categoria, inclusos, destaque e esvazia o combo com parte inativa', async () => {
+    // Arrange
+    ctx = await createTestApp();
+    const [combo] = await ctx.db
+      .insert(services)
+      .values({
+        name: 'Corte + barba',
+        durationMin: 45,
+        priceCents: 5500,
+        sortOrder: 9,
+        category: 'Combos',
+        includes: ['Lavagem', 'Toalha quente'],
+        popular: true,
+        comboOf: [CUT, BEARD],
+      })
+      .returning({ id: services.id });
+    const complete = (await get('/public/services')).json();
+    expect(complete.services.find((service: { id: string }) => service.id === combo?.id).comboOf).toEqual([
+      CUT,
+      BEARD,
+    ]);
+    await ctx.db.update(services).set({ active: false }).where(eq(services.id, BEARD));
+
+    // Act
+    const body = (await get('/public/services')).json();
+
+    // Assert
+    const view = body.services.find((service: { id: string }) => service.id === combo?.id);
+    expect(view).toMatchObject({
+      category: 'Combos',
+      includes: ['Lavagem', 'Toalha quente'],
+      popular: true,
+      comboOf: [],
+    });
+    expect(body.services[0]).toMatchObject({ id: CUT, comboOf: [] });
   });
 
   it('não lista serviço inativo', async () => {

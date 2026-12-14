@@ -4,7 +4,16 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_URL } from '../../lib/api';
 import { renderRoute } from '../../test/render';
-import { BEARD, CUT, RAFAEL, business, server, slotsByDate } from '../../test/server';
+import {
+  BEARD,
+  COMBO_SERVICE,
+  CUT,
+  RAFAEL,
+  business,
+  server,
+  services,
+  slotsByDate,
+} from '../../test/server';
 import { HomePage } from './HomePage';
 
 beforeEach(() => {
@@ -300,5 +309,33 @@ describe('HomePage', () => {
     // Assert
     expect(await screen.findByRole('region', { name: 'Equipe' })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Trabalhos' })).not.toBeInTheDocument();
+  });
+
+  it('agrupa os serviços por categoria, com inclusos, destaque e a economia do combo', async () => {
+    // Arrange
+    server.use(
+      http.get(`${API_URL}/public/services`, () =>
+        HttpResponse.json({ services: [...services.services, COMBO_SERVICE] }),
+      ),
+    );
+
+    // Act
+    renderRoute(<HomePage />);
+
+    // Assert
+    const section = await screen.findByRole('region', { name: 'Serviços' });
+    await within(section).findByText('Corte + barba');
+    expect(
+      within(section)
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Cabelo', 'Barba', 'Combos']);
+    const cut = within(section).getByRole('article', { name: 'Corte' });
+    expect(cut).toHaveTextContent('Mais pedido');
+    expect(within(cut).getByRole('list', { name: 'Incluso' })).toHaveTextContent('LavagemFinalização');
+    const combo = within(section).getByRole('article', { name: 'Corte + barba' });
+    expect(combo).toHaveTextContent('Inclui corte e barba');
+    expect(combo).toHaveTextContent('R$ 10 a menos que separado');
+    expect(within(section).getByRole('article', { name: 'Barba' })).not.toHaveTextContent('a menos');
   });
 });

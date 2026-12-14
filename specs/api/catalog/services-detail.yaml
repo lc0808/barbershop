@@ -1,0 +1,50 @@
+spec: services-detail
+module: catalog
+status: approved
+description: >
+  Serviços que se explicam sozinhos: categoria (Cabelo, Barba, Combos...), o que está incluso,
+  destaque "mais pedido" e combos com a economia em relação aos serviços separados.
+  O combo é um serviço normal (duração e preço próprios) que aponta para os serviços que reúne;
+  o agendamento não muda.
+
+endpoints:
+  services:
+    method: GET
+    path: /public/services
+    response_200: '{ services: Array<{ id, name, description: string | null, durationMin, priceCents, category: string | null, includes: string[], popular: boolean, comboOf: uuid[], professionalIds: uuid[] }> }'
+
+effects:
+  - migration 0006 adiciona a services category (text), includes (text[] default '{}'), popular (boolean default false) e combo_of (uuid[] default '{}')
+  - seed agrupa os serviços em Cabelo, Barba e acabamento, Tratamentos e Combos, com itens inclusos e dois combos
+
+rules:
+  - comboOf lista as partes do combo; se alguma estiver inativa vem vazio (o combo continua à venda como serviço comum, sem economia)
+  - categoria é texto livre do estabelecimento; a ordem das categorias segue a ordem do primeiro serviço de cada uma
+  - o selo "mais pedido" é marcado pelo estabelecimento (não é calculado)
+
+web:
+  - 'serviços no início agrupados por categoria; se nenhum tem categoria, lista única; os sem categoria vão para o grupo "Outros" no fim'
+  - 'cada serviço: nome, selo "Mais pedido", descrição, inclusos com ✓, duração, preço e "Agendar"'
+  - 'combo: "Inclui corte e barba" e "R$ 10 a menos que separado" quando todas as partes estão ativas e a soma delas é maior que o preço'
+  - 'no passo 1 do agendamento, mesmo selo e economia, para quem escolhe por lá'
+
+definition_of_done:
+  - integração: campos novos, comboOf só com ativos
+  - componente: agrupamento, "Outros", inclusos, selo, economia (e sem economia quando não há)
+  - E2E de layout verde em 360, 768 e 1440 px
+  - contrato, docs/api.md e changelog
+
+delivery:
+  date: 2026-12-14
+  branch: main
+  impact: serviços explicados no site público
+  changelog: 'Serviços por categoria, inclusos e combos'
+  notes:
+    - cartão da equipe lista só serviços avulsos (combos ficam de fora para não repetir)
+  files:
+    - packages/contracts/src/catalog.ts
+    - apps/api/src/application/CatalogService.ts
+    - apps/api/drizzle/0006_service_details.sql
+    - apps/web/src/lib/catalog.ts
+    - apps/web/src/features/home/ServiceCard.tsx
+    - apps/web/src/components/ui/PopularBadge.tsx

@@ -35,8 +35,8 @@ async function slotList(page: Page) {
 async function goToDetails(page: Page): Promise<string> {
   await page.goto('/');
   await page.getByRole('main').getByRole('link', { name: 'Agendar horário' }).click();
-  await page.locator('label', { has: page.getByRole('checkbox', { name: /Corte/ }) }).click();
-  await expect(page.getByRole('checkbox', { name: /Corte/ })).toBeChecked();
+  await page.locator('label', { has: page.getByRole('checkbox', { name: /^Corte(?! \+)/ }) }).click();
+  await expect(page.getByRole('checkbox', { name: /^Corte(?! \+)/ })).toBeChecked();
   await summary(page).getByRole('link', { name: 'Continuar' }).click();
   await page.getByRole('link', { name: /Qualquer profissional/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: TIME_TITLE })).toBeVisible();
