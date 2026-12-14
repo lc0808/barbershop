@@ -74,7 +74,7 @@ function IconList({
   );
 }
 
-/** Faixa verde do rodapé: endereço e como chegar ao lado do mapa; depois horário da semana, pagamento, comodidades e combinados. */
+/** Faixa escura do rodapé: endereço e como chegar ao lado do mapa; depois horário da semana, pagamento, comodidades e combinados. */
 export function LocationBand({ business, today }: { business: BusinessResponse | undefined; today: number }) {
   const address = [business?.address.line, business?.address.city].filter(Boolean).join(', ');
   const whatsapp = business?.contacts.whatsapp?.replace(/\D/g, '');
@@ -88,7 +88,7 @@ export function LocationBand({ business, today }: { business: BusinessResponse |
   const cutoff = business?.booking.changeCutoffMin;
 
   return (
-    <footer id="endereco" className="bg-forest text-white">
+    <footer id="endereco" className="bg-brand text-white">
       {business?.images.place ? (
         <div className="relative h-56 sm:h-80 lg:h-[420px]">
           <img
@@ -97,7 +97,7 @@ export function LocationBand({ business, today }: { business: BusinessResponse |
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-forest/10 via-forest/30 to-forest" />
+          <div className="absolute inset-0 bg-gradient-to-b from-brand/10 via-brand/30 to-brand" />
         </div>
       ) : null}
       <div className="mx-auto w-full max-w-[1240px] px-4 py-16 sm:px-8 lg:py-20">
@@ -130,7 +130,7 @@ export function LocationBand({ business, today }: { business: BusinessResponse |
             <div className="mt-7 flex flex-wrap gap-3">
               {routes.google ? (
                 <a
-                  className={`${BTN} bg-white text-forest`}
+                  className={`${BTN} bg-white text-brand`}
                   href={routes.google}
                   target="_blank"
                   rel="noreferrer"
@@ -161,7 +161,7 @@ export function LocationBand({ business, today }: { business: BusinessResponse |
                 title={UI_MESSAGES.HOME.MAP_TITLE.replace('{endereco}', address)}
                 src={routes.map}
                 loading="lazy"
-                className="block aspect-[4/3] w-full rounded-2xl border border-white/15 bg-forest-soft sm:aspect-[16/9]"
+                className="block aspect-[4/3] w-full rounded-2xl border border-white/15 bg-brand-soft sm:aspect-[16/9]"
               />
             </div>
           ) : null}

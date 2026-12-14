@@ -27,7 +27,7 @@ export function FaqSection({
                 {item.question}
                 <span
                   aria-hidden="true"
-                  className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line text-lg leading-none text-forest transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full border border-line text-lg leading-none text-brand transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
                 >
                   +
                 </span>

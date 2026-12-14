@@ -4,6 +4,8 @@
 
 ### Adicionado
 
+- Paleta tabaco e terracota no site público, com tokens semânticos (`brand`, `action`) no lugar de nomes de cor; vermelho só para erro e cancelamento.
+- Faixas de botões que rolam (próximos horários, filtros da galeria, índice de serviços) ficam dentro dos limites, com borda esmaecida e encaixe; próximos horários com todos os serviços.
 - No passo 1, marcar um combo desmarca as partes dele, que ficam travadas com "Incluso em <combo>" (sem cobrar o mesmo serviço duas vezes).
 - Perguntas frequentes (`GET /public/faq`) numa seção antes do rodapé, com atalho para o WhatsApp, e nota do Google no topo (`reviews` em `GET /public/business`), só quando configurada.
 - "Onde estamos" completo (`location`, `paymentMethods`, `amenities` e `booking.lateToleranceMin` em `GET /public/business`): referência, estacionamento, mapa do OpenStreetMap, rotas no Google Maps e no Waze, formas de pagamento e comodidades com ícone, tolerância de atraso e prazo para remarcar ou cancelar.

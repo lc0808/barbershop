@@ -30,7 +30,7 @@ function Progress({ step }: { step: number }) {
       {UI_MESSAGES.FLOW.STEPS.map((label, index) => (
         <span
           key={label}
-          className={index + 1 < step ? 'bg-forest' : index + 1 === step ? 'pole-static' : 'bg-line'}
+          className={index + 1 < step ? 'bg-brand' : index + 1 === step ? 'pole-static' : 'bg-line'}
         />
       ))}
     </div>
@@ -54,9 +54,9 @@ function StepList({ step }: { step: number }) {
               aria-hidden="true"
               className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold ${
                 state === 'done'
-                  ? 'bg-forest text-white'
+                  ? 'bg-brand text-white'
                   : state === 'current'
-                    ? 'border-2 border-forest text-forest'
+                    ? 'border-2 border-brand text-brand'
                     : 'border border-line'
               }`}
             >

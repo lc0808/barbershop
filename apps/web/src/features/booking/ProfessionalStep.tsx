@@ -51,8 +51,8 @@ export function ProfessionalStep() {
     })}`;
   /** Classe da opção, destacando a escolha atual (quando o cliente volta para alterar). */
   const optionClass = (professionalId: string) =>
-    `${OPTION} press text-ink hover:border-forest ${
-      professionalId === state.professionalId ? 'border-forest bg-forest/[0.04]' : 'border-line'
+    `${OPTION} press text-ink hover:border-brand ${
+      professionalId === state.professionalId ? 'border-brand bg-brand/[0.04]' : 'border-line'
     }`;
 
   return (

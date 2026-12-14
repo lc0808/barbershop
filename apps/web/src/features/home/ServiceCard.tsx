@@ -42,7 +42,7 @@ export function ServiceCard({ service, all }: { service: CatalogServiceView; all
             {UI_MESSAGES.HOME.COMBO_INCLUDES.replace('{itens}', joinLower(parts.map((part) => part.name)))}
           </span>
           {savings ? (
-            <span className="rounded-full bg-forest/10 px-2 py-0.5 font-semibold text-forest">{savings}</span>
+            <span className="rounded-full bg-brand/10 px-2 py-0.5 font-semibold text-brand">{savings}</span>
           ) : null}
         </p>
       ) : null}
@@ -63,7 +63,7 @@ export function ServiceCard({ service, all }: { service: CatalogServiceView; all
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
-                className="text-forest"
+                className="text-brand"
               >
                 <path d="M5 12.5l4.5 4.5L19 7.5" />
               </svg>

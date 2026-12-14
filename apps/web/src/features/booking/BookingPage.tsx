@@ -78,7 +78,7 @@ export function BookingPage() {
           {fresh ? (
             <span
               aria-hidden="true"
-              className="seal mx-auto flex size-14 items-center justify-center rounded-full bg-forest"
+              className="seal mx-auto flex size-14 items-center justify-center rounded-full bg-brand"
             >
               <svg
                 className="draw"

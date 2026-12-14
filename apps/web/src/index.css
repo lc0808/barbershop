@@ -5,18 +5,19 @@
 @import '@fontsource/instrument-sans/700.css';
 
 @theme {
-  --color-paper: #fbf9f5;
-  --color-mist: #f2ede5;
-  --color-line: #e4ddd1;
+  --color-paper: #faf7f2;
+  --color-mist: #f1eae0;
+  --color-line: #e6ddd0;
   --color-ink: #1f1b17;
   --color-muted: #675d53;
-  --color-forest: #1e3b2f;
-  --color-forest-soft: #2a4d3e;
+  --color-brand: #2b211c;
+  --color-brand-soft: #3b2e27;
   --color-cognac: #8a4b22;
-  --color-brass: #b8955a;
-  --color-brass-light: #d4b98a;
+  --color-brass: #c2a06a;
+  --color-brass-light: #d9bf91;
+  --color-action: #b04a25;
+  --color-action-dark: #923c1d;
   --color-red: #b3282d;
-  --color-red-dark: #942025;
   --color-open: #1d7a45;
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -41,7 +42,7 @@
     letter-spacing: -0.02em;
   }
   :focus-visible {
-    outline: 3px solid var(--color-forest);
+    outline: 3px solid var(--color-brand);
     outline-offset: 2px;
   }
 }
@@ -74,7 +75,7 @@
 }
 
 .pole-static {
-  background: repeating-linear-gradient(-45deg, var(--color-red) 0 6px, #fff 6px 12px);
+  background: repeating-linear-gradient(-45deg, var(--color-action) 0 6px, #fff 6px 12px);
 }
 
 .sheen {
@@ -112,13 +113,13 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--color-red);
+  background: var(--color-action);
   clip-path: inset(0 100% 0 0);
   transition: clip-path 260ms var(--ease-out);
 }
 .slot[aria-pressed='true'] {
   color: #fff;
-  border-color: var(--color-red);
+  border-color: var(--color-action);
 }
 .slot[aria-pressed='true']::before {
   clip-path: inset(0 0 0 0);

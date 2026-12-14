@@ -1,4 +1,4 @@
-/** Foto do profissional em círculo; sem foto, a inicial do nome sobre o verde. Decorativa: o nome sempre aparece ao lado. */
+/** Foto do profissional em círculo; sem foto, a inicial do nome sobre a cor da marca. Decorativa: o nome sempre aparece ao lado. */
 export function Avatar({
   name,
   photoUrl,
@@ -23,7 +23,7 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-full bg-forest font-semibold text-white"
+      className="flex shrink-0 items-center justify-center rounded-full bg-brand font-semibold text-white"
       style={{ width: size, height: size, fontSize: size * 0.36 }}
     >
       {name.charAt(0)}

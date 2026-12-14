@@ -60,7 +60,7 @@ export function NextSlotsCard({ business, services, professionals, now }: NextSl
             type="button"
             aria-pressed={item.id === serviceId}
             onClick={() => setServiceId(item.id)}
-            className="press min-h-10 shrink-0 rounded-full border border-line bg-paper px-3.5 text-sm font-medium whitespace-nowrap text-ink aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-white"
+            className="press min-h-10 shrink-0 rounded-full border border-line bg-paper px-3.5 text-sm font-medium whitespace-nowrap text-ink aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white"
           >
             {item.name}
           </button>

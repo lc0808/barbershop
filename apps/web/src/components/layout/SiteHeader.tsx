@@ -16,13 +16,13 @@ export function SiteHeader({ name }: { name: string | undefined }) {
           aria-label={UI_MESSAGES.NAV.MAIN}
           className="hidden items-center gap-8 text-[15px] font-medium md:flex"
         >
-          <a href="#servicos" className="text-ink no-underline hover:text-red">
+          <a href="#servicos" className="text-ink no-underline hover:text-action">
             {UI_MESSAGES.NAV.SERVICES}
           </a>
-          <a href="#equipe" className="text-ink no-underline hover:text-red">
+          <a href="#equipe" className="text-ink no-underline hover:text-action">
             {UI_MESSAGES.NAV.TEAM}
           </a>
-          <a href="#endereco" className="text-ink no-underline hover:text-red">
+          <a href="#endereco" className="text-ink no-underline hover:text-action">
             {UI_MESSAGES.NAV.PLACE}
           </a>
         </nav>

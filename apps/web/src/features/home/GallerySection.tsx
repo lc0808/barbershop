@@ -8,7 +8,7 @@ import { GalleryViewer } from './GalleryViewer';
 export const GALLERY_ID = 'trabalhos';
 
 const CHIP =
-  'press inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-medium whitespace-nowrap text-ink aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-white';
+  'press inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-medium whitespace-nowrap text-ink aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white';
 
 interface GallerySectionProps {
   photos: GalleryPhotoView[];

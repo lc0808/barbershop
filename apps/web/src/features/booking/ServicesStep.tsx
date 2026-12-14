@@ -58,10 +58,10 @@ export function ServicesStep() {
           return (
             <li key={service.id}>
               <label
-                className={`flex min-h-20 items-center gap-4 rounded-xl border p-4 transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-forest sm:px-5 ${
+                className={`flex min-h-20 items-center gap-4 rounded-xl border p-4 transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-brand sm:px-5 ${
                   combo
                     ? 'cursor-not-allowed border-dashed border-line text-muted'
-                    : `press cursor-pointer ${checked ? 'border-forest bg-forest/[0.04]' : 'border-line hover:border-ink/30'}`
+                    : `press cursor-pointer ${checked ? 'border-brand bg-brand/[0.04]' : 'border-line hover:border-ink/30'}`
                 }`}
               >
                 <input
@@ -74,7 +74,7 @@ export function ServicesStep() {
                 <span
                   aria-hidden="true"
                   className={`flex size-6 shrink-0 items-center justify-center rounded-md border-[1.5px] transition-colors duration-200 ${
-                    checked ? 'border-forest bg-forest text-white' : 'border-[#b9c0cc]'
+                    checked ? 'border-brand bg-brand text-white' : 'border-[#b9c0cc]'
                   }`}
                 >
                   <svg
@@ -100,7 +100,7 @@ export function ServicesStep() {
                     <span className="block text-[15px] text-muted">{service.description}</span>
                   ) : null}
                   {savingsLabel(service, services.data.services) ? (
-                    <span className="mt-1 block text-sm font-semibold text-forest">
+                    <span className="mt-1 block text-sm font-semibold text-brand">
                       {savingsLabel(service, services.data.services)}
                     </span>
                   ) : null}

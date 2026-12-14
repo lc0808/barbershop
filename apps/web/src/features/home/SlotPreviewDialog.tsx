@@ -20,7 +20,7 @@ export interface SlotPreview {
   changeServiceTo: string;
 }
 
-const CHANGE = 'shrink-0 text-sm font-medium text-forest underline-offset-4 hover:underline';
+const CHANGE = 'shrink-0 text-sm font-medium text-brand underline-offset-4 hover:underline';
 
 /** Janela que confere serviço, profissional, dia e horário antes de seguir para os dados. Cada "Alterar" abre o passo correspondente com o resto preenchido; fecha com Esc, no fundo ou no X e devolve o foco a quem abriu. */
 export function SlotPreviewDialog({ preview, onClose }: { preview: SlotPreview; onClose: () => void }) {
@@ -123,7 +123,7 @@ export function SlotPreviewDialog({ preview, onClose }: { preview: SlotPreview; 
           <li className="border-b border-line py-3">
             <Link
               to={preview.changeServiceTo}
-              className="inline-flex min-h-8 items-center gap-2 text-[15px] font-medium text-forest no-underline hover:underline"
+              className="inline-flex min-h-8 items-center gap-2 text-[15px] font-medium text-brand no-underline hover:underline"
             >
               <span aria-hidden="true" className="text-lg leading-none">
                 +
