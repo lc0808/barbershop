@@ -30,7 +30,7 @@ function Progress({ step }: { step: number }) {
       {UI_MESSAGES.FLOW.STEPS.map((label, index) => (
         <span
           key={label}
-          className={index + 1 < step ? 'bg-navy' : index + 1 === step ? 'pole-static' : 'bg-line'}
+          className={index + 1 < step ? 'bg-forest' : index + 1 === step ? 'pole-static' : 'bg-line'}
         />
       ))}
     </div>
@@ -54,9 +54,9 @@ function StepList({ step }: { step: number }) {
               aria-hidden="true"
               className={`flex size-6 items-center justify-center rounded-full text-xs font-semibold ${
                 state === 'done'
-                  ? 'bg-navy text-white'
+                  ? 'bg-forest text-white'
                   : state === 'current'
-                    ? 'border-2 border-navy text-navy'
+                    ? 'border-2 border-forest text-forest'
                     : 'border border-line'
               }`}
             >
@@ -127,7 +127,7 @@ function SummaryBar({ summary }: { summary: SummaryData }) {
   return (
     <section
       aria-label={UI_MESSAGES.FLOW.SUMMARY}
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-paper px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-10px_28px_-16px_rgb(22_32_51/0.3)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-paper px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] shadow-[0_-10px_28px_-16px_rgb(31_27_23/0.3)] lg:hidden"
     >
       {summary.services.length > 0 ? (
         <div className="flex items-start justify-between gap-3">

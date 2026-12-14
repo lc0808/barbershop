@@ -75,10 +75,12 @@ test('home mostra horários reais e o atalho abre o passo de dados', async ({ pa
   const slots = page
     .getByRole('region', { name: 'Próximos horários' })
     .getByRole('listitem')
-    .getByRole('link');
-  await expect(slots.first()).toBeVisible();
-  await expect(slots.first()).toHaveAttribute(
-    'href',
-    /\/agendar\/dados\?servicos=.+&profissional=.+&data=\d{4}-\d{2}-\d{2}&hora=/,
-  );
+    .getByRole('button');
+  await slots.first().click();
+  const dialog = page.getByRole('dialog', { name: 'Confira seu horário' });
+  await expect(dialog).toBeVisible();
+  await checkLayout(page, 'home-conferencia-390');
+  await dialog.getByRole('link', { name: 'Continuar' }).click();
+  await expect(page).toHaveURL(/\/agendar\/dados\?servicos=.+&profissional=.+&data=\d{4}-\d{2}-\d{2}&hora=/);
+  await expect(page.getByRole('heading', { name: 'Seus dados' })).toBeVisible();
 });

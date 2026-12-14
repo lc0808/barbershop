@@ -1,11 +1,11 @@
 import { useId } from 'react';
 
-/** Marca: ícone de poste de barbeiro (tampas, cilindro com listras vermelhas e azuis) num selo azul; decorativa. */
+/** Marca: ícone de poste de barbeiro (tampas e cilindro com listras vermelhas) num selo verde; decorativa. */
 export function BarberMark({ size = 36 }: { size?: number }) {
   const clip = useId();
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" aria-hidden="true" className="shrink-0">
-      <rect width="36" height="36" rx="10" fill="var(--color-navy)" />
+      <rect width="36" height="36" rx="10" fill="var(--color-forest)" />
       <defs>
         <clipPath id={clip}>
           <rect x="14" y="10" width="8" height="16" rx="1" />
@@ -23,7 +23,7 @@ export function BarberMark({ size = 36 }: { size?: number }) {
             />
             <path
               d={`M10 ${offset + 14} L26 ${offset + 6} L26 ${offset + 8.4} L10 ${offset + 16.4}Z`}
-              fill="#5b7bd5"
+              fill="var(--color-red)"
             />
           </g>
         ))}

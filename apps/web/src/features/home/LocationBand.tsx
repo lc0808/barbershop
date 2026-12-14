@@ -5,13 +5,24 @@ import { weekdayLong } from '../../lib/time';
 
 const WEEK_FROM_MONDAY = [1, 2, 3, 4, 5, 6, 0];
 
-/** Faixa azul do rodapé: endereço, como chegar, contatos e horário da semana com o dia de hoje destacado. */
+/** Faixa verde do rodapé, aberta pela foto do salão: endereço, como chegar, contatos e horário da semana com o dia de hoje destacado. */
 export function LocationBand({ business, today }: { business: BusinessResponse | undefined; today: number }) {
   const address = [business?.address.line, business?.address.city].filter(Boolean).join(', ');
   const whatsapp = business?.contacts.whatsapp?.replace(/\D/g, '');
   const instagram = business?.contacts.instagram;
   return (
-    <footer id="endereco" className="bg-navy text-white">
+    <footer id="endereco" className="bg-forest text-white">
+      {business?.images.place ? (
+        <div className="relative h-56 sm:h-80 lg:h-[420px]">
+          <img
+            src={business.images.place}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-forest/10 via-forest/30 to-forest" />
+        </div>
+      ) : null}
       <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 gap-12 px-4 py-16 sm:px-8 lg:grid-cols-3 lg:py-20">
         <div>
           <h2 className="m-0 text-3xl font-semibold sm:text-4xl">{UI_MESSAGES.HOME.WHERE}</h2>
@@ -19,7 +30,7 @@ export function LocationBand({ business, today }: { business: BusinessResponse |
           <div className="mt-7 flex flex-wrap gap-3">
             {address ? (
               <a
-                className={`${BTN} bg-white text-navy`}
+                className={`${BTN} bg-white text-forest`}
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
               >
                 {UI_MESSAGES.HOME.DIRECTIONS}

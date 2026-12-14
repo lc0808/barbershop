@@ -12,6 +12,7 @@ import { openStatus, todayIn, weekdayLong, type OpenStatus } from '../../lib/tim
 import { useNow } from '../../lib/useNow';
 import { LocationBand } from './LocationBand';
 import { NextSlotsCard } from './NextSlotsCard';
+import { Avatar } from '../../components/ui/Avatar';
 
 /** Texto do status aberto/fechado. */
 function statusLabel(status: OpenStatus, todayWeekday: number): string {
@@ -41,6 +42,8 @@ export function HomePage() {
   const todayWeekday = timeZone ? weekdayOf(todayIn(timeZone, now)) : -1;
   const status = business.data ? openStatus(business.data.openingHours, now, business.data.timeZone) : null;
   const address = business.data?.address.line;
+  const heroImage = business.data?.images.hero;
+  const servicesImage = business.data?.images.services;
 
   return (
     <div className="min-h-dvh bg-paper pb-24 text-ink sm:pb-0">
@@ -53,9 +56,9 @@ export function HomePage() {
         ) : null}
 
         <section
-          className={`${WRAP} grid grid-cols-1 items-start gap-10 py-10 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-20 lg:py-20`}
+          className={`${WRAP} grid grid-cols-1 gap-8 py-6 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)] lg:gap-x-16 lg:gap-y-0 lg:py-16`}
         >
-          <div className="lg:pt-6">
+          <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
             {status ? (
               <p className="m-0 inline-flex items-center gap-2 rounded-full bg-mist px-3 py-1.5 text-sm font-medium">
                 <span
@@ -92,16 +95,27 @@ export function HomePage() {
               </div>
             </dl>
           </div>
-          {business.data && services.data && professionals.data ? (
-            <NextSlotsCard
-              business={business.data}
-              services={services.data.services}
-              professionals={professionals.data.professionals}
-              now={now}
+          {heroImage ? (
+            <img
+              src={heroImage}
+              alt=""
+              className="order-first block aspect-[16/10] w-full rounded-2xl object-cover object-[50%_30%] lg:order-none lg:col-start-2 lg:row-start-1 lg:aspect-[5/4]"
             />
-          ) : (
-            <div className={`${PANEL} min-h-[420px] bg-mist`} aria-hidden="true" />
-          )}
+          ) : null}
+          <div
+            className={`relative z-10 lg:col-start-2 ${heroImage ? 'lg:row-start-2 lg:-mt-28 lg:-ml-8 lg:mr-auto lg:w-[460px]' : 'lg:row-span-2 lg:row-start-1'}`}
+          >
+            {business.data && services.data && professionals.data ? (
+              <NextSlotsCard
+                business={business.data}
+                services={services.data.services}
+                professionals={professionals.data.professionals}
+                now={now}
+              />
+            ) : (
+              <div className={`${PANEL} min-h-[420px] bg-mist`} aria-hidden="true" />
+            )}
+          </div>
         </section>
 
         <section id="servicos" className="bg-mist">
@@ -111,6 +125,14 @@ export function HomePage() {
             <div>
               <h2 className="m-0 text-3xl font-semibold sm:text-4xl">{UI_MESSAGES.NAV.SERVICES}</h2>
               <p className="m-0 mt-4 max-w-[36ch] text-[17px] text-muted">{UI_MESSAGES.HOME.SERVICES_LEAD}</p>
+              {servicesImage ? (
+                <img
+                  src={servicesImage}
+                  alt=""
+                  loading="lazy"
+                  className="mt-8 hidden aspect-[4/3] w-full rounded-2xl object-cover sm:block"
+                />
+              ) : null}
             </div>
             <ul className={`${PANEL} m-0 list-none px-5 py-1 sm:px-8`}>
               {services.data?.services.map((service) => (
@@ -148,22 +170,27 @@ export function HomePage() {
           <p className="m-0 mt-4 max-w-[52ch] text-[17px] text-muted">{UI_MESSAGES.HOME.TEAM_LEAD}</p>
           <ul className="m-0 mt-10 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
             {professionals.data?.professionals.map((professional) => (
-              <li key={professional.id} className={`${PANEL} flex items-center gap-4 p-5`}>
-                <span
-                  aria-hidden="true"
-                  className="flex size-14 shrink-0 items-center justify-center rounded-full bg-navy text-xl font-semibold text-white"
-                >
-                  {professional.name.charAt(0)}
-                </span>
-                <div className="min-w-0">
-                  <p className="m-0 text-lg font-semibold">{professional.name}</p>
-                  <p className="m-0 text-[15px] text-muted">
-                    {joinNames(
-                      (services.data?.services ?? [])
-                        .filter((service) => professional.serviceIds.includes(service.id))
-                        .map((service, index) => (index === 0 ? service.name : service.name.toLowerCase())),
-                    )}
-                  </p>
+              <li key={professional.id} className={`${PANEL} overflow-hidden`}>
+                {professional.photoUrl ? (
+                  <img
+                    src={professional.photoUrl}
+                    alt=""
+                    loading="lazy"
+                    className="block aspect-[4/3] w-full object-cover sm:aspect-square"
+                  />
+                ) : null}
+                <div className="flex items-center gap-4 p-5">
+                  {professional.photoUrl ? null : <Avatar name={professional.name} photoUrl={null} />}
+                  <div className="min-w-0">
+                    <p className="m-0 text-lg font-semibold">{professional.name}</p>
+                    <p className="m-0 text-[15px] text-muted">
+                      {joinNames(
+                        (services.data?.services ?? [])
+                          .filter((service) => professional.serviceIds.includes(service.id))
+                          .map((service, index) => (index === 0 ? service.name : service.name.toLowerCase())),
+                      )}
+                    </p>
+                  </div>
                 </div>
               </li>
             ))}

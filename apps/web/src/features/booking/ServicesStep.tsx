@@ -16,14 +16,16 @@ export function ServicesStep() {
   const services = useServices();
   const summary = useFlowSummary(state);
 
-  /** Marca ou desmarca um serviço, mantendo a ordem do catálogo e descartando as escolhas seguintes. */
+  /** Marca ou desmarca um serviço, mantendo a ordem do catálogo, o profissional e o dia; o horário sai porque a duração mudou. */
   const toggle = (id: string) => {
     const next = state.serviceIds.includes(id)
       ? state.serviceIds.filter((item) => item !== id)
       : [...state.serviceIds, id];
     const ordered =
       services.data?.services.map((service) => service.id).filter((item) => next.includes(item)) ?? next;
-    setParams(new URLSearchParams(flowSearch({ serviceIds: ordered })), { replace: true });
+    setParams(new URLSearchParams(flowSearch({ ...state, serviceIds: ordered, startsAt: undefined })), {
+      replace: true,
+    });
   };
 
   return (
@@ -38,7 +40,7 @@ export function ServicesStep() {
           <ContinueAction
             to={
               summary.services.length > 0
-                ? `/agendar/profissional${flowSearch({ serviceIds: summary.services.map((s) => s.id) })}`
+                ? `/agendar/profissional${flowSearch({ ...state, serviceIds: summary.services.map((s) => s.id) })}`
                 : null
             }
             disabledLabel={UI_MESSAGES.FLOW.SERVICES_EMPTY}
@@ -57,8 +59,8 @@ export function ServicesStep() {
           return (
             <li key={service.id}>
               <label
-                className={`press flex min-h-20 cursor-pointer items-center gap-4 rounded-xl border p-4 transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-navy sm:px-5 ${
-                  checked ? 'border-navy bg-navy/[0.04]' : 'border-line hover:border-ink/30'
+                className={`press flex min-h-20 cursor-pointer items-center gap-4 rounded-xl border p-4 transition-colors duration-200 has-focus-visible:outline-3 has-focus-visible:outline-forest sm:px-5 ${
+                  checked ? 'border-forest bg-forest/[0.04]' : 'border-line hover:border-ink/30'
                 }`}
               >
                 <input
@@ -70,7 +72,7 @@ export function ServicesStep() {
                 <span
                   aria-hidden="true"
                   className={`flex size-6 shrink-0 items-center justify-center rounded-md border-[1.5px] transition-colors duration-200 ${
-                    checked ? 'border-navy bg-navy text-white' : 'border-[#b9c0cc]'
+                    checked ? 'border-forest bg-forest text-white' : 'border-[#b9c0cc]'
                   }`}
                 >
                   <svg

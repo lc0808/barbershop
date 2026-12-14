@@ -10,6 +10,8 @@ Substitui a identidade "B · Barbearia" (condensada, caixa alta, monoespaçada, 
 
 ## Tokens
 
+Revisado em 14/12/2026 para ganhar identidade de barbearia: verde-garrafa (`forest` #1E3B2F, azulejo e couro de poltrona antiga) no lugar do azul-marinho, fundo claro quente (`paper` #FBF9F5, `mist` #F2EDE5), `cognac` #8A4B22 e `brass` #B8955A como detalhe, vermelho #B3282D só nas ações. Preto com dourado foi descartado por ser o visual mais comum do setor. Fotos do estabelecimento (topo, serviços, salão) vêm de `GET /public/business` (`images`); a demo usa fotos do Unsplash (`apps/web/public/demo/CREDITS.md`). A tabela abaixo é da primeira versão.
+
 | Token   | Valor     | Uso                                                         |
 | ------- | --------- | ----------------------------------------------------------- |
 | `paper` | `#FFFFFF` | Fundo                                                       |
@@ -55,6 +57,10 @@ Curva padrão `cubic-bezier(0.23, 1, 0.32, 1)`. Com `prefers-reduced-motion`, na
 
 ## Regras de tela
 
+- Escolher um dos próximos horários no início abre uma janela de conferência (dia, horário, profissional, serviço, total) com "Continuar" para os dados e "Escolher outro horário"; horário, profissional e serviço têm "Alterar", e há "Adicionar outro serviço", cada um abrindo o passo correspondente com o resto já preenchido; fecha com Esc, no fundo ou no X e devolve o foco.
+- Os passos levam adiante o que já foi escolhido: mudar os serviços mantém profissional e dia (só o horário sai, porque a duração mudou); trocar de profissional mantém o dia e só mantém o horário se for o mesmo profissional, que aparece destacado.
+- As abas de serviço do cartão ficam numa linha só; se não couberem, rolam na horizontal.
+- Equipe com foto do profissional (`photoUrl`); sem foto, a inicial sobre o verde.
 - Sem data na URL, a escolha de horário abre no primeiro dia aberto a partir de hoje.
 
 ## Fora do escopo

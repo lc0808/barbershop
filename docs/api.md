@@ -42,6 +42,7 @@ Dados do estabelecimento (cache 60 s). `openingHours` resume os expedientes da e
   "timeZone": "America/Sao_Paulo",
   "address": { "line": "Rua A, 10", "city": "São Paulo" },
   "contacts": { "whatsapp": "+5511987654321", "instagram": "barbearia" },
+  "images": { "hero": "/demo/hero.jpg", "services": "/demo/tools.jpg", "place": "/demo/place.jpg" },
   "openingHours": [{ "weekday": 2, "open": "09:00", "close": "19:00" }],
   "booking": { "slotStepMin": 15, "leadTimeMin": 60, "horizonDays": 30, "changeCutoffMin": 120 }
 }
@@ -55,7 +56,7 @@ Serviços ativos em ordem (cache 60 s): `{ "services": [{ "id", "name", "descrip
 
 ### `GET /public/professionals`
 
-Profissionais ativos em ordem (cache 60 s): `{ "professionals": [{ "id", "name", "serviceIds": [] }] }`.
+Profissionais ativos em ordem (cache 60 s): `{ "professionals": [{ "id", "name", "photoUrl", "serviceIds": [] }] }`. `photoUrl` é a foto do profissional ou `null`.
 
 ### `GET /public/slots`
 

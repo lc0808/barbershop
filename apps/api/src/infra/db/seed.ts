@@ -19,6 +19,9 @@ export async function seedDemo(db: Database): Promise<boolean> {
       timeZone: 'America/Sao_Paulo',
       addressLine: '[Rua, número]',
       city: '[Cidade]',
+      heroImageUrl: '/demo/hero.jpg',
+      servicesImageUrl: '/demo/tools.jpg',
+      placeImageUrl: '/demo/place.jpg',
     });
     const catalog = await tx
       .insert(services)
@@ -45,9 +48,9 @@ export async function seedDemo(db: Database): Promise<boolean> {
     const team = await tx
       .insert(professionals)
       .values([
-        { name: 'Rafael', sortOrder: 1 },
-        { name: 'Diego', sortOrder: 2 },
-        { name: 'Marina', sortOrder: 3 },
+        { name: 'Rafael', sortOrder: 1, photoUrl: '/demo/rafael.jpg' },
+        { name: 'Diego', sortOrder: 2, photoUrl: '/demo/diego.jpg' },
+        { name: 'Marina', sortOrder: 3, photoUrl: '/demo/marina.jpg' },
       ])
       .returning({ id: professionals.id, name: professionals.name });
 

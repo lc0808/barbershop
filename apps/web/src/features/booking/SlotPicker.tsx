@@ -145,9 +145,9 @@ export function SlotPicker({
               onClick={() => onDateChange(day)}
               className={`press flex min-h-[76px] flex-col items-center justify-center rounded-xl border px-1 transition-colors duration-200 ${
                 active
-                  ? 'border-navy bg-navy text-white'
+                  ? 'border-forest bg-forest text-white'
                   : open
-                    ? 'border-line bg-paper text-ink hover:border-navy'
+                    ? 'border-line bg-paper text-ink hover:border-forest'
                     : 'border-transparent text-[#9aa3b2]'
               }`}
             >
@@ -177,7 +177,7 @@ export function SlotPicker({
             <button
               type="button"
               onClick={() => onDateChange(nextDay.data as string)}
-              className="press min-h-11 rounded-[10px] bg-navy px-5 text-[15px] font-semibold text-white"
+              className="press min-h-11 rounded-[10px] bg-forest px-5 text-[15px] font-semibold text-white"
             >
               {UI_MESSAGES.FLOW.SEE_DAY} {weekdayLong(weekdayOf(nextDay.data)).toLowerCase()},{' '}
               {longDate(nextDay.data)}

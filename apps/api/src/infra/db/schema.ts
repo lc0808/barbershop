@@ -39,6 +39,9 @@ export const businessSettings = pgTable(
     city: text('city'),
     whatsapp: text('whatsapp'),
     instagram: text('instagram'),
+    heroImageUrl: text('hero_image_url'),
+    servicesImageUrl: text('services_image_url'),
+    placeImageUrl: text('place_image_url'),
   },
   (table) => [check('business_settings_single_row', sql`${table.id} = 1`)],
 );
@@ -48,6 +51,7 @@ export const professionals = pgTable('professionals', {
   name: text('name').notNull(),
   active: boolean('active').notNull().default(true),
   sortOrder: integer('sort_order').notNull().default(0),
+  photoUrl: text('photo_url'),
 });
 
 export const services = pgTable('services', {

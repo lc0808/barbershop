@@ -27,6 +27,26 @@ describe('ProfessionalStep', () => {
     expect(screen.getByRole('group', { name: 'Diego' })).toHaveTextContent('Não faz barba');
   });
 
+  it('ao voltar para alterar destaca o profissional atual e mantém dia e horário só se ele não mudar', async () => {
+    // Act
+    renderRoute(<ProfessionalStep />, {
+      path: PATH,
+      url: `${PATH}?servicos=${CUT}&profissional=${RAFAEL}&data=2026-12-15&hora=2026-12-15T16%3A15%3A00.000Z`,
+    });
+
+    // Assert
+    const rafael = await screen.findByRole('link', { name: /Rafael/ });
+    expect(rafael).toHaveAttribute('aria-current', 'true');
+    expect(rafael).toHaveAttribute(
+      'href',
+      `/agendar/horario?servicos=${CUT}&profissional=${RAFAEL}&data=2026-12-15&hora=2026-12-15T16%3A15%3A00.000Z`,
+    );
+    expect(screen.getByRole('link', { name: /Qualquer profissional/ })).toHaveAttribute(
+      'href',
+      `/agendar/horario?servicos=${CUT}&profissional=any&data=2026-12-15`,
+    );
+  });
+
   it('sem serviço escolhido volta ao passo 1', async () => {
     // Act
     renderRoute(<ProfessionalStep />, { path: PATH, url: PATH });

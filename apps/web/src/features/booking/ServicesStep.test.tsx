@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '../../test/render';
-import { BEARD, CUT } from '../../test/server';
+import { BEARD, CUT, RAFAEL } from '../../test/server';
 import { ServicesStep } from './ServicesStep';
 
 const PATH = '/agendar/servicos';
@@ -24,6 +24,25 @@ describe('ServicesStep', () => {
     expect(within(summary).getByRole('link', { name: 'Continuar' })).toHaveAttribute(
       'href',
       `/agendar/profissional?servicos=${CUT}%2C${BEARD}`,
+    );
+  });
+
+  it('ao incluir um serviço mantém profissional e dia e descarta só o horário', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    renderRoute(<ServicesStep />, {
+      path: PATH,
+      url: `${PATH}?servicos=${CUT}&profissional=${RAFAEL}&data=2026-12-15&hora=2026-12-15T16%3A15%3A00.000Z`,
+    });
+    const summary = screen.getByRole('complementary', { name: 'Resumo' });
+
+    // Act
+    await user.click(await screen.findByRole('checkbox', { name: /Barba/ }));
+
+    // Assert
+    expect(within(summary).getByRole('link', { name: 'Continuar' })).toHaveAttribute(
+      'href',
+      `/agendar/profissional?servicos=${CUT}%2C${BEARD}&profissional=${RAFAEL}&data=2026-12-15`,
     );
   });
 

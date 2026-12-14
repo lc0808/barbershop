@@ -12,6 +12,9 @@ export interface BusinessProfile {
   city: string | null;
   whatsapp: string | null;
   instagram: string | null;
+  heroImageUrl: string | null;
+  servicesImageUrl: string | null;
+  placeImageUrl: string | null;
 }
 
 export interface CatalogLink {
@@ -24,7 +27,7 @@ export interface CatalogReader {
   listActiveServices(): Promise<
     { id: string; name: string; description: string | null; durationMin: number; priceCents: number }[]
   >;
-  listActiveProfessionals(): Promise<{ id: string; name: string }[]>;
+  listActiveProfessionals(): Promise<{ id: string; name: string; photoUrl: string | null }[]>;
   listActiveLinks(): Promise<CatalogLink[]>;
   listActiveShifts(): Promise<WeeklyShift[]>;
 }
@@ -45,6 +48,11 @@ export class CatalogService {
       timeZone: profile.timeZone,
       address: { line: profile.addressLine, city: profile.city },
       contacts: { whatsapp: profile.whatsapp, instagram: profile.instagram },
+      images: {
+        hero: profile.heroImageUrl,
+        services: profile.servicesImageUrl,
+        place: profile.placeImageUrl,
+      },
       openingHours: mergeOpeningHours(shifts),
       booking: {
         slotStepMin: profile.slotStepMin,

@@ -31,7 +31,7 @@ export function TimeStep() {
     <StepShell
       title={UI_MESSAGES.FLOW.TIME_TITLE}
       step={3}
-      backTo={`/agendar/profissional${flowSearch({ serviceIds: state.serviceIds })}`}
+      backTo={`/agendar/profissional${flowSearch(state)}`}
       businessName={summary.businessName}
       summary={{
         ...summary,

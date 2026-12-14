@@ -5,15 +5,17 @@
 @import '@fontsource/instrument-sans/700.css';
 
 @theme {
-  --color-paper: #ffffff;
-  --color-mist: #f3f5f8;
-  --color-line: #e2e6ec;
-  --color-ink: #162033;
-  --color-muted: #5a6477;
-  --color-navy: #17294d;
-  --color-navy-soft: #24375d;
-  --color-red: #c4262e;
-  --color-red-dark: #a51f26;
+  --color-paper: #fbf9f5;
+  --color-mist: #f2ede5;
+  --color-line: #e4ddd1;
+  --color-ink: #1f1b17;
+  --color-muted: #675d53;
+  --color-forest: #1e3b2f;
+  --color-forest-soft: #2a4d3e;
+  --color-cognac: #8a4b22;
+  --color-brass: #b8955a;
+  --color-red: #b3282d;
+  --color-red-dark: #942025;
   --color-open: #1d7a45;
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -38,7 +40,7 @@
     letter-spacing: -0.02em;
   }
   :focus-visible {
-    outline: 3px solid var(--color-navy);
+    outline: 3px solid var(--color-forest);
     outline-offset: 2px;
   }
 }
@@ -50,14 +52,28 @@
   }
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.fade-in {
+  animation: fade 200ms ease-out both;
+}
+.sheet-in {
+  animation: sheet-in 240ms var(--ease-out) both;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
 .pole-static {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-red) 0 6px,
-    #fff 6px 9px,
-    var(--color-navy) 9px 15px,
-    #fff 15px 18px
-  );
+  background: repeating-linear-gradient(-45deg, var(--color-red) 0 6px, #fff 6px 12px);
 }
 
 .sheen {
@@ -142,7 +158,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rise,
-  .seal {
+  .seal,
+  .sheet-in {
     animation: fade 200ms ease both;
   }
   .draw path {

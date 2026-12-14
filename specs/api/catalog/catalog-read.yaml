@@ -15,6 +15,7 @@ endpoints:
         timeZone: string,
         address: { line: string | null, city: string | null },
         contacts: { whatsapp: string | null, instagram: string | null },   # whatsapp em E.164
+        images: { hero: string | null, services: string | null, place: string | null },   # URLs das fotos do estabelecimento (topo, serviços, salão); null esconde a foto
         openingHours: Array<{ weekday: 0..6, open: "HH:mm", close: "HH:mm" }>,  # união dos expedientes da equipe
         booking: { slotStepMin, leadTimeMin, horizonDays, changeCutoffMin }
       }
@@ -25,10 +26,12 @@ endpoints:
   professionals:
     method: GET
     path: /public/professionals
-    response_200: '{ professionals: Array<{ id, name, serviceIds: uuid[] }> }'
+    response_200: '{ professionals: Array<{ id, name, photoUrl: string | null, serviceIds: uuid[] }> }'
 
 effects:
   - migration adiciona a business_settings as colunas address_line, city, whatsapp, instagram (todas opcionais)
+  - migration 0003 adiciona hero_image_url, services_image_url e place_image_url (opcionais)
+  - migration 0004 adiciona photo_url (opcional) a professionals
   - seed preenche com placeholders da barbearia de demonstração
 
 rules:

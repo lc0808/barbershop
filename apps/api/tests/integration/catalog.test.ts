@@ -24,6 +24,9 @@ describe('GET /public/business', () => {
       city: 'São Paulo',
       whatsapp: '+5511987654321',
       instagram: 'barbearia',
+      heroImageUrl: '/media/hero.jpg',
+      servicesImageUrl: '/media/tools.jpg',
+      placeImageUrl: '/media/place.jpg',
     });
     await ctx.db.insert(workingHours).values([
       { professionalId: ANA, weekday: 2, startTime: '13:00', endTime: '19:00' },
@@ -41,6 +44,7 @@ describe('GET /public/business', () => {
       timeZone: 'America/Sao_Paulo',
       address: { line: 'Rua A, 10', city: 'São Paulo' },
       contacts: { whatsapp: '+5511987654321', instagram: 'barbearia' },
+      images: { hero: '/media/hero.jpg', services: '/media/tools.jpg', place: '/media/place.jpg' },
       openingHours: [
         { weekday: 2, open: '09:00', close: '19:00' },
         { weekday: 6, open: '08:00', close: '12:00' },
@@ -49,7 +53,7 @@ describe('GET /public/business', () => {
     });
   });
 
-  it('ignora o expediente de profissional inativo e devolve contatos vazios como null', async () => {
+  it('ignora o expediente de profissional inativo e devolve contatos e imagens vazios como null', async () => {
     // Arrange
     ctx = await createTestApp();
     await ctx.db
@@ -64,6 +68,7 @@ describe('GET /public/business', () => {
     expect(body.openingHours).toEqual([{ weekday: 2, open: '09:00', close: '10:00' }]);
     expect(body.address).toEqual({ line: null, city: null });
     expect(body.contacts).toEqual({ whatsapp: null, instagram: null });
+    expect(body.images).toEqual({ hero: null, services: null, place: null });
   });
 });
 
@@ -114,10 +119,11 @@ describe('GET /public/services', () => {
 });
 
 describe('GET /public/professionals', () => {
-  it('lista profissionais ativos em ordem, só com serviços ativos', async () => {
+  it('lista profissionais ativos em ordem, com a foto e só com serviços ativos', async () => {
     // Arrange
     ctx = await createTestApp();
     await ctx.db.update(services).set({ active: false }).where(eq(services.id, BEARD));
+    await ctx.db.update(professionals).set({ photoUrl: '/media/ana.jpg' }).where(eq(professionals.id, ANA));
 
     // Act
     const response = await get('/public/professionals');
@@ -126,8 +132,8 @@ describe('GET /public/professionals', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
       professionals: [
-        { id: ANA, name: 'Ana', serviceIds: [CUT] },
-        { id: BRUNO, name: 'Bruno', serviceIds: [CUT] },
+        { id: ANA, name: 'Ana', photoUrl: '/media/ana.jpg', serviceIds: [CUT] },
+        { id: BRUNO, name: 'Bruno', photoUrl: null, serviceIds: [CUT] },
       ],
     });
   });

@@ -1,6 +1,7 @@
 import { ANY_PROFESSIONAL } from '@barbershop/contracts';
 import { Link, Navigate } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
+import { Avatar } from '../../components/ui/Avatar';
 import { StepShell } from '../../components/layout/StepShell';
 import { ApiError } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
@@ -40,15 +41,25 @@ export function ProfessionalStep() {
   if (redirectTo) return <Navigate to={redirectTo} replace />;
   const error = professionals.error ?? services.error;
 
-  /** Link para o passo 3 com o profissional escolhido. */
+  /** Link para o passo 3 com o profissional escolhido; mantém o dia e, se o profissional não mudou, o horário. */
   const hrefFor = (professionalId: string) =>
-    `/agendar/horario${flowSearch({ serviceIds: state.serviceIds, professionalId })}`;
+    `/agendar/horario${flowSearch({
+      serviceIds: state.serviceIds,
+      professionalId,
+      date: state.date,
+      startsAt: professionalId === state.professionalId ? state.startsAt : undefined,
+    })}`;
+  /** Classe da opção, destacando a escolha atual (quando o cliente volta para alterar). */
+  const optionClass = (professionalId: string) =>
+    `${OPTION} press text-ink hover:border-forest ${
+      professionalId === state.professionalId ? 'border-forest bg-forest/[0.04]' : 'border-line'
+    }`;
 
   return (
     <StepShell
       title={UI_MESSAGES.FLOW.PROFESSIONAL_TITLE}
       step={2}
-      backTo={`/agendar/servicos${flowSearch({ serviceIds: state.serviceIds })}`}
+      backTo={`/agendar/servicos${flowSearch(state)}`}
       businessName={summary.businessName}
       summary={{ ...summary, professional: undefined }}
     >
@@ -61,7 +72,8 @@ export function ProfessionalStep() {
         <li>
           <Link
             to={hrefFor(ANY_PROFESSIONAL)}
-            className={`${OPTION} press border-line text-ink hover:border-navy`}
+            aria-current={state.professionalId === ANY_PROFESSIONAL ? 'true' : undefined}
+            className={optionClass(ANY_PROFESSIONAL)}
           >
             <span aria-hidden="true" className="pole-static size-12 shrink-0 rounded-full" />
             <span className="min-w-0 flex-1">
@@ -77,11 +89,8 @@ export function ProfessionalStep() {
               state.serviceIds.includes(service.id) && !professional.serviceIds.includes(service.id),
           );
           const avatar = (
-            <span
-              aria-hidden="true"
-              className={`flex size-12 shrink-0 items-center justify-center rounded-full text-lg font-semibold ${missing.length > 0 ? 'bg-line text-muted' : 'bg-navy text-white'}`}
-            >
-              {professional.name.charAt(0)}
+            <span className={missing.length > 0 ? 'opacity-45 grayscale' : ''}>
+              <Avatar name={professional.name} photoUrl={professional.photoUrl} size={48} />
             </span>
           );
           return (
@@ -105,7 +114,8 @@ export function ProfessionalStep() {
               ) : (
                 <Link
                   to={hrefFor(professional.id)}
-                  className={`${OPTION} press border-line text-ink hover:border-navy`}
+                  aria-current={state.professionalId === professional.id ? 'true' : undefined}
+                  className={optionClass(professional.id)}
                 >
                   {avatar}
                   <span className="min-w-0 flex-1 text-[17px] font-semibold">{professional.name}</span>

@@ -20,6 +20,7 @@ export const business: BusinessResponse = {
   timeZone: 'America/Sao_Paulo',
   address: { line: 'Rua A, 10', city: 'São Paulo' },
   contacts: { whatsapp: '+5511987654321', instagram: 'barbeariateste' },
+  images: { hero: null, services: null, place: null },
   openingHours: [
     { weekday: 2, open: '09:00', close: '19:00' },
     { weekday: 6, open: '09:00', close: '14:00' },
@@ -50,8 +51,8 @@ export const services: ServicesResponse = {
 
 export const professionals: ProfessionalsResponse = {
   professionals: [
-    { id: RAFAEL, name: 'Rafael', serviceIds: [CUT, BEARD] },
-    { id: DIEGO, name: 'Diego', serviceIds: [CUT] },
+    { id: RAFAEL, name: 'Rafael', photoUrl: null, serviceIds: [CUT, BEARD] },
+    { id: DIEGO, name: 'Diego', photoUrl: null, serviceIds: [CUT] },
   ],
 };
 

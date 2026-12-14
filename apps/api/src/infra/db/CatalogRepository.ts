@@ -38,7 +38,7 @@ export class CatalogRepository implements CatalogReader {
   /** Profissionais ativos na ordem de cadastro. */
   async listActiveProfessionals() {
     return this.db
-      .select({ id: professionals.id, name: professionals.name })
+      .select({ id: professionals.id, name: professionals.name, photoUrl: professionals.photoUrl })
       .from(professionals)
       .where(eq(professionals.active, true))
       .orderBy(asc(professionals.sortOrder), asc(professionals.name));

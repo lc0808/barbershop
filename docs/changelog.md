@@ -4,6 +4,9 @@
 
 ### Adicionado
 
+- Foto de cada profissional (`photoUrl` em `GET /public/professionals`) na equipe, no passo de profissional e nos próximos horários.
+- Janela de conferência ao escolher um dos próximos horários no início, antes de seguir para os dados, com "Alterar" em horário, profissional e serviço e "Adicionar outro serviço", levando ao passo com o resto já preenchido.
+- Fotos do estabelecimento (`images` em `GET /public/business`: topo, serviços e salão), com fotos de demonstração no seed, e paleta verde-garrafa, conhaque e latão no site público.
 - Novo visual do site público (spec `web/booking/redesign`): paleta azul e vermelha do poste de barbeiro, Instrument Sans, próximos horários com o profissional no início, semana com a quantidade de horários por dia, resumo lateral no fluxo e confirmação com envio para o WhatsApp.
 - Estrutura do monorepo (api, web, contracts, core), CI e regras de pureza do domínio.
 - Cálculo de horários livres (`computeAvailableSlots`): expediente com intervalos, grade, duração somada, intervalo entre atendimentos, agendamentos e bloqueios, antecedência mínima, janela de agendamento, fuso do estabelecimento e horário de verão.

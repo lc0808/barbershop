@@ -1,0 +1,1 @@
+ALTER TABLE "professionals" ADD COLUMN "photo_url" text;

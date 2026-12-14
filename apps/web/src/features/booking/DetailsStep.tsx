@@ -21,7 +21,7 @@ interface Draft {
 const EMPTY: Draft = { name: '', phone: '', notes: '' };
 const CONFLICTS = new Set(['SLOT_TAKEN', 'SLOT_UNAVAILABLE']);
 const FIELD =
-  'min-h-12 w-full rounded-[10px] border border-line bg-paper px-4 text-base text-ink transition-colors duration-200 hover:border-ink/30 focus:border-navy aria-[invalid=true]:border-red';
+  'min-h-12 w-full rounded-[10px] border border-line bg-paper px-4 text-base text-ink transition-colors duration-200 hover:border-ink/30 focus:border-forest aria-[invalid=true]:border-red';
 const FORM_ID = 'customer-details';
 
 /** Lê o rascunho repassado pelo passo 3 depois de um conflito, se for válido. */

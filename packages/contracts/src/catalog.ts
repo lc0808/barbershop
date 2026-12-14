@@ -9,6 +9,7 @@ export interface BusinessResponse {
   timeZone: string;
   address: { line: string | null; city: string | null };
   contacts: { whatsapp: string | null; instagram: string | null };
+  images: { hero: string | null; services: string | null; place: string | null };
   openingHours: OpeningHoursView[];
   booking: { slotStepMin: number; leadTimeMin: number; horizonDays: number; changeCutoffMin: number };
 }
@@ -29,6 +30,7 @@ export interface ServicesResponse {
 export interface CatalogProfessionalView {
   id: string;
   name: string;
+  photoUrl: string | null;
   serviceIds: string[];
 }
 

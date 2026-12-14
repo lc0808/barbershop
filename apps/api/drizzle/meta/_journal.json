@@ -22,6 +22,20 @@
       "when": 1797215445872,
       "tag": "0002_business_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797221204876,
+      "tag": "0003_business_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797222081725,
+      "tag": "0004_professional_photo",
+      "breakpoints": true
     }
   ]
 }

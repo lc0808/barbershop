@@ -1,8 +1,8 @@
 export interface FlowState {
   serviceIds: string[];
-  professionalId?: string;
-  date?: string;
-  startsAt?: string;
+  professionalId?: string | undefined;
+  date?: string | undefined;
+  startsAt?: string | undefined;
 }
 
 export type FlowStep = 'servicos' | 'profissional' | 'horario' | 'dados';

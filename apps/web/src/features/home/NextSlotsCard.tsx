@@ -6,7 +6,9 @@ import { BTN_SECONDARY, LINK_ACTION, PANEL } from '../../components/ui/styles';
 import { flowSearch } from '../../lib/flow';
 import { formatPrice } from '../../lib/format';
 import { useNextSlots } from '../../lib/queries';
-import { formatTime, longDate, todayIn, weekdayLong } from '../../lib/time';
+import { formatTime, longDate, longDateOf, todayIn, weekdayLong } from '../../lib/time';
+import { Avatar } from '../../components/ui/Avatar';
+import { SlotPreviewDialog, type SlotPreview } from './SlotPreviewDialog';
 import { weekdayOf } from '@barbershop/core';
 
 const VISIBLE = 4;
@@ -23,9 +25,11 @@ interface NextSlotsCardProps {
 /** Cartão do início: próximos horários livres do serviço escolhido, cada um com o profissional, levando direto aos dados. */
 export function NextSlotsCard({ business, services, professionals, now }: NextSlotsCardProps) {
   const [serviceId, setServiceId] = useState(services[0]?.id);
+  const [preview, setPreview] = useState<SlotPreview | null>(null);
   const service = services.find((item) => item.id === serviceId);
   const next = useNextSlots(serviceId, business.timeZone, VISIBLE);
   const today = todayIn(business.timeZone, now);
+  const photoOf = (id: string | undefined) => professionals.find((item) => item.id === id)?.photoUrl ?? null;
   const nameOf = (id: string | undefined) =>
     professionals.find((item) => item.id === id)?.name ?? UI_MESSAGES.HOME.ANY;
   const dayLabel =
@@ -36,7 +40,7 @@ export function NextSlotsCard({ business, services, professionals, now }: NextSl
   return (
     <section
       aria-labelledby="next-slots"
-      className={`${PANEL} p-5 shadow-[0_24px_48px_-28px_rgb(22_32_51/0.25)] sm:p-7`}
+      className={`${PANEL} p-5 shadow-[0_24px_48px_-28px_rgb(31_27_23/0.25)] sm:p-7`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="next-slots" className="m-0 text-xl font-semibold">
@@ -44,14 +48,18 @@ export function NextSlotsCard({ business, services, professionals, now }: NextSl
         </h2>
         {next.data ? <span className="text-sm text-muted">{dayLabel}</span> : null}
       </div>
-      <div role="group" aria-label={UI_MESSAGES.HOME.SERVICE_FILTER} className="mt-4 flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label={UI_MESSAGES.HOME.SERVICE_FILTER}
+        className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 sm:-mx-7 sm:px-7"
+      >
         {services.slice(0, TABS).map((item) => (
           <button
             key={item.id}
             type="button"
             aria-pressed={item.id === serviceId}
             onClick={() => setServiceId(item.id)}
-            className="press min-h-10 rounded-full border border-line bg-paper px-4 text-sm font-medium text-ink aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-white"
+            className="press min-h-10 shrink-0 rounded-full border border-line bg-paper px-3.5 text-sm font-medium whitespace-nowrap text-ink aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-white"
           >
             {item.name}
           </button>
@@ -76,23 +84,40 @@ export function NextSlotsCard({ business, services, professionals, now }: NextSl
                 date: next.data?.date as string,
                 startsAt: slot.startsAt,
               });
+              const step = (name: string) => `/agendar/${name}${search}`;
               return (
                 <li
                   key={slot.startsAt}
                   className="rise border-b border-line"
                   style={{ animationDelay: `${STAGGER_MS[index] ?? 0}ms` }}
                 >
-                  <Link
-                    to={`/agendar/dados${search}`}
+                  <button
+                    type="button"
                     aria-label={`${time}, ${professional}`}
-                    className="group flex min-h-14 items-center gap-4 text-ink no-underline"
+                    onClick={() =>
+                      setPreview({
+                        serviceName: service.name,
+                        durationMin: service.durationMin,
+                        priceCents: service.priceCents,
+                        professionalName: professional,
+                        professionalPhoto: photoOf(professionalId),
+                        when: longDateOf(slot.startsAt, business.timeZone),
+                        time: `${time}–${formatTime(Date.parse(slot.startsAt) + service.durationMin * 60_000, business.timeZone)}`,
+                        continueTo: step('dados'),
+                        changeTimeTo: step('horario'),
+                        changeProfessionalTo: step('profissional'),
+                        changeServiceTo: step('servicos'),
+                      })
+                    }
+                    className="group flex min-h-14 w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left text-ink"
                   >
                     <span className="w-14 text-lg font-semibold">{time}</span>
+                    <Avatar name={professional} photoUrl={photoOf(professionalId)} size={28} />
                     <span className="min-w-0 flex-1 truncate text-[15px] text-muted">
                       {professional}, {service.durationMin} {UI_MESSAGES.FLOW.MINUTES}
                     </span>
                     <span className={`${LINK_ACTION} group-hover:underline`}>{UI_MESSAGES.HOME.BOOK}</span>
-                  </Link>
+                  </button>
                 </li>
               );
             })}
@@ -110,6 +135,7 @@ export function NextSlotsCard({ business, services, professionals, now }: NextSl
           {service.name}, {formatPrice(service.priceCents)}. {UI_MESSAGES.FLOW.PAY_NOTE}
         </p>
       ) : null}
+      {preview ? <SlotPreviewDialog preview={preview} onClose={() => setPreview(null)} /> : null}
     </section>
   );
 }
