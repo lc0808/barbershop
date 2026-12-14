@@ -1,0 +1,69 @@
+spec: booking-create
+module: booking
+status: approved
+description: >
+  Cliente (sem conta) confirma um agendamento pelo site público. A API revalida o horário,
+  grava com garantia de não sobreposição e devolve o token de gerenciamento.
+
+endpoints:
+  list_slots:
+    method: GET
+    path: /public/slots
+    query: { date: 'YYYY-MM-DD', serviceIds: 'uuid,uuid', professionalId: 'uuid | any' }
+    response_200: |
+      { slots: Array<{ startsAt: ISO, professionalIds: uuid[] }> }
+  create:
+    method: POST
+    path: /public/bookings
+    body: |
+      {
+        serviceIds: uuid[] (1..5, sem repetição),
+        professionalId: uuid | "any",
+        startsAt: ISO (UTC),
+        customer: { name: string 2..60, phone: string, notes?: string <= 280 }
+      }
+    response_201: |
+      {
+        booking: { id, startsAt, endsAt, professional: { id, name }, services: [{ id, name, durationMin, priceCents }], totalPriceCents },
+        manageToken: string,      # só aqui; link /agendamento/<token>
+        icsUrl: string
+      }
+
+errors:
+  VALIDATION_ERROR (400): corpo inválido (Zod)
+  INVALID_PHONE (400): não é celular brasileiro válido
+  SERVICE_NOT_FOUND (404): algum serviço inexistente ou inativo
+  PROFESSIONAL_NOT_FOUND (404): profissional inexistente ou inativo
+  SERVICE_NOT_OFFERED (422): o profissional não realiza algum dos serviços
+  SLOT_UNAVAILABLE (409): o horário não está entre os livres (passado, fora do expediente, antecedência, janela, grade)
+  SLOT_TAKEN (409): outro agendamento ocupou o horário no instante da gravação (restrição de exclusão)
+  BOOKING_LIMIT_REACHED (409): telefone já tem o máximo de agendamentos futuros ativos
+  RATE_LIMITED (429), INTERNAL (500): padrão
+
+effects:
+  - '"any": escolhe entre os profissionais livres o com menos agendamentos ativos no dia (empate: ordem de cadastro)'
+  - grava booking `confirmed` com endsAt = startsAt + soma das durações, e o intervalo ocupado [startsAt, endsAt + buffer]
+  - preço e duração de cada serviço são copiados para o agendamento (mudança futura no serviço não altera o passado)
+  - gera manageToken (32 bytes aleatórios, base64url); no banco fica só o hash SHA-256
+  - cliente é identificado pelo telefone normalizado (E.164); nome é atualizado para o último informado
+
+rules:
+  - a API sempre recalcula com computeAvailableSlots; nunca confia no que o front mostrou
+  - a garantia final contra corrida é a restrição EXCLUDE USING gist (professional_id, tstzrange ocupado) para status != cancelled
+  - telefone e nome nunca aparecem em log nem em rotas públicas de listagem
+  - rate limit por IP em POST /public/bookings (ex.: 10/min)
+
+edge_cases:
+  - dois POST simultâneos no mesmo horário/profissional → exatamente um 201 e um SLOT_TAKEN
+  - '"any" com dois profissionais livres e um POST concorrente → se o escolhido for ocupado na gravação, tenta o próximo livre antes de devolver SLOT_TAKEN'
+  - serviço desativado entre listar e confirmar → SERVICE_NOT_FOUND
+  - startsAt fora da grade (ex.: 10:07 com grade 15) → SLOT_UNAVAILABLE
+
+logs:
+  - 'info: Agendamento criado { bookingId, professionalId, startsAt, serviceCount }'
+  - 'warning: Agendamento recusado { reason }'
+
+definition_of_done:
+  - integração (PGlite + migrations): happy path; cada ErrorCode; corrida com Promise.all → um sucesso
+  - integração: resposta e logs não contêm o token em texto além do campo manageToken; banco só guarda hash
+  - contrato em packages/contracts; docs/api.md atualizado

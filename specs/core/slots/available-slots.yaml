@@ -1,0 +1,42 @@
+spec: available-slots
+module: slots
+package: packages/core
+status: approved
+description: >
+  Função pura que calcula os horários de início disponíveis de um profissional num dia local,
+  para uma duração total. Usada pela API (fonte da verdade) ao listar e ao confirmar um agendamento.
+
+signature: |
+  computeAvailableSlots(input: {
+    date: string                 # dia local "YYYY-MM-DD"
+    timeZone: string             # IANA do estabelecimento
+    workingIntervals: Array<{ start: "HH:mm", end: "HH:mm" }>   # do profissional para o dia da semana
+    busy: Array<{ start: Instant, end: Instant }>               # agendamentos ativos (já com intervalo) + bloqueios
+    durationMin: number          # soma dos serviços
+    bufferMin: number            # intervalo após o atendimento
+    stepMin: number              # grade
+    leadTimeMin: number          # antecedência mínima (0 quando a equipe agenda)
+    horizonDays: number          # janela de agendamento
+    now: Instant
+  }): Instant[]                  # inícios em UTC, ordenados
+
+rules:
+  - candidatos começam no início de cada intervalo de trabalho e avançam de stepMin em stepMin
+  - candidato válido se [início, início + duração] cabe no intervalo de trabalho
+  - '[início, início + duração + buffer] não cruza nenhum `busy` (encostar não é cruzar: fim == início é permitido)'
+  - o buffer pode ultrapassar o fim do intervalo de trabalho
+  - início >= now + leadTimeMin
+  - dia local entre hoje e hoje + horizonDays (no fuso do estabelecimento)
+  - conversão hora local → instante feita no fuso informado (não no fuso do servidor)
+
+edge_cases:
+  - dia sem intervalos de trabalho → []
+  - duração maior que o intervalo → nenhum candidato naquele intervalo
+  - bloqueio que começa antes do dia e termina no meio dele
+  - intervalos de trabalho com início fora da grade (ex.: 09:10 com grade 15) → candidatos começam em 09:10
+  - horário de verão (fuso com DST, ex.: America/New_York) → hora local inexistente é pulada, repetida não duplica
+  - servidor rodando em UTC e estabelecimento em America/Sao_Paulo → mesmo resultado
+
+definition_of_done:
+  - testes unitários cobrindo todas as regras e casos de borda acima
+  - sem Date.now / new Date() sem argumento; sem dependência de fuso da máquina (teste roda com TZ diferente)
