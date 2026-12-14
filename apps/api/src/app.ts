@@ -2,6 +2,7 @@ import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import { BookingService } from './application/BookingService.js';
+import { ManageBookingService } from './application/ManageBookingService.js';
 import type { Clock, TokenService } from './application/ports.js';
 import { SlotService } from './application/SlotService.js';
 import { handleError, sendError } from './http/errors.js';
@@ -30,7 +31,8 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
   const schedule = new ScheduleRepository(deps.db);
   const writer = new BookingRepository(deps.db);
   const slots = new SlotService(schedule, clock);
-  const bookings = new BookingService(schedule, writer, slots, clock, tokens, app.log);
+  const bookings = new BookingService(writer, slots, clock, tokens, app.log);
+  const manage = new ManageBookingService(schedule, writer, slots, clock, tokens, app.log);
 
   void app.register(cors, { origin: deps.corsOrigins ?? false });
   void app.register(rateLimit, { global: false });
@@ -43,6 +45,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
     registerPublicRoutes(scope, {
       slots,
       bookings,
+      manage,
       schedule,
       writer,
       tokens,

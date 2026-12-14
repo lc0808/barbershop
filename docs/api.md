@@ -86,3 +86,49 @@ Erros: todos os da tabela, exceto `NOT_FOUND`.
 ### `GET /public/bookings/:token/ics`
 
 Arquivo `text/calendar` com o agendamento (horários em UTC). Token inválido → `404 NOT_FOUND`.
+
+## Gerenciamento pelo link
+
+O cliente acessa com o `manageToken` recebido ao agendar. As três rotas têm rate limit por IP e os logs registram só o padrão da rota.
+
+### `GET /public/bookings/:token`
+
+```json
+{
+  "booking": {
+    "id": "<uuid>",
+    "status": "confirmed",
+    "startsAt": "2026-12-15T12:00:00.000Z",
+    "endsAt": "2026-12-15T12:30:00.000Z",
+    "professional": { "id": "<uuid>", "name": "Ana" },
+    "services": [{ "id": "<uuid>", "name": "Corte", "durationMin": 30, "priceCents": 4000 }],
+    "totalPriceCents": 4000,
+    "customer": { "name": "Carlos Lima", "phoneMasked": "(11) 9****-4321" },
+    "notes": null
+  },
+  "canChange": true,
+  "changeDeadline": "2026-12-15T10:00:00.000Z",
+  "business": { "name": "Barbearia Demo", "timeZone": "America/Sao_Paulo" }
+}
+```
+
+`canChange` é `true` só com status `confirmed` e antes de `changeDeadline` (início − prazo). Erros: `NOT_FOUND`.
+
+### `POST /public/bookings/:token/cancel`
+
+Sem corpo. Responde a mesma view, já com `status: "cancelled"`; o horário é liberado na hora.
+
+Erros: `NOT_FOUND`, `BOOKING_NOT_ACTIVE`, `CHANGE_WINDOW_CLOSED`.
+
+### `POST /public/bookings/:token/reschedule`
+
+```json
+{
+  "startsAt": "2026-12-15T12:30:00.000Z",
+  "professionalId": "<uuid> | any (opcional; ausente = mesmo profissional)"
+}
+```
+
+Responde a mesma view com o novo horário. Mantém serviços (preço e duração copiados no agendamento), cliente e token. A troca é atômica: o horário antigo só é liberado junto com a gravação do novo. Para listar horários, o front usa `GET /public/slots` com os mesmos serviços.
+
+Erros: `NOT_FOUND`, `VALIDATION_ERROR`, `BOOKING_NOT_ACTIVE`, `CHANGE_WINDOW_CLOSED`, `PROFESSIONAL_NOT_FOUND`, `SERVICE_NOT_OFFERED`, `SLOT_UNAVAILABLE`, `SLOT_TAKEN`.

@@ -1,12 +1,11 @@
 import { ANY_PROFESSIONAL } from '@barbershop/contracts';
-import { localDateOf, localDayBounds, normalizeBrazilianMobile, type Instant } from '@barbershop/core';
+import { normalizeBrazilianMobile, type Instant } from '@barbershop/core';
 import { DomainError } from './errors.js';
 import type {
   AppLogger,
   BookingWriter,
   Clock,
   ProfessionalRecord,
-  ScheduleReader,
   ServiceRecord,
   TokenService,
 } from './ports.js';
@@ -35,9 +34,8 @@ export interface CreatedBooking {
 
 /** Caso de uso de agendamento feito pelo cliente no site público. */
 export class BookingService {
-  /** Recebe as portas de leitura e escrita da agenda e os serviços de apoio. */
+  /** Recebe a escrita da agenda, o cálculo de horários e os serviços de apoio. */
   constructor(
-    private readonly schedule: ScheduleReader,
     private readonly writer: BookingWriter,
     private readonly slots: SlotService,
     private readonly clock: Clock,
@@ -66,10 +64,12 @@ export class BookingService {
     if (!phone) throw new DomainError('INVALID_PHONE');
 
     const context = await this.slots.resolveContext(input.serviceIds, input.professionalId);
-    const date = localDateOf(input.startsAt, context.settings.timeZone);
-    const free = await this.freeCandidates(context, date, input.startsAt);
-    if (free.length === 0) throw new DomainError('SLOT_UNAVAILABLE');
-    const ordered = input.professionalId === ANY_PROFESSIONAL ? await this.byLoad(free, date, context) : free;
+    const ordered = await this.slots.freeCandidatesAt(
+      context,
+      input.startsAt,
+      input.professionalId === ANY_PROFESSIONAL,
+    );
+    if (ordered.length === 0) throw new DomainError('SLOT_UNAVAILABLE');
 
     const manageToken = this.tokens.generate();
     const endsAt = input.startsAt + context.durationMin * MINUTE_MS;
@@ -105,38 +105,6 @@ export class BookingService {
       };
     }
     throw new DomainError('SLOT_TAKEN');
-  }
-
-  /** Profissionais candidatos que têm o horário pedido entre os livres. */
-  private async freeCandidates(
-    context: BookingContext,
-    date: string,
-    startsAt: Instant,
-  ): Promise<ProfessionalRecord[]> {
-    const free: ProfessionalRecord[] = [];
-    for (const professional of context.candidates) {
-      const starts = await this.slots.slotsFor(professional.id, date, context, context.settings.leadTimeMin);
-      if (starts.includes(startsAt)) free.push(professional);
-    }
-    return free;
-  }
-
-  /** Ordena por menos agendamentos no dia; empates mantêm a ordem de cadastro. */
-  private async byLoad(
-    free: ProfessionalRecord[],
-    date: string,
-    context: BookingContext,
-  ): Promise<ProfessionalRecord[]> {
-    const bounds = localDayBounds(date, context.settings.timeZone);
-    const loads = await Promise.all(
-      free.map((professional) =>
-        this.schedule.countActiveBookings(professional.id, bounds.start, bounds.end),
-      ),
-    );
-    return free
-      .map((professional, index) => ({ professional, load: loads[index] ?? 0 }))
-      .sort((a, b) => a.load - b.load || a.professional.sortOrder - b.professional.sortOrder)
-      .map(({ professional }) => professional);
   }
 
   /**

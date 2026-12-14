@@ -1,0 +1,101 @@
+spec: booking-manage
+module: booking
+status: approved
+description: >
+  O cliente, sem conta, usa o link de gerenciamento (token recebido ao agendar) para ver, cancelar
+  ou remarcar o próprio agendamento, até o prazo configurado antes do início.
+
+endpoints:
+  view:
+    method: GET
+    path: /public/bookings/:token
+    response_200: |
+      {
+        booking: BookingView & {
+          status: 'confirmed' | 'completed' | 'no_show' | 'cancelled',
+          customer: { name: string, phoneMasked: string },   # "(11) 9****-4321"
+          notes: string | null
+        },
+        canChange: boolean,          # status confirmed e agora < início − prazo
+        changeDeadline: ISO,         # início − prazo
+        business: { name: string, timeZone: string }
+      }
+  cancel:
+    method: POST
+    path: /public/bookings/:token/cancel
+    body: '{}'
+    response_200: '{ booking: <mesma view do GET> }'
+  reschedule:
+    method: POST
+    path: /public/bookings/:token/reschedule
+    body: '{ startsAt: ISO, professionalId?: uuid | "any" }   # ausente = mesmo profissional'
+    response_200: '{ booking: <mesma view do GET> }'
+  slots_for_reschedule:
+    note: >
+      o front usa o GET /public/slots já existente (mesmos serviços); o horário atual do próprio
+      agendamento aparece como ocupado, o que é aceitável (remarcar para o mesmo horário não faz sentido)
+
+errors:
+  NOT_FOUND (404): token inexistente
+  BOOKING_NOT_ACTIVE (409): agendamento cancelado, concluído ou marcado como falta
+  CHANGE_WINDOW_CLOSED (409): faltam menos que o prazo (padrão 2 h) para o início; também quando o início já passou
+  VALIDATION_ERROR (400): corpo inválido
+  PROFESSIONAL_NOT_FOUND (404), SERVICE_NOT_OFFERED (422): novo profissional inválido para os serviços
+  SLOT_UNAVAILABLE (409), SLOT_TAKEN (409): novo horário indisponível (mesmas regras do agendamento)
+  RATE_LIMITED (429), INTERNAL (500): padrão
+
+effects:
+  cancel:
+    - status → cancelled, cancelled_by → customer; o horário é liberado na hora
+    - cancelar de novo um agendamento já cancelado → BOOKING_NOT_ACTIVE
+  reschedule:
+    - mantém serviços (com os preços e durações copiados originalmente), cliente, observação e o mesmo token
+    - troca startsAt/endsAt/occupiedUntil (e professionalId, se pedido) num único UPDATE; o horário antigo
+      só deixa de existir quando o novo é gravado, garantido pelo próprio banco
+    - a duração usada é a soma das durações copiadas no agendamento, não a atual do catálogo
+    - o intervalo entre atendimentos é o da configuração atual
+    - o limite por telefone não se aplica (não cria agendamento novo)
+    - '"any": mesma regra do agendamento (menos agendamentos no dia; empate pela ordem de cadastro), sem contar o próprio agendamento'
+
+rules:
+  - o token chega só pela URL; a API busca pelo hash SHA-256
+  - todas as regras de horário do agendamento valem na remarcação (expediente, grade, antecedência, janela, bloqueios)
+  - ao validar o novo horário, o próprio agendamento não conta como ocupação (permite deslocar 15 min dentro do horário atual)
+  - telefone nunca volta completo; só mascarado
+  - rate limit por IP nas três rotas
+  - logs registram o padrão da rota, nunca o token
+
+edge_cases:
+  - cancelar e remarcar ao mesmo tempo → um deles vence; o outro recebe BOOKING_NOT_ACTIVE ou é aplicado sobre o estado novo, nunca os dois pela metade
+  - remarcar exatamente no limite do prazo (agora == início − prazo) → já fechado
+  - remarcar para outro profissional que não faz algum dos serviços → SERVICE_NOT_OFFERED
+  - serviço desativado depois do agendamento → remarcação continua possível (usa os dados copiados)
+
+logs:
+  - 'info: Agendamento cancelado { bookingId, by: customer }'
+  - 'info: Agendamento remarcado { bookingId, professionalId, startsAt }'
+  - 'warning: Alteração recusada { bookingId, reason }'
+
+definition_of_done:
+  - unit (fakes): prazo, status, "any" sem contar o próprio agendamento, deslocamento sobre o próprio horário
+  - integração (PGlite): GET, cancel e reschedule com cada ErrorCode; horário liberado após cancelar; token errado → 404
+  - integração (Postgres real): cancel e reschedule simultâneos não corrompem; duas remarcações simultâneas para o mesmo horário → uma vence
+  - contrato em packages/contracts; docs/api.md atualizado
+
+delivery:
+  date: 2026-12-13
+  branch: main
+  impact: fecha o fluxo do cliente na API (agendar, consultar, cancelar, remarcar)
+  changelog: 'Gerenciamento pelo link do cliente'
+  notes:
+    - escolha de candidatos livres e ordenação por carga movidas de BookingService para SlotService (reuso na remarcação)
+    - remarcação também toma o lock por profissional, por consistência com a criação; a mutação mostrou que, na remarcação, o Postgres resolve a corrida sem deadlock mesmo sem ele
+    - cancelar e remarcar simultâneos: o UPDATE condicionado a status confirmed garante que nunca há estado misto
+  files:
+    - apps/api/src/application/ManageBookingService.ts
+    - apps/api/src/application/SlotService.ts
+    - apps/api/src/infra/db/{BookingRepository,ScheduleRepository}.ts
+    - apps/api/src/http/publicRoutes.ts
+    - packages/contracts/src/{booking,errors}.ts
+    - apps/api/tests/unit/application/ManageBookingService.test.ts
+    - apps/api/tests/integration/{manage,concurrency.postgres}.test.ts

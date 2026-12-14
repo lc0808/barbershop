@@ -22,6 +22,7 @@ export interface BusinessSettings {
   horizonDays: number;
   bufferMin: number;
   maxActiveBookingsPerPhone: number;
+  changeCutoffMin: number;
 }
 
 export interface ProfessionalRecord {
@@ -43,8 +44,18 @@ export interface ScheduleReader {
   findActiveProfessional(id: string): Promise<ProfessionalRecord | null>;
   listProfessionalsOffering(serviceIds: readonly string[]): Promise<ProfessionalRecord[]>;
   getWorkingIntervals(professionalId: string, weekday: number): Promise<WorkingInterval[]>;
-  getBusy(professionalId: string, from: Instant, to: Instant): Promise<BusyInterval[]>;
-  countActiveBookings(professionalId: string, from: Instant, to: Instant): Promise<number>;
+  getBusy(
+    professionalId: string,
+    from: Instant,
+    to: Instant,
+    excludeBookingId?: string,
+  ): Promise<BusyInterval[]>;
+  countActiveBookings(
+    professionalId: string,
+    from: Instant,
+    to: Instant,
+    excludeBookingId?: string,
+  ): Promise<number>;
 }
 
 export interface NewBooking {
@@ -69,7 +80,30 @@ export interface BookingDetails {
   serviceNames: string[];
 }
 
+export type BookingStatus = 'confirmed' | 'completed' | 'no_show' | 'cancelled';
+
+export interface ManagedBooking {
+  id: string;
+  status: BookingStatus;
+  professional: ProfessionalRecord;
+  startsAt: Instant;
+  endsAt: Instant;
+  services: ServiceRecord[];
+  customer: { name: string; phone: string };
+  notes: string | null;
+}
+
+export interface NewSchedule {
+  professionalId: string;
+  startsAt: Instant;
+  endsAt: Instant;
+  occupiedUntil: Instant;
+}
+
 export interface BookingWriter {
   insert(booking: NewBooking): Promise<{ id: string }>;
   findByTokenHash(tokenHash: string): Promise<BookingDetails | null>;
+  findManaged(tokenHash: string): Promise<ManagedBooking | null>;
+  cancel(bookingId: string): Promise<boolean>;
+  reschedule(bookingId: string, schedule: NewSchedule): Promise<boolean>;
 }

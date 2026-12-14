@@ -102,4 +102,63 @@ describe.skipIf(!TEST_DATABASE_URL)('concorrência em Postgres real', () => {
       expect(chosen).toEqual([ANA, BRUNO].sort());
     }
   });
+
+  it('cancelar e remarcar ao mesmo tempo termina num estado coerente', async () => {
+    const app = await setup(TEST_DATABASE_URL as string);
+    for (let round = 0; round < ROUNDS; round += 1) {
+      // Arrange
+      await reset(app);
+      const token = (await postAll(app, [body()]))[0]?.json().manageToken as string;
+
+      // Act
+      const [cancel, reschedule] = await Promise.all([
+        app.app.inject({ method: 'POST', url: `/public/bookings/${token}/cancel` }),
+        app.app.inject({
+          method: 'POST',
+          url: `/public/bookings/${token}/reschedule`,
+          payload: { startsAt: '2026-12-15T12:30:00.000Z' },
+        }),
+      ]);
+
+      // Assert
+      const final = (await app.app.inject({ method: 'GET', url: `/public/bookings/${token}` })).json();
+      expect(cancel.statusCode).toBe(200);
+      expect(final.booking.status).toBe('cancelled');
+      if (reschedule.statusCode === 200) {
+        expect(final.booking.startsAt).toBe('2026-12-15T12:30:00.000Z');
+      } else {
+        expect(reschedule.json()).toEqual({ error: { code: 'BOOKING_NOT_ACTIVE' } });
+        expect(final.booking.startsAt).toBe('2026-12-15T12:00:00.000Z');
+      }
+    }
+  });
+
+  it('duas remarcações simultâneas para o mesmo horário: só uma vence', async () => {
+    const app = await setup(TEST_DATABASE_URL as string);
+    for (let round = 0; round < ROUNDS; round += 1) {
+      // Arrange
+      await reset(app);
+      const created = await postAll(app, [
+        body(),
+        body({ professionalId: BRUNO, customer: { name: 'Dora Reis', phone: '21987654321' } }),
+      ]);
+      const tokens = created.map((response) => response.json().manageToken as string);
+
+      // Act
+      const responses = await Promise.all(
+        tokens.map((token) =>
+          app.app.inject({
+            method: 'POST',
+            url: `/public/bookings/${token}/reschedule`,
+            payload: { startsAt: '2026-12-15T12:30:00.000Z', professionalId: BRUNO },
+          }),
+        ),
+      );
+
+      // Assert
+      expect(responses.filter((response) => response.statusCode === 200)).toHaveLength(1);
+      const loser = responses.find((response) => response.statusCode !== 200);
+      expect(['SLOT_TAKEN', 'SLOT_UNAVAILABLE']).toContain(loser?.json().error.code);
+    }
+  });
 });

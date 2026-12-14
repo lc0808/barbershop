@@ -7,7 +7,7 @@ import { ANA, BEARD, BRUNO, CUT, at, scenario } from '../../support/scenario.js'
 function setup() {
   const ctx = scenario();
   const slots = new SlotService(ctx.schedule, ctx.clock);
-  const bookings = new BookingService(ctx.schedule, ctx.schedule, slots, ctx.clock, ctx.tokens, ctx.logger);
+  const bookings = new BookingService(ctx.schedule, slots, ctx.clock, ctx.tokens, ctx.logger);
   return { ...ctx, bookings };
 }
 

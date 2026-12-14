@@ -6,7 +6,9 @@ import type {
   BookingWriter,
   BusinessSettings,
   Clock,
+  ManagedBooking,
   NewBooking,
+  NewSchedule,
   ProfessionalRecord,
   ScheduleReader,
   ServiceRecord,
@@ -21,6 +23,7 @@ export const SETTINGS: BusinessSettings = {
   horizonDays: 30,
   bufferMin: 0,
   maxActiveBookingsPerPhone: 2,
+  changeCutoffMin: 120,
 };
 
 /** Relógio de teste parado num instante controlado. */
@@ -75,7 +78,8 @@ export class FakeSchedule implements ScheduleReader, BookingWriter {
   settings: BusinessSettings = { ...SETTINGS };
   services: ServiceRecord[] = [];
   professionals: FakeProfessional[] = [];
-  busy: (BusyInterval & { professionalId: string })[] = [];
+  busy: (BusyInterval & { professionalId: string; bookingId?: string })[] = [];
+  managed = new Map<string, ManagedBooking>();
   inserted: NewBooking[] = [];
   takenOnInsert = new Set<string>();
 
@@ -108,17 +112,37 @@ export class FakeSchedule implements ScheduleReader, BookingWriter {
     );
   }
 
-  /** Ocupações do profissional que cruzam o período. */
-  async getBusy(professionalId: string, from: Instant, to: Instant): Promise<BusyInterval[]> {
+  /** Ocupações do profissional que cruzam o período, ignorando o agendamento excluído. */
+  async getBusy(
+    professionalId: string,
+    from: Instant,
+    to: Instant,
+    excludeBookingId?: string,
+  ): Promise<BusyInterval[]> {
     return this.busy
-      .filter((busy) => busy.professionalId === professionalId && busy.start < to && from < busy.end)
+      .filter(
+        (busy) =>
+          busy.professionalId === professionalId &&
+          (excludeBookingId === undefined || busy.bookingId !== excludeBookingId) &&
+          busy.start < to &&
+          from < busy.end,
+      )
       .map(({ start, end }) => ({ start, end }));
   }
 
-  /** Quantidade de ocupações do profissional que começam no período. */
-  async countActiveBookings(professionalId: string, from: Instant, to: Instant): Promise<number> {
+  /** Quantidade de ocupações do profissional que começam no período, ignorando o agendamento excluído. */
+  async countActiveBookings(
+    professionalId: string,
+    from: Instant,
+    to: Instant,
+    excludeBookingId?: string,
+  ): Promise<number> {
     return this.busy.filter(
-      (busy) => busy.professionalId === professionalId && busy.start >= from && busy.start < to,
+      (busy) =>
+        busy.professionalId === professionalId &&
+        (excludeBookingId === undefined || busy.bookingId !== excludeBookingId) &&
+        busy.start >= from &&
+        busy.start < to,
     ).length;
   }
 
@@ -132,5 +156,32 @@ export class FakeSchedule implements ScheduleReader, BookingWriter {
   /** Não usado nos testes de unidade. */
   async findByTokenHash(): Promise<BookingDetails | null> {
     return null;
+  }
+
+  /** Agendamento gerenciável pelo hash do token. */
+  async findManaged(tokenHash: string): Promise<ManagedBooking | null> {
+    return this.managed.get(tokenHash) ?? null;
+  }
+
+  /** Cancela se ainda estiver confirmado. */
+  async cancel(bookingId: string): Promise<boolean> {
+    const booking = [...this.managed.values()].find((item) => item.id === bookingId);
+    if (!booking || booking.status !== 'confirmed') return false;
+    booking.status = 'cancelled';
+    return true;
+  }
+
+  /** Remarca se ainda estiver confirmado, simulando conflito para profissionais em `takenOnInsert`. */
+  async reschedule(bookingId: string, schedule: NewSchedule): Promise<boolean> {
+    if (this.takenOnInsert.has(schedule.professionalId)) throw new DomainError('SLOT_TAKEN');
+    const booking = [...this.managed.values()].find((item) => item.id === bookingId);
+    if (!booking || booking.status !== 'confirmed') return false;
+    const professional = this.professionals.find((item) => item.id === schedule.professionalId);
+    booking.professional = professional
+      ? { id: professional.id, name: professional.name, sortOrder: professional.sortOrder }
+      : booking.professional;
+    booking.startsAt = schedule.startsAt;
+    booking.endsAt = schedule.endsAt;
+    return true;
   }
 }

@@ -1,6 +1,12 @@
 import { and, asc, count, eq, gt, sql } from 'drizzle-orm';
 import { DomainError } from '../../application/errors.js';
-import type { BookingDetails, BookingWriter, NewBooking } from '../../application/ports.js';
+import type {
+  BookingDetails,
+  BookingWriter,
+  ManagedBooking,
+  NewBooking,
+  NewSchedule,
+} from '../../application/ports.js';
 import type { Database } from './client.js';
 import { bookingServices, bookings, customers, professionals } from './schema.js';
 
@@ -113,5 +119,71 @@ export class BookingRepository implements BookingWriter {
       .where(eq(bookingServices.bookingId, row.id))
       .orderBy(asc(bookingServices.position));
     return { ...row, serviceNames: items.map((item) => item.name) };
+  }
+
+  /** Agendamento completo (status, profissional, serviços copiados e cliente) pelo hash do token, ou `null`. */
+  async findManaged(tokenHash: string): Promise<ManagedBooking | null> {
+    const [row] = await this.db
+      .select({
+        id: bookings.id,
+        status: bookings.status,
+        startsAt: bookings.startsAt,
+        endsAt: bookings.endsAt,
+        notes: bookings.notes,
+        professional: { id: professionals.id, name: professionals.name, sortOrder: professionals.sortOrder },
+        customer: { name: customers.name, phone: customers.phone },
+      })
+      .from(bookings)
+      .innerJoin(professionals, eq(professionals.id, bookings.professionalId))
+      .innerJoin(customers, eq(customers.id, bookings.customerId))
+      .where(eq(bookings.manageTokenHash, tokenHash));
+    if (!row) return null;
+    const services = await this.db
+      .select({
+        id: bookingServices.serviceId,
+        name: bookingServices.name,
+        durationMin: bookingServices.durationMin,
+        priceCents: bookingServices.priceCents,
+      })
+      .from(bookingServices)
+      .where(eq(bookingServices.bookingId, row.id))
+      .orderBy(asc(bookingServices.position));
+    return { ...row, services };
+  }
+
+  /** Cancela pelo cliente se o agendamento ainda estiver confirmado; `false` se já não estava. */
+  async cancel(bookingId: string): Promise<boolean> {
+    const updated = await this.db
+      .update(bookings)
+      .set({ status: 'cancelled', cancelledBy: 'customer' })
+      .where(and(eq(bookings.id, bookingId), eq(bookings.status, 'confirmed')))
+      .returning({ id: bookings.id });
+    return updated.length > 0;
+  }
+
+  /**
+   * Troca horário (e profissional) num único UPDATE, condicionado a ainda estar confirmado. O horário antigo
+   * só some junto com a gravação do novo; conflito com outro agendamento é barrado pela restrição do banco.
+   *
+   * @returns `false` se o agendamento já não estava confirmado
+   * @throws DomainError com SLOT_TAKEN
+   */
+  async reschedule(bookingId: string, schedule: NewSchedule): Promise<boolean> {
+    try {
+      return await this.db.transaction(async (tx) => {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`professional:${schedule.professionalId}`}))`,
+        );
+        const updated = await tx
+          .update(bookings)
+          .set(schedule)
+          .where(and(eq(bookings.id, bookingId), eq(bookings.status, 'confirmed')))
+          .returning({ id: bookings.id });
+        return updated.length > 0;
+      });
+    } catch (error) {
+      if (sqlState(error) === EXCLUSION_VIOLATION) throw new DomainError('SLOT_TAKEN');
+      throw error;
+    }
   }
 }

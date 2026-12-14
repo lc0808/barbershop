@@ -76,8 +76,13 @@ export class ScheduleRepository implements ScheduleReader {
       .orderBy(asc(workingHours.startTime));
   }
 
-  /** Agendamentos ativos (com o intervalo pós-atendimento) e bloqueios que cruzam o período. */
-  async getBusy(professionalId: string, from: Instant, to: Instant): Promise<BusyInterval[]> {
+  /** Agendamentos ativos (com o intervalo pós-atendimento) e bloqueios que cruzam o período, exceto o agendamento excluído. */
+  async getBusy(
+    professionalId: string,
+    from: Instant,
+    to: Instant,
+    excludeBookingId?: string,
+  ): Promise<BusyInterval[]> {
     const [booked, blocked] = await Promise.all([
       this.db
         .select({ start: bookings.startsAt, end: bookings.occupiedUntil })
@@ -86,6 +91,7 @@ export class ScheduleRepository implements ScheduleReader {
           and(
             eq(bookings.professionalId, professionalId),
             ne(bookings.status, 'cancelled'),
+            excludeBookingId ? ne(bookings.id, excludeBookingId) : undefined,
             lt(bookings.startsAt, to),
             gt(bookings.occupiedUntil, from),
           ),
@@ -104,8 +110,13 @@ export class ScheduleRepository implements ScheduleReader {
     return [...booked, ...blocked];
   }
 
-  /** Quantidade de agendamentos ativos do profissional que começam no período. */
-  async countActiveBookings(professionalId: string, from: Instant, to: Instant): Promise<number> {
+  /** Quantidade de agendamentos ativos do profissional que começam no período, exceto o agendamento excluído. */
+  async countActiveBookings(
+    professionalId: string,
+    from: Instant,
+    to: Instant,
+    excludeBookingId?: string,
+  ): Promise<number> {
     const [row] = await this.db
       .select({ total: count() })
       .from(bookings)
@@ -113,6 +124,7 @@ export class ScheduleRepository implements ScheduleReader {
         and(
           eq(bookings.professionalId, professionalId),
           ne(bookings.status, 'cancelled'),
+          excludeBookingId ? ne(bookings.id, excludeBookingId) : undefined,
           gte(bookings.startsAt, from),
           lt(bookings.startsAt, to),
         ),

@@ -9,6 +9,8 @@
 - Banco PostgreSQL com Drizzle, migrations e restrição que impede dois agendamentos sobrepostos do mesmo profissional.
 - API pública de agendamento: horários livres (`GET /public/slots`), confirmação (`POST /public/bookings`) e arquivo de agenda (`GET /public/bookings/:token/ics`).
 - Barbearia de demonstração via `db:seed` e desenvolvimento local sem Postgres instalado (PGlite).
+- Gerenciamento pelo link do cliente: consultar (`GET /public/bookings/:token`), cancelar e remarcar até 2 h antes, com troca atômica de horário.
+- Testes de concorrência contra Postgres real no CI.
 
 ### Corrigido
 

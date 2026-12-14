@@ -5,13 +5,18 @@ export {
   MAX_SERVICES_PER_BOOKING,
   createBookingBodySchema,
   listSlotsQuerySchema,
+  rescheduleBodySchema,
 } from './booking.js';
 export type {
   BookedServiceView,
+  BookingStatus,
   BookingView,
   CreateBookingBody,
   CreateBookingResponse,
   ListSlotsQuery,
   ListSlotsResponse,
+  ManageBookingResponse,
+  ManagedBookingView,
+  RescheduleBody,
   SlotView,
 } from './booking.js';

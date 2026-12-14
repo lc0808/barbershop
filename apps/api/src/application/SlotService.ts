@@ -1,5 +1,11 @@
 import { ANY_PROFESSIONAL } from '@barbershop/contracts';
-import { computeAvailableSlots, localDayBounds, weekdayOf, type Instant } from '@barbershop/core';
+import {
+  computeAvailableSlots,
+  localDateOf,
+  localDayBounds,
+  weekdayOf,
+  type Instant,
+} from '@barbershop/core';
 import { DomainError } from './errors.js';
 import type { BusinessSettings, Clock, ProfessionalRecord, ScheduleReader, ServiceRecord } from './ports.js';
 
@@ -65,25 +71,39 @@ export class SlotService {
     ]);
     if (found.length !== serviceIds.length) throw new DomainError('SERVICE_NOT_FOUND');
     const services = serviceIds.map((id) => found.find((service) => service.id === id) as ServiceRecord);
-    const offering = await this.schedule.listProfessionalsOffering(serviceIds);
+    return this.contextFor(settings, services, professionalId);
+  }
+
+  /**
+   * Monta o contexto para serviços já conhecidos (ex.: os copiados num agendamento), validando o profissional.
+   *
+   * @throws DomainError com PROFESSIONAL_NOT_FOUND ou SERVICE_NOT_OFFERED
+   */
+  async contextFor(
+    settings: BusinessSettings,
+    services: ServiceRecord[],
+    professionalId: string,
+  ): Promise<BookingContext> {
+    const offering = await this.schedule.listProfessionalsOffering(services.map((service) => service.id));
     const candidates =
       professionalId === ANY_PROFESSIONAL ? offering : await this.specific(professionalId, offering);
     const durationMin = services.reduce((total, service) => total + service.durationMin, 0);
     return { settings, services, candidates, durationMin };
   }
 
-  /** Inícios livres de um profissional no dia local, com a antecedência informada. */
+  /** Inícios livres de um profissional no dia local; `excludeBookingId` ignora a ocupação de um agendamento. */
   async slotsFor(
     professionalId: string,
     date: string,
     context: BookingContext,
     leadTimeMin: number,
+    excludeBookingId?: string,
   ): Promise<Instant[]> {
     const { settings } = context;
     const bounds = localDayBounds(date, settings.timeZone);
     const [workingIntervals, busy] = await Promise.all([
       this.schedule.getWorkingIntervals(professionalId, weekdayOf(date)),
-      this.schedule.getBusy(professionalId, bounds.start - DAY_MS, bounds.end + DAY_MS),
+      this.schedule.getBusy(professionalId, bounds.start - DAY_MS, bounds.end + DAY_MS, excludeBookingId),
     ]);
     return computeAvailableSlots({
       date,
@@ -97,6 +117,41 @@ export class SlotService {
       horizonDays: settings.horizonDays,
       now: this.clock.now(),
     });
+  }
+
+  /**
+   * Candidatos do contexto que estão livres no horário pedido, na ordem de preferência: com "qualquer",
+   * menos agendamentos no dia primeiro (empate pela ordem de cadastro); com profissional definido, só ele.
+   */
+  async freeCandidatesAt(
+    context: BookingContext,
+    startsAt: Instant,
+    byLoad: boolean,
+    excludeBookingId?: string,
+  ): Promise<ProfessionalRecord[]> {
+    const date = localDateOf(startsAt, context.settings.timeZone);
+    const free: ProfessionalRecord[] = [];
+    for (const professional of context.candidates) {
+      const starts = await this.slotsFor(
+        professional.id,
+        date,
+        context,
+        context.settings.leadTimeMin,
+        excludeBookingId,
+      );
+      if (starts.includes(startsAt)) free.push(professional);
+    }
+    if (!byLoad) return free;
+    const bounds = localDayBounds(date, context.settings.timeZone);
+    const loads = await Promise.all(
+      free.map((professional) =>
+        this.schedule.countActiveBookings(professional.id, bounds.start, bounds.end, excludeBookingId),
+      ),
+    );
+    return free
+      .map((professional, index) => ({ professional, load: loads[index] ?? 0 }))
+      .sort((a, b) => a.load - b.load || a.professional.sortOrder - b.professional.sortOrder)
+      .map(({ professional }) => professional);
   }
 
   /**

@@ -65,3 +65,25 @@ export interface CreateBookingResponse {
   manageToken: string;
   icsUrl: string;
 }
+
+export const rescheduleBodySchema = z.object({
+  startsAt: z.iso.datetime({ offset: true }),
+  professionalId: professionalChoice.optional(),
+});
+
+export type RescheduleBody = z.infer<typeof rescheduleBodySchema>;
+
+export type BookingStatus = 'confirmed' | 'completed' | 'no_show' | 'cancelled';
+
+export interface ManagedBookingView extends BookingView {
+  status: BookingStatus;
+  customer: { name: string; phoneMasked: string };
+  notes: string | null;
+}
+
+export interface ManageBookingResponse {
+  booking: ManagedBookingView;
+  canChange: boolean;
+  changeDeadline: string;
+  business: { name: string; timeZone: string };
+}
