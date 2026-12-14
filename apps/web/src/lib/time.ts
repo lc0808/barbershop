@@ -1,7 +1,7 @@
 import type { OpeningHoursView } from '@barbershop/contracts';
 import { localDateOf, weekdayOf } from '@barbershop/core';
+import { UI_MESSAGES } from '../app/messages';
 
-const WEEKDAYS_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const DAY_MS = 86_400_000;
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -33,12 +33,36 @@ export function formatDayMonth(date: string): string {
 
 /** Dia da semana abreviado ("Ter") de uma data local. */
 export function weekdayShort(date: string): string {
-  return WEEKDAYS_SHORT[weekdayOf(date)] ?? '';
+  return UI_MESSAGES.WEEKDAYS_SHORT[weekdayOf(date)] ?? '';
 }
 
 /** Nome abreviado de um dia da semana (0 = domingo). */
 export function weekdayName(weekday: number): string {
-  return WEEKDAYS_SHORT[weekday] ?? '';
+  return UI_MESSAGES.WEEKDAYS_SHORT[weekday] ?? '';
+}
+
+/** Nome completo de um dia da semana (0 = domingo). */
+export function weekdayLong(weekday: number): string {
+  return UI_MESSAGES.WEEKDAYS_LONG[weekday] ?? '';
+}
+
+/** Dia e mês por extenso de uma data local: "15 de dezembro". */
+export function longDate(date: string): string {
+  const [, month, day] = date.split('-');
+  return `${Number(day)} de ${UI_MESSAGES.MONTHS[Number(month) - 1] ?? ''}`;
+}
+
+/** Mês e ano por extenso de uma data local: "Dezembro de 2026". */
+export function monthYear(date: string): string {
+  const [year, month] = date.split('-');
+  const name = UI_MESSAGES.MONTHS[Number(month) - 1] ?? '';
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} de ${year}`;
+}
+
+/** Data longa de um instante no fuso dado: "Terça, 15 de dezembro". */
+export function longDateOf(iso: string, timeZone: string): string {
+  const date = localDateOf(Date.parse(iso), timeZone);
+  return `${weekdayLong(weekdayOf(date))}, ${longDate(date)}`;
 }
 
 /** Soma dias a uma data local, atravessando mês e ano. */

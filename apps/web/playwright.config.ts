@@ -26,7 +26,7 @@ export default defineConfig({
       },
     },
     {
-      command: `pnpm exec vite --port ${WEB_PORT} --strictPort`,
+      command: `pnpm exec vite --port ${WEB_PORT} --bypass-lock --strictPort`,
       url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: false,
       timeout: 120_000,

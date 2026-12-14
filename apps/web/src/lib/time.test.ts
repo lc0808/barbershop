@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, formatDayMonth, formatTime, openStatus, weekdayShort } from './time';
+import {
+  addDays,
+  formatDayMonth,
+  formatTime,
+  longDate,
+  longDateOf,
+  monthYear,
+  openStatus,
+  weekdayShort,
+} from './time';
 
 const TZ = 'America/Sao_Paulo';
 const HOURS = [
@@ -19,6 +28,9 @@ describe('formatação no fuso do estabelecimento', () => {
     expect(formatDayMonth('2026-12-05')).toBe('05/12');
     expect(weekdayShort('2026-12-15')).toBe('Ter');
     expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
+    expect(longDate('2026-12-05')).toBe('5 de dezembro');
+    expect(monthYear('2027-03-01')).toBe('Março de 2027');
+    expect(longDateOf('2026-12-16T01:30:00.000Z', TZ)).toBe('Terça, 15 de dezembro');
   });
 });
 

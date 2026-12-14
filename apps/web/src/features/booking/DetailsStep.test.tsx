@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -12,7 +12,7 @@ const URL_FULL = `${PATH}?servicos=${CUT},${BEARD}&profissional=any&data=2026-12
 
 /** Preenche nome e celular válidos. */
 async function fill(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText('Seu nome'), 'Ana Souza');
+  await user.type(screen.getByLabelText('Nome'), 'Ana Souza');
   await user.type(screen.getByLabelText('WhatsApp'), '11987654321');
 }
 
@@ -26,11 +26,12 @@ describe('DetailsStep', () => {
     await fill(user);
 
     // Assert
-    expect(await screen.findByText('Corte + Barba')).toBeInTheDocument();
-    expect(screen.getByText('Ter 15/12 · 13:15')).toBeInTheDocument();
-    expect(screen.getByText('Qualquer barbeiro')).toBeInTheDocument();
-    expect(screen.getByText('R$ 80')).toBeInTheDocument();
-    expect(screen.getByLabelText('WhatsApp')).toHaveValue('(11) 9 8765-4321');
+    const summary = screen.getByRole('complementary', { name: 'Resumo' });
+    expect(await within(summary).findByText('Terça, 15 de dezembro')).toBeInTheDocument();
+    expect(within(summary).getByText('13:15–14:25')).toBeInTheDocument();
+    expect(within(summary).getByText('Qualquer profissional')).toBeInTheDocument();
+    expect(within(summary).getByText('R$ 80')).toBeInTheDocument();
+    expect(screen.getByLabelText('WhatsApp')).toHaveValue('(11) 98765-4321');
   });
 
   it('valida antes de enviar e liga a mensagem ao campo', async () => {
@@ -47,15 +48,19 @@ describe('DetailsStep', () => {
 
     // Act
     await user.type(screen.getByLabelText('WhatsApp'), '1133334444');
-    await user.click(screen.getByRole('button', { name: /Confirmar/ }));
+    await user.click(
+      within(screen.getByRole('complementary', { name: 'Resumo' })).getByRole('button', {
+        name: 'Confirmar agendamento',
+      }),
+    );
 
     // Assert
-    expect(screen.getByLabelText('Seu nome')).toHaveAccessibleDescription(/pelo menos 2 letras/);
+    expect(screen.getByLabelText('Nome')).toHaveAccessibleDescription(/pelo menos 2 letras/);
     expect(screen.getByLabelText('WhatsApp')).toHaveAttribute('aria-invalid', 'true');
     expect(calls).toBe(0);
   });
 
-  it('envia o agendamento e abre a senha', async () => {
+  it('envia o agendamento e abre a confirmação', async () => {
     // Arrange
     const user = userEvent.setup();
     let body: unknown;
@@ -69,7 +74,11 @@ describe('DetailsStep', () => {
 
     // Act
     await fill(user);
-    await user.click(screen.getByRole('button', { name: /Confirmar/ }));
+    await user.click(
+      within(screen.getByRole('complementary', { name: 'Resumo' })).getByRole('button', {
+        name: 'Confirmar agendamento',
+      }),
+    );
 
     // Assert
     expect(await screen.findByText('outra rota')).toBeInTheDocument();
@@ -77,7 +86,7 @@ describe('DetailsStep', () => {
       serviceIds: [CUT, BEARD],
       professionalId: 'any',
       startsAt: '2026-12-15T16:15:00.000Z',
-      customer: { name: 'Ana Souza', phone: '(11) 9 8765-4321' },
+      customer: { name: 'Ana Souza', phone: '(11) 98765-4321' },
     });
   });
 
@@ -93,7 +102,11 @@ describe('DetailsStep', () => {
 
     // Act
     await fill(user);
-    await user.click(screen.getByRole('button', { name: /Confirmar/ }));
+    await user.click(
+      within(screen.getByRole('complementary', { name: 'Resumo' })).getByRole('button', {
+        name: 'Confirmar agendamento',
+      }),
+    );
 
     // Assert
     expect(await screen.findByRole('alert')).toHaveTextContent('2 horários marcados');

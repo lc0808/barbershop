@@ -13,7 +13,14 @@ const PAGES = [
   {
     name: 'home',
     path: '/',
-    ready: (page: Page) => expect(page.getByRole('list', { name: 'Tabela de serviços' })).toBeVisible(),
+    ready: (page: Page) =>
+      expect(
+        page
+          .getByRole('region', { name: 'Próximos horários' })
+          .getByRole('listitem')
+          .first()
+          .or(page.getByText(/Nenhum horário livre/)),
+      ).toBeVisible(),
   },
   {
     name: 'servicos',
@@ -64,12 +71,14 @@ test('home mostra horários reais e o atalho abre o passo de dados', async ({ pa
   await page.goto('/');
 
   // Assert
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sai novo.');
-  await expect(page.getByText('Rafael')).toBeVisible();
-  const slots = page.getByRole('link', { name: /Qualquer barbeiro/ });
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('hora marcada');
+  const slots = page
+    .getByRole('region', { name: 'Próximos horários' })
+    .getByRole('listitem')
+    .getByRole('link');
   await expect(slots.first()).toBeVisible();
   await expect(slots.first()).toHaveAttribute(
     'href',
-    /\/agendar\/dados\?servicos=.+&profissional=any&data=\d{4}-\d{2}-\d{2}&hora=/,
+    /\/agendar\/dados\?servicos=.+&profissional=.+&data=\d{4}-\d{2}-\d{2}&hora=/,
   );
 });

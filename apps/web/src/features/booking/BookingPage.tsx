@@ -1,46 +1,35 @@
-import type { BookingStatus, ManageBookingResponse } from '@barbershop/contracts';
+import type { ManageBookingResponse } from '@barbershop/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
-import { Ticket } from '../../components/brand/Ticket';
 import { StepShell } from '../../components/layout/StepShell';
+import { BTN, BTN_PRIMARY, BTN_SECONDARY, LINK_ACTION, PANEL } from '../../components/ui/styles';
 import { api, ApiError } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
 import { formatPrice, ticketNumber } from '../../lib/format';
 import { useBusiness, useManagedBooking } from '../../lib/queries';
-import { formatDayMonth, formatTime, todayIn, weekdayShort } from '../../lib/time';
+import { formatDayMonth, formatTime, longDateOf, todayIn } from '../../lib/time';
 
-const ACTION =
-  'inline-flex min-h-12 items-center justify-center border-2 border-ink px-5 font-mono text-sm font-semibold uppercase no-underline';
-
-const TITLE_BY_STATUS: Record<BookingStatus, string> = {
-  confirmed: UI_MESSAGES.TICKET.YOURS,
-  completed: UI_MESSAGES.TICKET.DONE,
-  no_show: UI_MESSAGES.TICKET.NO_SHOW,
-  cancelled: UI_MESSAGES.TICKET.CANCELLED,
-};
-
-/** "Ter 15/12" de um instante, no fuso dado. */
-function dayLabel(iso: string, timeZone: string): string {
+/** "terça, 15/12, às 11:15" para o prazo de mudança. */
+function deadlineLabel(iso: string, timeZone: string): string {
+  const [weekday] = longDateOf(iso, timeZone).split(',');
   const date = todayIn(timeZone, Date.parse(iso));
-  return `${weekdayShort(date)} ${formatDayMonth(date)}`;
+  return `${(weekday ?? '').toLowerCase()}, ${formatDayMonth(date)}, às ${formatTime(iso, timeZone)}`;
 }
 
-/** Mensagem pronta para o cliente avisar a barbearia pelo WhatsApp. */
-function whatsappText(data: ManageBookingResponse): string {
+/** Texto para o cliente mandar a si mesmo no WhatsApp, com o link de gerenciamento. */
+function shareText(data: ManageBookingResponse): string {
   const { booking, business } = data;
-  return UI_MESSAGES.TICKET.WHATSAPP_TEXT.replace(
-    '{servicos}',
-    booking.services.map((service) => service.name).join(' + '),
-  )
-    .replace('{dia}', dayLabel(booking.startsAt, business.timeZone))
-    .replace('{hora}', formatTime(booking.startsAt, business.timeZone))
-    .replace('{barbeiro}', booking.professional.name)
-    .replace('{senha}', ticketNumber(booking.id));
+  return UI_MESSAGES.BOOKING.SHARE_TEXT.replace('{loja}', business.name)
+    .replace(
+      '{quando}',
+      `${longDateOf(booking.startsAt, business.timeZone)}, ${formatTime(booking.startsAt, business.timeZone)}`,
+    )
+    .replace('{link}', window.location.href.split('?')[0] ?? '');
 }
 
-/** Senha do agendamento: confirmação logo após marcar (`?novo=1`) e gerenciamento pelo link (remarcar, cancelar). */
+/** Agendamento pelo link: confirmação logo após marcar (`?novo=1`) e gerenciamento (remarcar, cancelar). */
 export function BookingPage() {
   const token = useParams().token ?? '';
   const [params] = useSearchParams();
@@ -58,8 +47,8 @@ export function BookingPage() {
 
   if (query.error) {
     return (
-      <StepShell title={UI_MESSAGES.NOT_FOUND.TITLE} backTo="/">
-        <p role="alert" className="font-mono text-sm">
+      <StepShell title={UI_MESSAGES.NOT_FOUND.TITLE} backTo="/" businessName={business.data?.name}>
+        <p role="alert" className="m-0 text-[17px] text-muted">
           {errorMessage(query.error instanceof ApiError ? query.error.code : 'INTERNAL')}
         </p>
       </StepShell>
@@ -67,104 +56,142 @@ export function BookingPage() {
   }
   if (!query.data) {
     return (
-      <StepShell title=" " backTo="/">
-        <p className="font-mono text-sm">{UI_MESSAGES.FLOW.LOADING}</p>
+      <StepShell title={UI_MESSAGES.FLOW.LOADING} businessName={business.data?.name}>
+        <span />
       </StepShell>
     );
   }
 
   const { booking, canChange, changeDeadline, business: shop } = query.data;
   const active = booking.status === 'confirmed';
-  const title =
-    active && params.get('novo') === '1' ? UI_MESSAGES.TICKET.BOOKED : TITLE_BY_STATUS[booking.status];
-  const whatsapp = business.data?.contacts.whatsapp?.replace(/\D/g, '');
+  const fresh = active && params.get('novo') === '1';
+  const title = fresh ? UI_MESSAGES.BOOKING.CONFIRMED : UI_MESSAGES.BOOKING.TITLE_BY_STATUS[booking.status];
+  const firstName = booking.customer.name.split(' ')[0] ?? '';
+  const address = business.data?.address.line;
+  const shopWhatsapp = business.data?.contacts.whatsapp?.replace(/\D/g, '');
+  const [weekday, day] = longDateOf(booking.startsAt, shop.timeZone).split(', ');
 
   return (
-    <StepShell title={title} backTo="/">
-      <div className="flex flex-col gap-8">
-        <Ticket
-          number={ticketNumber(booking.id)}
-          time={formatTime(booking.startsAt, shop.timeZone)}
-          day={dayLabel(booking.startsAt, shop.timeZone)}
-          muted={!active}
-        >
-          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 font-mono text-sm">
-            <dt className="text-muted-dark uppercase">{UI_MESSAGES.TICKET.WITH}</dt>
-            <dd className="m-0">{booking.professional.name}</dd>
-            <dt className="text-muted-dark uppercase">{UI_MESSAGES.TICKET.SERVICES}</dt>
-            <dd className="m-0">
-              {booking.services.map((service) => service.name).join(' + ')} ·{' '}
-              {formatTime(booking.startsAt, shop.timeZone)}–{formatTime(booking.endsAt, shop.timeZone)}
-            </dd>
-            <dt className="text-muted-dark uppercase">{UI_MESSAGES.TICKET.TOTAL}</dt>
-            <dd className="m-0">{formatPrice(booking.totalPriceCents)}</dd>
-          </dl>
-          <p className="m-0 mt-5 border-t border-line pt-4 font-mono text-[13px] text-muted-dark">
-            {shop.name}
+    <div className="min-h-dvh bg-mist px-4 py-10 text-ink sm:py-16">
+      <div className="mx-auto flex max-w-[560px] flex-col gap-5">
+        <div className="text-center">
+          {fresh ? (
+            <span
+              aria-hidden="true"
+              className="seal mx-auto flex size-14 items-center justify-center rounded-full bg-navy"
+            >
+              <svg
+                className="draw"
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+          ) : null}
+          <h1 className="m-0 mt-5 text-[clamp(26px,5vw,32px)] font-semibold">{title}</h1>
+          <p className="m-0 mt-2 text-[17px] text-muted">
+            {fresh ? UI_MESSAGES.BOOKING.CONFIRMED_LEAD.replace('{nome}', firstName) : shop.name}
           </p>
-        </Ticket>
+        </div>
+
+        <section className={`${PANEL} p-5 sm:p-7 ${fresh ? 'rise' : ''}`} style={{ animationDelay: '180ms' }}>
+          <p className="m-0 text-[15px] text-muted">{weekday}</p>
+          <p
+            className={`m-0 text-[26px] leading-tight font-semibold ${active ? '' : 'text-muted line-through'}`}
+          >
+            {day}, {formatTime(booking.startsAt, shop.timeZone)}
+          </p>
+          <dl className="m-0 mt-5 border-t border-line">
+            {[
+              [UI_MESSAGES.BOOKING.SERVICES, booking.services.map((service) => service.name).join(' + ')],
+              [UI_MESSAGES.BOOKING.PROFESSIONAL, booking.professional.name],
+              ...(address ? [[UI_MESSAGES.BOOKING.PLACE, address]] : []),
+              [UI_MESSAGES.BOOKING.TOTAL, formatPrice(booking.totalPriceCents)],
+            ].map(([label, value]) => (
+              <div
+                key={label}
+                className="flex justify-between gap-4 border-b border-line py-3 last:border-b-0"
+              >
+                <dt className="text-muted">{label}</dt>
+                <dd className="m-0 text-right font-medium">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="m-0 mt-3 text-[13px] text-muted">
+            {UI_MESSAGES.BOOKING.CODE}: {ticketNumber(booking.id)}
+          </p>
+        </section>
 
         {active ? (
-          <div className="flex flex-wrap gap-3">
-            <a
-              href={api.icsUrl(token)}
-              className={`${ACTION} bg-ink text-paper hover:bg-accent hover:text-ink`}
-            >
-              {UI_MESSAGES.TICKET.CALENDAR}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <a href={api.icsUrl(token)} className={`${BTN_PRIMARY} min-h-13`}>
+              {UI_MESSAGES.BOOKING.CALENDAR}
             </a>
-            {whatsapp ? (
-              <a
-                href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappText(query.data))}`}
-                className={`${ACTION} text-ink hover:bg-ink hover:text-paper`}
-              >
-                {UI_MESSAGES.TICKET.WHATSAPP}
-              </a>
-            ) : null}
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(shareText(query.data))}`}
+              className={`${BTN_SECONDARY} min-h-13`}
+            >
+              {UI_MESSAGES.BOOKING.SHARE}
+            </a>
           </div>
-        ) : null}
+        ) : (
+          <Link to="/agendar/servicos" className={`${BTN_PRIMARY} min-h-13`}>
+            {UI_MESSAGES.BOOKING.BOOK_AGAIN}
+          </Link>
+        )}
 
         {active && canChange ? (
-          <section className="flex flex-col gap-4 border-t-2 border-ink pt-6">
-            <p className="m-0 font-mono text-sm">
-              {UI_MESSAGES.TICKET.DEADLINE} {dayLabel(changeDeadline, shop.timeZone)} {UI_MESSAGES.TICKET.AT}{' '}
-              {formatTime(changeDeadline, shop.timeZone)}. {UI_MESSAGES.TICKET.KEEP_LINK}
+          <section className={`${PANEL} p-5`}>
+            <h2 className="m-0 text-[17px] font-semibold">{UI_MESSAGES.BOOKING.CHANGE_TITLE}</h2>
+            <p className="m-0 mt-1 text-[15px] text-muted">
+              {UI_MESSAGES.BOOKING.CHANGE_TEXT.replace(
+                '{prazo}',
+                deadlineLabel(changeDeadline, shop.timeZone),
+              )}
             </p>
             {confirming ? (
-              <div className="flex flex-col gap-3 border-2 border-ink bg-paper-soft p-4">
-                <p className="m-0 font-mono text-sm">{UI_MESSAGES.TICKET.CANCEL_CONFIRM}</p>
-                <div className="flex flex-wrap gap-3">
+              <div className="mt-4 rounded-xl bg-mist p-4">
+                <p className="m-0 text-[15px]">{UI_MESSAGES.BOOKING.CANCEL_CONFIRM}</p>
+                <div className="mt-3 flex flex-wrap gap-3">
                   <button
                     type="button"
                     disabled={cancel.isPending}
                     onClick={() => cancel.mutate()}
-                    className={`${ACTION} bg-ink text-paper`}
+                    className={`${BTN} bg-red text-white`}
                   >
-                    {UI_MESSAGES.TICKET.CANCEL_YES}
+                    {UI_MESSAGES.BOOKING.CANCEL_YES}
                   </button>
-                  <button type="button" onClick={() => setConfirming(false)} className={`${ACTION} text-ink`}>
-                    {UI_MESSAGES.TICKET.CANCEL_NO}
+                  <button type="button" onClick={() => setConfirming(false)} className={BTN_SECONDARY}>
+                    {UI_MESSAGES.BOOKING.CANCEL_NO}
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-wrap gap-3">
+              <div className="mt-3 flex gap-6 text-[15px]">
                 <Link
                   to={`/agendamento/${encodeURIComponent(token)}/remarcar`}
-                  className={`${ACTION} text-ink hover:bg-ink hover:text-paper`}
+                  className={`${LINK_ACTION} inline-flex min-h-11 items-center`}
                 >
-                  {UI_MESSAGES.TICKET.RESCHEDULE}
+                  {UI_MESSAGES.BOOKING.RESCHEDULE}
                 </Link>
                 <button
                   type="button"
                   onClick={() => setConfirming(true)}
-                  className={`${ACTION} text-ink hover:bg-ink hover:text-paper`}
+                  className={`${LINK_ACTION} min-h-11 cursor-pointer border-0 bg-transparent p-0 text-[15px]`}
                 >
-                  {UI_MESSAGES.TICKET.CANCEL}
+                  {UI_MESSAGES.BOOKING.CANCEL}
                 </button>
               </div>
             )}
             {cancel.error ? (
-              <p role="alert" className="m-0 bg-accent p-4 font-mono text-sm text-ink">
+              <p role="alert" className="m-0 mt-3 text-[15px] text-red">
                 {errorMessage(cancel.error instanceof ApiError ? cancel.error.code : 'INTERNAL')}
               </p>
             ) : null}
@@ -172,9 +199,26 @@ export function BookingPage() {
         ) : null}
 
         {active && !canChange ? (
-          <p className="m-0 border-t-2 border-ink pt-6 font-mono text-sm">{UI_MESSAGES.TICKET.LOCKED}</p>
+          <section className={`${PANEL} p-5`}>
+            <p className="m-0 text-[15px]">{UI_MESSAGES.BOOKING.LOCKED}</p>
+            {shopWhatsapp ? (
+              <a
+                href={`https://wa.me/${shopWhatsapp}`}
+                className={`${LINK_ACTION} mt-2 inline-flex min-h-11 items-center`}
+              >
+                {UI_MESSAGES.BOOKING.CONTACT}
+              </a>
+            ) : null}
+          </section>
         ) : null}
+
+        <Link
+          to="/"
+          className="mx-auto inline-flex min-h-11 items-center text-[15px] font-medium text-muted no-underline hover:text-ink"
+        >
+          {shop.name}
+        </Link>
       </div>
-    </StepShell>
+    </div>
   );
 }

@@ -1,17 +1,16 @@
-import { ANY_PROFESSIONAL, type CreateBookingBody } from '@barbershop/contracts';
+import type { CreateBookingBody } from '@barbershop/contracts';
 import { useMutation } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
 import { StepShell } from '../../components/layout/StepShell';
+import { BTN_PRIMARY } from '../../components/ui/styles';
 import { api, ApiError } from '../../lib/api';
 import { maskPhone, NAME_MAX, NOTES_MAX, validateCustomer, type CustomerErrors } from '../../lib/customer';
 import { errorMessage } from '../../lib/errors';
 import { flowSearch } from '../../lib/flow';
-import { formatPrice } from '../../lib/format';
-import { useBusiness, useProfessionals, useServices } from '../../lib/queries';
-import { formatDayMonth, formatTime, weekdayShort } from '../../lib/time';
 import { useFlow } from './useFlow';
+import { useFlowSummary } from './useFlowSummary';
 
 interface Draft {
   name: string;
@@ -22,7 +21,8 @@ interface Draft {
 const EMPTY: Draft = { name: '', phone: '', notes: '' };
 const CONFLICTS = new Set(['SLOT_TAKEN', 'SLOT_UNAVAILABLE']);
 const FIELD =
-  'min-h-12 w-full border-2 border-ink bg-paper-soft px-4 font-mono text-base text-ink aria-[invalid=true]:border-accent';
+  'min-h-12 w-full rounded-[10px] border border-line bg-paper px-4 text-base text-ink transition-colors duration-200 hover:border-ink/30 focus:border-navy aria-[invalid=true]:border-red';
+const FORM_ID = 'customer-details';
 
 /** Lê o rascunho repassado pelo passo 3 depois de um conflito, se for válido. */
 function carriedDraft(state: unknown): Draft {
@@ -33,7 +33,7 @@ function carriedDraft(state: unknown): Draft {
   return EMPTY;
 }
 
-/** Passo 4: resumo, nome, WhatsApp e observação; confirma na API e abre a senha. */
+/** Passo 4: nome, WhatsApp e observação; confirma na API e abre o agendamento. */
 export function DetailsStep() {
   const { state, redirectTo } = useFlow('dados');
   const navigate = useNavigate();
@@ -41,9 +41,7 @@ export function DetailsStep() {
   const ids = useId();
   const [draft, setDraft] = useState<Draft>(() => carriedDraft(location.state));
   const [errors, setErrors] = useState<CustomerErrors>({});
-  const business = useBusiness();
-  const services = useServices();
-  const professionals = useProfessionals();
+  const summary = useFlowSummary(state);
   const timeStepSearch = flowSearch({
     serviceIds: state.serviceIds,
     ...(state.professionalId ? { professionalId: state.professionalId } : {}),
@@ -64,12 +62,6 @@ export function DetailsStep() {
   });
   if (redirectTo) return <Navigate to={redirectTo} replace />;
 
-  const chosen = services.data?.services.filter((service) => state.serviceIds.includes(service.id)) ?? [];
-  const professional =
-    state.professionalId === ANY_PROFESSIONAL
-      ? UI_MESSAGES.FLOW.ANY_TITLE
-      : professionals.data?.professionals.find((item) => item.id === state.professionalId)?.name;
-  const timeZone = business.data?.timeZone;
   const apiError =
     booking.error instanceof ApiError &&
     !CONFLICTS.has(booking.error.code) &&
@@ -90,26 +82,28 @@ export function DetailsStep() {
     });
   };
 
-  return (
-    <StepShell title={UI_MESSAGES.FLOW.DETAILS_TITLE} step={4} backTo={`/agendar/horario${timeStepSearch}`}>
-      <dl className="m-0 mb-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-y-2 border-ink py-4 font-mono text-sm">
-        <dt className="text-muted uppercase">{UI_MESSAGES.TICKET.SERVICES}</dt>
-        <dd className="m-0">{chosen.map((service) => service.name).join(' + ')}</dd>
-        <dt className="text-muted uppercase">{UI_MESSAGES.TICKET.WITH}</dt>
-        <dd className="m-0">{professional}</dd>
-        <dt className="text-muted uppercase">Quando</dt>
-        <dd className="m-0">
-          {state.date && state.startsAt && timeZone
-            ? `${weekdayShort(state.date)} ${formatDayMonth(state.date)} · ${formatTime(state.startsAt, timeZone)}`
-            : ''}
-        </dd>
-        <dt className="text-muted uppercase">{UI_MESSAGES.TICKET.TOTAL}</dt>
-        <dd className="m-0">{formatPrice(chosen.reduce((sum, service) => sum + service.priceCents, 0))}</dd>
-      </dl>
+  const confirm = (
+    <button
+      type="submit"
+      form={FORM_ID}
+      disabled={booking.isPending}
+      className={`${BTN_PRIMARY} min-h-13 w-full`}
+    >
+      {booking.isPending ? UI_MESSAGES.FLOW.SENDING : UI_MESSAGES.FLOW.CONFIRM}
+    </button>
+  );
 
-      <form noValidate onSubmit={submit} className="flex flex-col gap-6">
+  return (
+    <StepShell
+      title={UI_MESSAGES.FLOW.DETAILS_TITLE}
+      step={4}
+      backTo={`/agendar/horario${flowSearch(state)}`}
+      businessName={summary.businessName}
+      summary={{ ...summary, action: confirm }}
+    >
+      <form id={FORM_ID} noValidate onSubmit={submit} className="flex max-w-xl flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${ids}-name`} className="font-mono text-[13px] uppercase">
+          <label htmlFor={`${ids}-name`} className="text-[15px] font-medium">
             {UI_MESSAGES.FLOW.NAME}
           </label>
           <input
@@ -123,13 +117,13 @@ export function DetailsStep() {
             onChange={(event) => setDraft({ ...draft, name: event.target.value })}
           />
           {errors.name ? (
-            <p id={`${ids}-name-error`} className="m-0 font-mono text-[13px]">
+            <p id={`${ids}-name-error`} className="m-0 text-sm text-red">
               {UI_MESSAGES.FLOW.NAME_ERROR}
             </p>
           ) : null}
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${ids}-phone`} className="font-mono text-[13px] uppercase">
+          <label htmlFor={`${ids}-phone`} className="text-[15px] font-medium">
             {UI_MESSAGES.FLOW.PHONE}
           </label>
           <input
@@ -143,12 +137,15 @@ export function DetailsStep() {
             aria-describedby={`${ids}-phone-${errors.phone ? 'error' : 'hint'}`}
             onChange={(event) => setDraft({ ...draft, phone: maskPhone(event.target.value) })}
           />
-          <p id={`${ids}-phone-${errors.phone ? 'error' : 'hint'}`} className="m-0 font-mono text-[13px]">
+          <p
+            id={`${ids}-phone-${errors.phone ? 'error' : 'hint'}`}
+            className={`m-0 text-sm ${errors.phone ? 'text-red' : 'text-muted'}`}
+          >
             {errors.phone ? UI_MESSAGES.FLOW.PHONE_ERROR : UI_MESSAGES.FLOW.PHONE_HINT}
           </p>
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${ids}-notes`} className="font-mono text-[13px] uppercase">
+          <label htmlFor={`${ids}-notes`} className="text-[15px] font-medium">
             {UI_MESSAGES.FLOW.NOTES}
           </label>
           <textarea
@@ -159,21 +156,11 @@ export function DetailsStep() {
             onChange={(event) => setDraft({ ...draft, notes: event.target.value })}
           />
         </div>
-
         {apiError ? (
-          <p role="alert" className="m-0 bg-accent p-4 font-mono text-sm text-ink">
+          <p role="alert" className="m-0 rounded-xl border border-red/30 bg-red/[0.06] p-4 text-[15px]">
             {errorMessage((booking.error as ApiError).code)}
           </p>
         ) : null}
-
-        <button
-          type="submit"
-          disabled={booking.isPending}
-          className="min-h-14 bg-ink font-mono text-base font-semibold text-paper uppercase hover:bg-accent hover:text-ink disabled:opacity-60"
-        >
-          {booking.isPending ? UI_MESSAGES.FLOW.SENDING : `${UI_MESSAGES.FLOW.CONFIRM} →`}
-        </button>
-        <p className="m-0 font-mono text-[13px]">{UI_MESSAGES.FLOW.PAY_NOTE}</p>
       </form>
     </StepShell>
   );

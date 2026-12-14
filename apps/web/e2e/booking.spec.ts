@@ -8,45 +8,51 @@ const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
 ] as const;
 
+const TIME_TITLE = /horário/;
+
+/** Resumo visível do fluxo: painel lateral no desktop, barra inferior no celular. */
+function summary(page: Page) {
+  return page.locator('aside[aria-label="Resumo"], section[aria-label="Resumo"]').locator('visible=true');
+}
+
 /** Celular válido e diferente por teste, para não esbarrar no limite de 2 agendamentos por telefone. */
 function phoneFor(seed: number): string {
   return `1198${String(7_000_000 + seed).padStart(7, '0')}`;
 }
 
 /** Lista de horários da tela; se o dia aberto não tiver vaga, segue o atalho para o próximo dia com vaga. */
-async function slotList(page: Page, role: 'link' | 'button') {
+async function slotList(page: Page) {
   const empty = page.getByRole('button', { name: /^Ver / });
-  const slots = page.getByRole('main').getByRole('list').first().getByRole(role);
+  await expect(page.getByRole('group', { name: 'Dias' }).getByRole('button').first()).toBeVisible();
+  const slots = page.getByRole('main').getByRole('region').first().getByRole('button');
   await expect(slots.first().or(empty)).toBeVisible();
   if (await empty.isVisible()) await empty.click();
   await expect(slots.first()).toBeVisible();
   return slots;
 }
 
-/** Percorre os passos 1 a 3 até o passo de dados, escolhendo Corte, qualquer barbeiro e o primeiro horário livre. */
+/** Percorre os passos 1 a 3 até o passo de dados, escolhendo Corte, qualquer profissional e o primeiro horário livre. */
 async function goToDetails(page: Page): Promise<string> {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Pegar senha →' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Agendar horário' }).click();
   await page.locator('label', { has: page.getByRole('checkbox', { name: /Corte/ }) }).click();
   await expect(page.getByRole('checkbox', { name: /Corte/ })).toBeChecked();
-  await page
-    .getByRole('region', { name: 'Resumo' })
-    .getByRole('link', { name: /Continuar/ })
-    .click();
-  await page.getByRole('link', { name: /Qualquer barbeiro/ }).click();
-  await expect(page.getByRole('heading', { name: 'Quando?' })).toBeVisible();
-  const firstSlot = (await slotList(page, 'link')).first();
+  await summary(page).getByRole('link', { name: 'Continuar' }).click();
+  await page.getByRole('link', { name: /Qualquer profissional/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: TIME_TITLE })).toBeVisible();
+  const firstSlot = (await slotList(page)).first();
   const time = (await firstSlot.textContent()) ?? '';
   await firstSlot.click();
-  await expect(page.getByRole('heading', { name: 'Quase lá.' })).toBeVisible();
+  await summary(page).getByRole('link', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Seus dados' })).toBeVisible();
   return time;
 }
 
 /** Preenche nome e celular e confirma. */
 async function confirm(page: Page, phone: string) {
-  await page.getByLabel('Seu nome').fill('Cliente Teste');
+  await page.getByLabel('Nome').fill('Cliente Teste');
   await page.getByLabel('WhatsApp').pressSequentially(phone);
-  await page.getByRole('button', { name: /Confirmar horário/ }).click();
+  await summary(page).getByRole('button', { name: 'Confirmar agendamento' }).click();
 }
 
 for (const [index, viewport] of VIEWPORTS.entries()) {
@@ -61,31 +67,31 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       await confirm(page, phoneFor(index * 10 + 1));
 
       // Assert
-      await expect(page.getByRole('heading', { name: 'Tá marcado.' })).toBeVisible();
-      await expect(page.getByText(time, { exact: true })).toBeVisible();
-      await expect(page.getByText(/^Nº [0-9A-F]{4}$/)).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Salvar na agenda' })).toHaveAttribute('href', /\/ics$/);
+      await expect(page.getByRole('heading', { name: 'Horário confirmado' })).toBeVisible();
+      await expect(page.getByText(new RegExp(`, ${time}$`))).toBeVisible();
+      await expect(page.getByText(/^Código do agendamento: [0-9A-F]{4}$/)).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Adicionar à agenda' })).toHaveAttribute('href', /\/ics$/);
       await checkLayout(page, `senha-${viewport.width}`);
 
       // Act
       await page.getByRole('link', { name: 'Remarcar' }).click();
-      const slots = await slotList(page, 'button');
+      const slots = await slotList(page);
       await checkLayout(page, `remarcar-${viewport.width}`);
       const newTime = (await slots.last().textContent()) ?? '';
       await slots.last().click();
-      await page.getByRole('button', { name: /Remarcar para/ }).click();
+      await summary(page).getByRole('button', { name: 'Confirmar novo horário' }).click();
 
       // Assert
-      await expect(page.getByRole('heading', { name: 'Seu horário.' })).toBeVisible();
-      await expect(page.getByText(newTime, { exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Seu agendamento' })).toBeVisible();
+      await expect(page.getByText(new RegExp(`, ${newTime}$`))).toBeVisible();
 
       // Act
       await page.reload();
+      await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
       await page.getByRole('button', { name: 'Cancelar horário' }).click();
-      await page.getByRole('button', { name: 'Sim, cancelar' }).click();
 
       // Assert
-      await expect(page.getByRole('heading', { name: 'Cancelado.' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Agendamento cancelado' })).toBeVisible();
       await expect(page.getByRole('link', { name: 'Remarcar' })).toHaveCount(0);
       await checkLayout(page, `cancelado-${viewport.width}`);
     });
@@ -118,13 +124,14 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       await confirm(page, phoneFor(index * 10 + 2));
 
       // Assert
-      await expect(page.getByRole('heading', { name: 'Quando?' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: TIME_TITLE })).toBeVisible();
       await expect(page.getByRole('alert')).toContainText(
         /reservado por outra pessoa|não está mais disponível/,
       );
-      await page.getByRole('main').getByRole('list').first().getByRole('link').first().click();
-      await expect(page.getByLabel('Seu nome')).toHaveValue('Cliente Teste');
-      await expect(page.getByLabel('WhatsApp')).toHaveValue(/^\(11\) 9 8/);
+      await (await slotList(page)).first().click();
+      await summary(page).getByRole('link', { name: 'Continuar' }).click();
+      await expect(page.getByLabel('Nome')).toHaveValue('Cliente Teste');
+      await expect(page.getByLabel('WhatsApp')).toHaveValue(/^\(11\) 98/);
     });
   });
 }

@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Novo visual do site público (spec `web/booking/redesign`): paleta azul e vermelha do poste de barbeiro, Instrument Sans, próximos horários com o profissional no início, semana com a quantidade de horários por dia, resumo lateral no fluxo e confirmação com envio para o WhatsApp.
 - Estrutura do monorepo (api, web, contracts, core), CI e regras de pureza do domínio.
 - Cálculo de horários livres (`computeAvailableSlots`): expediente com intervalos, grade, duração somada, intervalo entre atendimentos, agendamentos e bloqueios, antecedência mínima, janela de agendamento, fuso do estabelecimento e horário de verão.
 - Banco PostgreSQL com Drizzle, migrations e restrição que impede dois agendamentos sobrepostos do mesmo profissional.
@@ -19,4 +20,6 @@
 
 ### Corrigido
 
+- A escolha de horário abre no próximo dia aberto quando hoje o estabelecimento está fechado.
+- Máscara do celular no formato `(11) 98765-4321`.
 - Agendamentos simultâneos no mesmo horário podiam responder `INTERNAL` (deadlock no Postgres) em vez de `SLOT_TAKEN`; gravações do mesmo profissional agora entram em fila.

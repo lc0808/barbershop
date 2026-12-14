@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,7 +43,9 @@ describe('ReschedulePage', () => {
 
     // Act
     await user.click(await screen.findByRole('button', { name: '15:00' }));
-    await user.click(screen.getByRole('button', { name: 'Remarcar para Ter 15/12 · 15:00' }));
+    const summary = screen.getByRole('complementary', { name: 'Resumo' });
+    expect(within(summary).getByText('Terça, 15 de dezembro')).toBeInTheDocument();
+    await user.click(within(summary).getByRole('button', { name: 'Confirmar novo horário' }));
 
     // Assert
     expect(await screen.findByText('outra rota')).toBeInTheDocument();
@@ -67,7 +69,11 @@ describe('ReschedulePage', () => {
 
     // Act
     await user.click(await screen.findByRole('button', { name: '15:00' }));
-    await user.click(screen.getByRole('button', { name: /Remarcar para/ }));
+    await user.click(
+      within(screen.getByRole('complementary', { name: 'Resumo' })).getByRole('button', {
+        name: 'Confirmar novo horário',
+      }),
+    );
 
     // Assert
     expect(await screen.findByRole('alert')).toHaveTextContent('acabou de ser reservado');

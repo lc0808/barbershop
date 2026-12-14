@@ -112,7 +112,7 @@ pnpm --filter api db:migrate
 - Classes com DI por construtor; sem singletons de módulo (exceto `logger`).
 - **Toda função tem JSDoc em português; nenhum comentário dentro do corpo.** Precisa de comentário → renomeie ou extraia. Exceção: `// Arrange / Act / Assert` nos testes.
 - Front: textos da UI centralizados (sem strings soltas nos componentes), acessível (labels, foco, contraste), mobile-first.
-- **Responsividade é requisito, não acabamento:** toda tela nova entra no E2E de layout (`apps/web/e2e/layout.spec.ts`), que falha com rolagem horizontal ou violação do axe em 360, 768 e 1440 px. Antes de entregar uma tela, gerar os prints (`SCREENSHOT_DIR=<pasta> pnpm --filter @barbershop/web e2e`) e conferir: o teste não vê texto quebrado feio nem sobreposição. Laranja sobre o papel não passa contraste para texto: usar texto preto sobre faixa laranja.
+- **Responsividade é requisito, não acabamento:** toda tela nova entra no E2E de layout (`apps/web/e2e/layout.spec.ts`), que falha com rolagem horizontal ou violação do axe em 360, 768 e 1440 px. Antes de entregar uma tela, gerar os prints (`SCREENSHOT_DIR=<pasta> pnpm --filter @barbershop/web e2e`) e conferir: o teste não vê texto quebrado feio nem sobreposição. O E2E espera as animações de entrada terminarem antes do axe; texto em movimento acusa contraste falso.
 
 ### Glossário (PT → EN)
 

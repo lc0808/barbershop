@@ -1,24 +1,18 @@
 import { Link } from 'react-router';
 import { UI_MESSAGES } from '../app/messages';
-import { StripeBand } from '../components/brand/StripeBand';
+import { BarberMark } from '../components/brand/BarberMark';
+import { BTN_PRIMARY } from '../components/ui/styles';
 
-/** Página 404 no estilo do site. */
+/** Página 404. */
 export function NotFoundPage() {
   return (
-    <div className="flex min-h-dvh flex-col bg-paper text-ink">
-      <StripeBand />
-      <main className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col justify-center gap-6 px-4 sm:px-10">
-        <h1 className="m-0 text-[clamp(64px,14vw,200px)] leading-[0.85] font-black uppercase condensed">
-          {UI_MESSAGES.NOT_FOUND.TITLE}
-        </h1>
-        <p className="m-0 font-mono text-sm uppercase">{UI_MESSAGES.NOT_FOUND.TEXT}</p>
-        <Link
-          to="/"
-          className="inline-flex min-h-12 w-fit items-center bg-ink px-6 font-mono text-sm font-semibold text-paper uppercase no-underline"
-        >
-          {UI_MESSAGES.NOT_FOUND.BACK}
-        </Link>
-      </main>
-    </div>
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-mist px-4 text-center text-ink">
+      <BarberMark size={48} />
+      <h1 className="m-0 text-[clamp(28px,5vw,40px)] font-semibold">{UI_MESSAGES.NOT_FOUND.TITLE}</h1>
+      <p className="m-0 max-w-[40ch] text-[17px] text-muted">{UI_MESSAGES.NOT_FOUND.TEXT}</p>
+      <Link to="/" className={`${BTN_PRIMARY} min-h-13 px-7`}>
+        {UI_MESSAGES.NOT_FOUND.BACK}
+      </Link>
+    </main>
   );
 }

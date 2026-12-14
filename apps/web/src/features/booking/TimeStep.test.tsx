@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 describe('TimeStep', () => {
-  it('mostra os dias a partir de hoje e os horários agrupados por período', async () => {
+  it('mostra a semana a partir de hoje com a contagem de horários e os horários por período', async () => {
     // Arrange
     slotsByDate.set('2026-12-15', {
       slots: [
@@ -33,42 +33,79 @@ describe('TimeStep', () => {
     renderRoute(<TimeStep />, { path: PATH, url: URL_BASE });
 
     // Assert
-    expect(await screen.findByRole('button', { name: /Ter 15\/12/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getAllByRole('button', { name: /\d{2}\/\d{2}/ })).toHaveLength(30);
-    expect(await screen.findByRole('heading', { name: 'Manhã' })).toBeInTheDocument();
+    const days = await screen.findByRole('group', { name: 'Dias' });
+    expect(
+      await within(days).findByRole('button', { name: 'Terça, 15 de dezembro, 2 horários' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(within(days).getByRole('button', { name: /Domingo, 20 de dezembro, fechado/ })).toBeDisabled();
+    expect(within(days).getAllByRole('button')).toHaveLength(7);
+    expect(screen.getByRole('heading', { name: 'Dezembro de 2026' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Manhã' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Tarde' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '09:00' })).toHaveAttribute(
+  });
+
+  it('escolher um horário marca-o e libera "Continuar" com o horário na URL', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    slotsByDate.set('2026-12-15', { slots: [{ startsAt: '2026-12-15T12:00:00.000Z', professionalIds: [] }] });
+    renderRoute(<TimeStep />, { path: PATH, url: URL_BASE });
+    const summary = screen.getByRole('complementary', { name: 'Resumo' });
+    expect(within(summary).getByRole('button', { name: 'Escolha um horário' })).toBeDisabled();
+
+    // Act
+    await user.click(await screen.findByRole('button', { name: '09:00' }));
+
+    // Assert
+    expect(screen.getByRole('button', { name: '09:00' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(summary).getByRole('link', { name: 'Continuar' })).toHaveAttribute(
       'href',
       `/agendar/dados?servicos=${CUT}&profissional=any&data=2026-12-15&hora=2026-12-15T12%3A00%3A00.000Z`,
     );
+    expect(within(summary).getByText('Terça, 15 de dezembro')).toBeInTheDocument();
   });
 
-  it('trocar de dia busca os horários daquele dia', async () => {
+  it('com hoje fechado, abre no próximo dia aberto', async () => {
+    // Arrange
+    vi.setSystemTime(new Date('2026-12-16T11:00:00Z'));
+
+    // Act
+    renderRoute(<TimeStep />, { path: PATH, url: URL_BASE });
+
+    // Assert
+    expect(await screen.findByRole('button', { name: /Sábado, 19 de dezembro/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('próxima semana mostra os 7 dias seguintes', async () => {
     // Arrange
     const user = userEvent.setup();
-    slotsByDate.set('2026-12-16', { slots: [{ startsAt: '2026-12-16T13:30:00.000Z', professionalIds: [] }] });
     renderRoute(<TimeStep />, { path: PATH, url: URL_BASE });
 
     // Act
-    await user.click(await screen.findByRole('button', { name: /Qua 16\/12/ }));
+    await user.click(await screen.findByRole('button', { name: 'Próxima semana' }));
 
     // Assert
-    expect(await screen.findByRole('link', { name: '10:30' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Terça, 22 de dezembro/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Semana anterior' })).toBeEnabled();
   });
 
   it('dia sem horário oferece atalho para o próximo dia com horário', async () => {
     // Arrange
     const user = userEvent.setup();
-    slotsByDate.set('2026-12-18', { slots: [{ startsAt: '2026-12-18T12:00:00.000Z', professionalIds: [] }] });
+    slotsByDate.set('2026-12-19', { slots: [{ startsAt: '2026-12-19T12:00:00.000Z', professionalIds: [] }] });
     renderRoute(<TimeStep />, { path: PATH, url: URL_BASE });
-
-    expect(await screen.findByText('Sem horários livres neste dia.')).toBeInTheDocument();
+    expect(await screen.findByText('Nenhum horário livre neste dia.')).toBeInTheDocument();
 
     // Act
-    await user.click(await screen.findByRole('button', { name: 'Ver Sex 18/12' }));
+    await user.click(await screen.findByRole('button', { name: 'Ver sábado, 19 de dezembro' }));
 
     // Assert
-    expect(await screen.findByRole('link', { name: '09:00' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '09:00' })).toBeInTheDocument();
   });
 
   it('mostra o aviso de conflito vindo do passo de dados', async () => {
