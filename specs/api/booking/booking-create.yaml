@@ -26,8 +26,12 @@ endpoints:
       {
         booking: { id, startsAt, endsAt, professional: { id, name }, services: [{ id, name, durationMin, priceCents }], totalPriceCents },
         manageToken: string,      # só aqui; link /agendamento/<token>
-        icsUrl: string
+        icsUrl: string            # /public/bookings/<token>/ics
       }
+  ics:
+    method: GET
+    path: /public/bookings/:token/ics
+    response_200: 'text/calendar com um VEVENT (horários em UTC); token inválido → 404 NOT_FOUND'
 
 errors:
   VALIDATION_ERROR (400): corpo inválido (Zod)
@@ -51,6 +55,7 @@ rules:
   - a API sempre recalcula com computeAvailableSlots; nunca confia no que o front mostrou
   - a garantia final contra corrida é a restrição EXCLUDE USING gist (professional_id, tstzrange ocupado) para status != cancelled
   - telefone e nome nunca aparecem em log nem em rotas públicas de listagem
+  - limite por telefone checado dentro de transação com pg_advisory_xact_lock(telefone), para cliques simultâneos não passarem do limite
   - rate limit por IP em POST /public/bookings (ex.: 10/min)
 
 edge_cases:
@@ -67,3 +72,21 @@ definition_of_done:
   - integração (PGlite + migrations): happy path; cada ErrorCode; corrida com Promise.all → um sucesso
   - integração: resposta e logs não contêm o token em texto além do campo manageToken; banco só guarda hash
   - contrato em packages/contracts; docs/api.md atualizado
+
+delivery:
+  date: 2026-12-13
+  branch: main
+  impact: primeira API do produto (fluxo público de agendamento)
+  changelog: 'API pública de agendamento'
+  notes:
+    - PGlite executa transações em série; por isso a corrida no lock por telefone não é exercitada nos testes de integração (a restrição de sobreposição e a nova tentativa com outro profissional são)
+    - logs de requisição registram o padrão da rota, nunca a URL, para o token não vazar
+    - corrigido escape de ';' no .ics (teste de regressão em tests/unit/infra/ics.test.ts)
+  files:
+    - packages/contracts/src/booking.ts
+    - packages/core/src/{calendar,phone}.ts
+    - apps/api/src/application/{SlotService,BookingService,ports,errors}.ts
+    - apps/api/src/infra/db/{schema,client,ScheduleRepository,BookingRepository,seed}.ts
+    - apps/api/drizzle/0000_init.sql, 0001_booking_no_overlap.sql
+    - apps/api/src/http/{publicRoutes,errors}.ts
+    - apps/api/tests/integration/booking.test.ts

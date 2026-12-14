@@ -26,4 +26,14 @@ pnpm test
 pnpm lint && pnpm typecheck && pnpm build
 ```
 
+### Banco de dados
+
+Sem `DATABASE_URL`, a API usa um Postgres embutido (PGlite) gravado em `apps/api/.data/` — não precisa instalar nada. Para popular uma barbearia de demonstração:
+
+```bash
+pnpm --filter @barbershop/api db:seed
+```
+
+Em produção, defina `DATABASE_URL` (ex.: Neon); as migrations rodam ao subir a API. Variáveis em [`apps/api/.env.example`](apps/api/.env.example) e rotas em [`docs/api.md`](docs/api.md).
+
 Regras de negócio em [`docs/regras-de-agendamento.md`](docs/regras-de-agendamento.md).

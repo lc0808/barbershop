@@ -8,16 +8,25 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:seed": "tsx --conditions=@barbershop/source src/scripts/seed.ts"
   },
   "dependencies": {
     "@barbershop/contracts": "workspace:*",
+    "@barbershop/core": "workspace:*",
+    "@electric-sql/pglite": "^0.6.3",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^11.3.0",
+    "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.9",
     "pino": "^10.4.0",
+    "postgres": "^4.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "drizzle-kit": "^0.31.11",
     "pino-pretty": "^13.2.0",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",

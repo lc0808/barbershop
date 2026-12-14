@@ -6,3 +6,6 @@
 
 - Estrutura do monorepo (api, web, contracts, core), CI e regras de pureza do domínio.
 - Cálculo de horários livres (`computeAvailableSlots`): expediente com intervalos, grade, duração somada, intervalo entre atendimentos, agendamentos e bloqueios, antecedência mínima, janela de agendamento, fuso do estabelecimento e horário de verão.
+- Banco PostgreSQL com Drizzle, migrations e restrição que impede dois agendamentos sobrepostos do mesmo profissional.
+- API pública de agendamento: horários livres (`GET /public/slots`), confirmação (`POST /public/bookings`) e arquivo de agenda (`GET /public/bookings/:token/ics`).
+- Barbearia de demonstração via `db:seed` e desenvolvimento local sem Postgres instalado (PGlite).

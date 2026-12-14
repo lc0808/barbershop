@@ -7,7 +7,15 @@ describe('loadEnv', () => {
     const env = loadEnv({});
 
     // Assert
-    expect(env).toEqual({ NODE_ENV: 'development', PORT: 3000, HOST: '0.0.0.0', LOG_LEVEL: 'info' });
+    expect(env).toEqual({
+      NODE_ENV: 'development',
+      PORT: 3000,
+      HOST: '0.0.0.0',
+      LOG_LEVEL: 'info',
+      PGLITE_DATA_DIR: '.data/pglite',
+      CORS_ORIGIN: ['http://localhost:5173'],
+      BOOKING_RATE_LIMIT_PER_MIN: 10,
+    });
   });
 
   it('recusa porta inválida', () => {

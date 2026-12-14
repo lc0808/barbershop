@@ -1,0 +1,152 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  check,
+  customType,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+const instant = customType<{ data: number; driverData: string | Date }>({
+  dataType: () => 'timestamp with time zone',
+  toDriver: (value) => new Date(value).toISOString(),
+  fromDriver: (value) => (typeof value === 'string' ? Date.parse(value) : value.getTime()),
+});
+
+export const bookingStatus = pgEnum('booking_status', ['confirmed', 'completed', 'no_show', 'cancelled']);
+export const bookingSource = pgEnum('booking_source', ['public', 'staff']);
+export const cancelledBy = pgEnum('cancelled_by', ['customer', 'staff']);
+
+export const businessSettings = pgTable(
+  'business_settings',
+  {
+    id: smallint('id').primaryKey().default(1),
+    name: text('name').notNull(),
+    timeZone: text('time_zone').notNull(),
+    slotStepMin: integer('slot_step_min').notNull().default(15),
+    leadTimeMin: integer('lead_time_min').notNull().default(60),
+    horizonDays: integer('horizon_days').notNull().default(30),
+    bufferMin: integer('buffer_min').notNull().default(0),
+    maxActiveBookingsPerPhone: integer('max_active_bookings_per_phone').notNull().default(2),
+    changeCutoffMin: integer('change_cutoff_min').notNull().default(120),
+  },
+  (table) => [check('business_settings_single_row', sql`${table.id} = 1`)],
+);
+
+export const professionals = pgTable('professionals', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  active: boolean('active').notNull().default(true),
+  sortOrder: integer('sort_order').notNull().default(0),
+});
+
+export const services = pgTable('services', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  description: text('description'),
+  durationMin: integer('duration_min').notNull(),
+  priceCents: integer('price_cents').notNull(),
+  active: boolean('active').notNull().default(true),
+  sortOrder: integer('sort_order').notNull().default(0),
+});
+
+export const professionalServices = pgTable(
+  'professional_services',
+  {
+    professionalId: uuid('professional_id')
+      .notNull()
+      .references(() => professionals.id, { onDelete: 'cascade' }),
+    serviceId: uuid('service_id')
+      .notNull()
+      .references(() => services.id, { onDelete: 'cascade' }),
+  },
+  (table) => [primaryKey({ columns: [table.professionalId, table.serviceId] })],
+);
+
+export const workingHours = pgTable(
+  'working_hours',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    professionalId: uuid('professional_id')
+      .notNull()
+      .references(() => professionals.id, { onDelete: 'cascade' }),
+    weekday: smallint('weekday').notNull(),
+    startTime: text('start_time').notNull(),
+    endTime: text('end_time').notNull(),
+  },
+  (table) => [
+    index('working_hours_professional_weekday_idx').on(table.professionalId, table.weekday),
+    check('working_hours_weekday_range', sql`${table.weekday} between 0 and 6`),
+    check('working_hours_order', sql`${table.startTime} < ${table.endTime}`),
+  ],
+);
+
+export const timeOff = pgTable(
+  'time_off',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    professionalId: uuid('professional_id').references(() => professionals.id, { onDelete: 'cascade' }),
+    startsAt: instant('starts_at').notNull(),
+    endsAt: instant('ends_at').notNull(),
+    reason: text('reason'),
+  },
+  (table) => [check('time_off_order', sql`${table.startsAt} < ${table.endsAt}`)],
+);
+
+export const customers = pgTable('customers', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  phone: text('phone').notNull().unique(),
+  name: text('name').notNull(),
+});
+
+export const bookings = pgTable(
+  'bookings',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    professionalId: uuid('professional_id')
+      .notNull()
+      .references(() => professionals.id),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    startsAt: instant('starts_at').notNull(),
+    endsAt: instant('ends_at').notNull(),
+    occupiedUntil: instant('occupied_until').notNull(),
+    status: bookingStatus('status').notNull().default('confirmed'),
+    source: bookingSource('source').notNull(),
+    manageTokenHash: text('manage_token_hash').notNull().unique(),
+    notes: text('notes'),
+    cancelledBy: cancelledBy('cancelled_by'),
+    createdAt: instant('created_at').notNull(),
+  },
+  (table) => [
+    index('bookings_customer_idx').on(table.customerId),
+    check(
+      'bookings_order',
+      sql`${table.startsAt} < ${table.endsAt} and ${table.endsAt} <= ${table.occupiedUntil}`,
+    ),
+  ],
+);
+
+export const bookingServices = pgTable(
+  'booking_services',
+  {
+    bookingId: uuid('booking_id')
+      .notNull()
+      .references(() => bookings.id, { onDelete: 'cascade' }),
+    serviceId: uuid('service_id')
+      .notNull()
+      .references(() => services.id),
+    position: smallint('position').notNull(),
+    name: text('name').notNull(),
+    durationMin: integer('duration_min').notNull(),
+    priceCents: integer('price_cents').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.bookingId, table.serviceId] })],
+);
