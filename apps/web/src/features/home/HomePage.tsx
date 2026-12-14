@@ -13,8 +13,7 @@ import { LocationBand } from './LocationBand';
 import { NextSlotsCard } from './NextSlotsCard';
 import { GALLERY_ID, GallerySection } from './GallerySection';
 import { TeamCard } from './TeamCard';
-import { ServiceCard } from './ServiceCard';
-import { groupByCategory } from '../../lib/catalog';
+import { ServicesSection } from './ServicesSection';
 
 /** Texto do status aberto/fechado. */
 function statusLabel(status: OpenStatus, todayWeekday: number): string {
@@ -132,44 +131,7 @@ export function HomePage() {
           </div>
         </section>
 
-        <section id="servicos" aria-labelledby="services-title" className="bg-mist">
-          <div
-            className={`${WRAP} grid grid-cols-1 gap-8 py-16 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-20 lg:py-24`}
-          >
-            <div>
-              <h2 id="services-title" className="m-0 text-3xl font-semibold sm:text-4xl">
-                {UI_MESSAGES.NAV.SERVICES}
-              </h2>
-              <p className="m-0 mt-4 max-w-[36ch] text-[17px] text-muted">{UI_MESSAGES.HOME.SERVICES_LEAD}</p>
-              {servicesImage ? (
-                <img
-                  src={servicesImage}
-                  alt=""
-                  loading="lazy"
-                  className="mt-8 hidden aspect-[4/3] w-full rounded-2xl object-cover sm:block"
-                />
-              ) : null}
-            </div>
-            <div className="grid gap-8">
-              {groupByCategory(services.data?.services ?? [], UI_MESSAGES.HOME.SERVICES_OTHERS).map(
-                (group) => (
-                  <div key={group.name ?? 'all'}>
-                    {group.name ? (
-                      <h3 className="m-0 mb-3 text-sm font-semibold tracking-[0.08em] text-cognac uppercase">
-                        {group.name}
-                      </h3>
-                    ) : null}
-                    <div className={`${PANEL} px-5 sm:px-8`}>
-                      {group.services.map((service) => (
-                        <ServiceCard key={service.id} service={service} all={services.data?.services ?? []} />
-                      ))}
-                    </div>
-                  </div>
-                ),
-              )}
-            </div>
-          </div>
-        </section>
+        <ServicesSection services={services.data?.services ?? []} image={servicesImage} />
 
         {gallery.data && gallery.data.photos.length > 0 ? (
           <GallerySection

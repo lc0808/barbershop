@@ -338,4 +338,28 @@ describe('HomePage', () => {
     expect(combo).toHaveTextContent('R$ 10 a menos que separado');
     expect(within(section).getByRole('article', { name: 'Barba' })).not.toHaveTextContent('a menos');
   });
+
+  it('tem um índice das categorias de serviço com o menor preço de cada uma', async () => {
+    // Arrange
+    server.use(
+      http.get(`${API_URL}/public/services`, () =>
+        HttpResponse.json({ services: [...services.services, COMBO_SERVICE] }),
+      ),
+    );
+
+    // Act
+    renderRoute(<HomePage />);
+
+    // Assert
+    const section = await screen.findByRole('region', { name: 'Serviços' });
+    const index = await within(section).findByRole('navigation', { name: 'Categorias de serviço' });
+    const links = within(index).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Cabeloa partir de R$ 45',
+      'Barbaa partir de R$ 35',
+      'Combosa partir de R$ 70',
+    ]);
+    const target = links[2]?.getAttribute('href')?.slice(1) ?? '';
+    expect(section.querySelector(`[id="${target}"]`)).toHaveTextContent('Corte + barba');
+  });
 });

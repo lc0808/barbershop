@@ -38,6 +38,8 @@ export const UI_MESSAGES = {
     SERVICES_POPULAR: 'Mais pedido',
     SERVICES_INCLUDED: 'Incluso',
     SERVICES_OTHERS: 'Outros',
+    SERVICES_INDEX: 'Categorias de serviço',
+    SERVICES_FROM: 'a partir de {preco}',
     COMBO_INCLUDES: 'Inclui {itens}',
     COMBO_SAVES: '{valor} a menos que separado',
     WORKS: 'Trabalhos',
