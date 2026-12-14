@@ -51,6 +51,7 @@ Dados do estabelecimento (cache 60 s). `openingHours` resume os expedientes da e
   },
   "paymentMethods": ["pix", "credit", "debit", "cash"],
   "amenities": ["wifi", "coffee", "ac", "accessible"],
+  "reviews": { "rating": null, "count": null, "url": null },
   "openingHours": [{ "weekday": 2, "open": "09:00", "close": "19:00" }],
   "booking": {
     "slotStepMin": 15,
@@ -62,7 +63,7 @@ Dados do estabelecimento (cache 60 s). `openingHours` resume os expedientes da e
 }
 ```
 
-`paymentMethods` aceita `pix`, `credit`, `debit` e `cash`; `amenities` aceita `wifi`, `coffee`, `beer`, `ac`, `accessible`, `kids`, `tv` e `games` (valores desconhecidos no banco são ignorados, na ordem dessas listas). `latitude` e `longitude` vêm juntas ou as duas `null`. `lateToleranceMin` é a tolerância de atraso em minutos, ou `null`.
+`paymentMethods` aceita `pix`, `credit`, `debit` e `cash`; `amenities` aceita `wifi`, `coffee`, `beer`, `ac`, `accessible`, `kids`, `tv` e `games` (valores desconhecidos no banco são ignorados, na ordem dessas listas). `latitude` e `longitude` vêm juntas ou as duas `null`. `lateToleranceMin` é a tolerância de atraso em minutos, ou `null`. `reviews` traz a nota do Google (`rating`), a quantidade de avaliações (`count`) e o link para elas (`url`); nota e quantidade vêm juntas ou as duas `null`.
 
 Campos de endereço e contato podem ser `null`.
 
@@ -73,6 +74,10 @@ Serviços ativos em ordem (cache 60 s): `{ "services": [{ "id", "name", "descrip
 ### `GET /public/professionals`
 
 Profissionais ativos em ordem (cache 60 s): `{ "professionals": [{ "id", "name", "photoUrl", "specialty", "careerStartYear", "instagram", "serviceIds": [] }] }`. `photoUrl` é a foto do profissional, `specialty` a especialidade em uma frase, `careerStartYear` o ano em que começou na profissão e `instagram` o usuário sem `@`; todos podem ser `null`.
+
+### `GET /public/faq`
+
+Perguntas frequentes em ordem (cache 60 s): `{ "items": [{ "id", "question", "answer" }] }`.
 
 ### `GET /public/gallery`
 

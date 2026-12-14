@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   businessSettings,
+  faqItems,
   galleryPhotos,
   professionals,
   services,
@@ -40,6 +41,9 @@ describe('GET /public/business', () => {
       paymentMethods: ['cash', 'pix', 'bitcoin'],
       amenities: ['coffee', 'wifi'],
       lateToleranceMin: 10,
+      googleRating: 4.9,
+      googleReviewCount: 312,
+      googleReviewsUrl: 'https://g.page/r/exemplo',
     });
     await ctx.db.insert(workingHours).values([
       { professionalId: ANA, weekday: 2, startTime: '13:00', endTime: '19:00' },
@@ -70,6 +74,7 @@ describe('GET /public/business', () => {
       },
       paymentMethods: ['pix', 'cash'],
       amenities: ['wifi', 'coffee'],
+      reviews: { rating: 4.9, count: 312, url: 'https://g.page/r/exemplo' },
       booking: {
         slotStepMin: 15,
         leadTimeMin: 60,
@@ -112,6 +117,18 @@ describe('GET /public/business', () => {
 
     // Assert
     expect(body.location).toMatchObject({ latitude: null, longitude: null });
+  });
+
+  it('descarta nota sem quantidade de avaliações', async () => {
+    // Arrange
+    ctx = await createTestApp();
+    await ctx.db.update(businessSettings).set({ googleRating: 4.9, googleReviewsUrl: 'https://g.page/r/x' });
+
+    // Act
+    const body = (await get('/public/business')).json();
+
+    // Assert
+    expect(body.reviews).toEqual({ rating: null, count: null, url: 'https://g.page/r/x' });
   });
 });
 
@@ -314,5 +331,41 @@ describe('GET /public/gallery', () => {
 
     // Assert
     expect(body).toEqual({ photos: [] });
+  });
+});
+
+describe('GET /public/faq', () => {
+  it('lista as perguntas em ordem, com cache curto', async () => {
+    // Arrange
+    ctx = await createTestApp();
+    await ctx.db.insert(faqItems).values([
+      { question: 'Atende criança?', answer: 'Sim.', sortOrder: 2 },
+      { question: 'Preciso chegar antes?', answer: 'Cinco minutos.', sortOrder: 1 },
+    ]);
+
+    // Act
+    const response = await get('/public/faq');
+
+    // Assert
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['cache-control']).toBe('public, max-age=60');
+    const id = expect.stringMatching(/^[0-9a-f-]{36}$/);
+    expect(response.json()).toEqual({
+      items: [
+        { id, question: 'Preciso chegar antes?', answer: 'Cinco minutos.' },
+        { id, question: 'Atende criança?', answer: 'Sim.' },
+      ],
+    });
+  });
+
+  it('devolve lista vazia sem perguntas', async () => {
+    // Arrange
+    ctx = await createTestApp();
+
+    // Act
+    const body = (await get('/public/faq')).json();
+
+    // Assert
+    expect(body).toEqual({ items: [] });
   });
 });

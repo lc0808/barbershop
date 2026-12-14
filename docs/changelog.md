@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Perguntas frequentes (`GET /public/faq`) numa seção antes do rodapé, com atalho para o WhatsApp, e nota do Google no topo (`reviews` em `GET /public/business`), só quando configurada.
 - "Onde estamos" completo (`location`, `paymentMethods`, `amenities` e `booking.lateToleranceMin` em `GET /public/business`): referência, estacionamento, mapa do OpenStreetMap, rotas no Google Maps e no Waze, formas de pagamento e comodidades com ícone, tolerância de atraso e prazo para remarcar ou cancelar.
 - Serviços agrupados por categoria, com o que está incluso, selo "Mais pedido" e combos com a economia em relação aos serviços separados (`category`, `includes`, `popular`, `comboOf` em `GET /public/services`); mesmo selo e economia no passo 1. Índice das categorias com o menor preço, numa coluna que acompanha a rolagem em telas grandes.
 - Galeria de trabalhos no início (`GET /public/gallery`): filtro por estilo, foto ampliada com navegação por teclado e "Agendar com" o profissional; 8 fotos gratuitas do Unsplash na demo.

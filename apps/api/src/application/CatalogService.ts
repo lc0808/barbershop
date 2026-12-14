@@ -1,5 +1,7 @@
 import type {
   BusinessResponse,
+  FaqItemView,
+  FaqResponse,
   GalleryPhotoView,
   GalleryResponse,
   ProfessionalsResponse,
@@ -29,6 +31,9 @@ export interface BusinessProfile {
   paymentMethods: string[];
   amenities: string[];
   lateToleranceMin: number | null;
+  googleRating: number | null;
+  googleReviewCount: number | null;
+  googleReviewsUrl: string | null;
 }
 
 /** Valores conhecidos de `allowed` presentes em `values`, na ordem de `allowed`. */
@@ -67,6 +72,7 @@ export interface CatalogReader {
   listActiveServices(): Promise<CatalogServiceRow[]>;
   listActiveProfessionals(): Promise<CatalogProfessional[]>;
   listGalleryPhotos(): Promise<GalleryPhotoView[]>;
+  listFaqItems(): Promise<FaqItemView[]>;
   listActiveLinks(): Promise<CatalogLink[]>;
   listActiveShifts(): Promise<WeeklyShift[]>;
 }
@@ -101,6 +107,12 @@ export class CatalogService {
       },
       paymentMethods: known(PAYMENT_METHODS, profile.paymentMethods),
       amenities: known(AMENITIES, profile.amenities),
+      reviews: {
+        ...(profile.googleRating !== null && profile.googleReviewCount !== null
+          ? { rating: profile.googleRating, count: profile.googleReviewCount }
+          : { rating: null, count: null }),
+        url: profile.googleReviewsUrl,
+      },
       openingHours: mergeOpeningHours(shifts),
       booking: {
         slotStepMin: profile.slotStepMin,
@@ -148,5 +160,10 @@ export class CatalogService {
   /** Fotos da galeria de trabalhos, em ordem; foto de profissional inativo fica sem profissional. */
   async gallery(): Promise<GalleryResponse> {
     return { photos: await this.reader.listGalleryPhotos() };
+  }
+
+  /** Perguntas frequentes do estabelecimento, em ordem. */
+  async faq(): Promise<FaqResponse> {
+    return { items: await this.reader.listFaqItems() };
   }
 }

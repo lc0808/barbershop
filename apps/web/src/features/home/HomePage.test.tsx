@@ -427,4 +427,62 @@ describe('HomePage', () => {
     expect(footer).not.toHaveTextContent('Tolerância');
     expect(footer).toHaveTextContent('Remarque ou cancele até 2 h antes');
   });
+
+  it('mostra as perguntas frequentes fechadas, abre ao clicar e oferece o WhatsApp', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    renderRoute(<HomePage />);
+    const section = await screen.findByRole('region', { name: 'Perguntas frequentes' });
+    const question = await within(section).findByText('Preciso chegar antes?');
+    const answer = within(section).getByText('Cinco minutos antes.');
+    expect(answer).not.toBeVisible();
+
+    // Act
+    await user.click(question);
+
+    // Assert
+    expect(answer).toBeVisible();
+    expect(within(section).getByRole('link', { name: 'Fale no WhatsApp' })).toHaveAttribute(
+      'href',
+      'https://wa.me/5511987654321',
+    );
+  });
+
+  it('esconde as perguntas frequentes sem perguntas', async () => {
+    // Arrange
+    server.use(http.get(`${API_URL}/public/faq`, () => HttpResponse.json({ items: [] })));
+
+    // Act
+    renderRoute(<HomePage />);
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Trabalhos' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Perguntas frequentes' })).not.toBeInTheDocument();
+  });
+
+  it('mostra a nota do Google no topo, com link para as avaliações', async () => {
+    // Arrange
+    server.use(
+      http.get(`${API_URL}/public/business`, () =>
+        HttpResponse.json({ ...business, reviews: { rating: 4.9, count: 312, url: 'https://g.page/r/x' } }),
+      ),
+    );
+
+    // Act
+    renderRoute(<HomePage />);
+
+    // Assert
+    expect(
+      await screen.findByRole('link', { name: 'Nota 4,9 de 5, 312 avaliações no Google' }),
+    ).toHaveAttribute('href', 'https://g.page/r/x');
+  });
+
+  it('sem nota não mostra avaliações', async () => {
+    // Act
+    renderRoute(<HomePage />);
+
+    // Assert
+    await screen.findByText('Aberto agora, fecha às 19:00');
+    expect(screen.queryByText(/avaliações no Google/)).not.toBeInTheDocument();
+  });
 });

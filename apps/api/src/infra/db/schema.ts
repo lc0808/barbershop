@@ -9,6 +9,7 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  real,
   smallint,
   text,
   uuid,
@@ -56,6 +57,9 @@ export const businessSettings = pgTable(
       .notNull()
       .default(sql`'{}'::text[]`),
     lateToleranceMin: integer('late_tolerance_min'),
+    googleRating: real('google_rating'),
+    googleReviewCount: integer('google_review_count'),
+    googleReviewsUrl: text('google_reviews_url'),
   },
   (table) => [check('business_settings_single_row', sql`${table.id} = 1`)],
 );
@@ -69,6 +73,13 @@ export const professionals = pgTable('professionals', {
   specialty: text('specialty'),
   careerStartYear: smallint('career_start_year'),
   instagram: text('instagram'),
+});
+
+export const faqItems = pgTable('faq_items', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  question: text('question').notNull(),
+  answer: text('answer').notNull(),
+  sortOrder: integer('sort_order').notNull().default(0),
 });
 
 export const galleryPhotos = pgTable('gallery_photos', {

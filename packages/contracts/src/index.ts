@@ -27,6 +27,8 @@ export type {
   BusinessResponse,
   CatalogProfessionalView,
   CatalogServiceView,
+  FaqItemView,
+  FaqResponse,
   GalleryPhotoView,
   GalleryResponse,
   OpeningHoursView,

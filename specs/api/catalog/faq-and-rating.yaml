@@ -1,0 +1,50 @@
+spec: faq-and-rating
+module: catalog
+status: approved
+description: >
+  Perguntas frequentes configuradas pelo estabelecimento e nota pública do Google (prova social).
+  Tiram dúvidas comuns sem precisar do WhatsApp e dão confiança a quem chega pela primeira vez.
+
+endpoints:
+  faq:
+    method: GET
+    path: /public/faq
+    response_200: '{ items: Array<{ id: uuid, question: string, answer: string }> }'
+  business:
+    method: GET
+    path: /public/business
+    response_200_adds: 'reviews: { rating: number | null, count: number | null, url: string | null }'
+
+effects:
+  - migration 0008 cria faq_items (question e answer obrigatórios, sort_order)
+  - migration 0008 adiciona a business_settings google_rating (real), google_review_count e google_reviews_url (opcionais)
+  - seed com 5 perguntas coerentes com a configuração da demo; nota do Google vazia (não inventar avaliação)
+
+rules:
+  - perguntas na ordem de cadastro (sort_order, depois id)
+  - nota só vale com a quantidade; se faltar uma, as duas vêm null (url pode vir sozinha, mas sem nota o front não mostra nada)
+  - nenhum dado de cliente
+
+web:
+  - 'topo: "★ 4,9 · 312 avaliações no Google" junto do status, com link para as avaliações quando houver url; sem nota, nada'
+  - 'seção "Perguntas frequentes" antes do rodapé, com details/summary; primeira fechada; "Não achou? Fale no WhatsApp" quando houver WhatsApp'
+  - 'sem perguntas, sem seção; layout sem rolagem horizontal em 360, 768 e 1440 px'
+
+definition_of_done:
+  - integração: rota de perguntas (ordem, vazia), nota com e sem quantidade
+  - componente: perguntas abrem e fecham, WhatsApp, nota com e sem link, nada sem dados
+  - E2E de layout verde; contrato, docs/api.md e changelog
+
+delivery:
+  date: 2026-12-14
+  branch: main
+  impact: dúvidas comuns respondidas no site e prova social quando o estabelecimento informar a nota
+  changelog: 'Perguntas frequentes e nota do Google'
+  notes:
+    - seed deixa a nota do Google vazia (não inventar avaliação); o selo aparece quando o estabelecimento preencher google_rating, google_review_count e google_reviews_url
+  files:
+    - packages/contracts/src/catalog.ts
+    - apps/api/src/application/CatalogService.ts
+    - apps/api/drizzle/0008_faq_reviews.sql
+    - apps/web/src/features/home/FaqSection.tsx
+    - apps/web/src/features/home/ReviewsBadge.tsx

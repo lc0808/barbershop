@@ -1,6 +1,7 @@
 import type { Database } from './client.js';
 import {
   businessSettings,
+  faqItems,
   galleryPhotos,
   professionalServices,
   professionals,
@@ -37,6 +38,32 @@ export async function seedDemo(db: Database): Promise<boolean> {
       amenities: ['wifi', 'coffee', 'ac', 'accessible'],
       lateToleranceMin: 10,
     });
+    await tx.insert(faqItems).values(
+      [
+        [
+          'Preciso chegar antes do horário?',
+          'Chegue uns 5 minutos antes. Temos tolerância de 10 minutos de atraso; depois disso o horário pode ser passado para outra pessoa.',
+        ],
+        [
+          'Posso ir sem agendar?',
+          'Pode, se tiver cadeira livre. Quem agendou tem prioridade, então o agendamento garante que você não espera.',
+        ],
+        [
+          'Como remarco ou cancelo?',
+          'Pelo link que aparece na confirmação do agendamento (você pode mandar para o seu WhatsApp), até 2 horas antes do horário.',
+        ],
+        [
+          'Preciso pagar alguma coisa para reservar?',
+          'Não. O pagamento é feito no local, depois do atendimento, em Pix, cartão ou dinheiro.',
+        ],
+        ['Vocês atendem criança?', 'Sim, a partir de 4 anos, com o mesmo preço do corte.'],
+      ].map(([question, answer], index) => ({
+        question: question as string,
+        answer: answer as string,
+        sortOrder: index + 1,
+      })),
+    );
+
     const singles = await tx
       .insert(services)
       .values([

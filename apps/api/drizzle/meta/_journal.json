@@ -57,6 +57,13 @@
       "when": 1797278596428,
       "tag": "0007_business_location",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797279238566,
+      "tag": "0008_faq_reviews",
+      "breakpoints": true
     }
   ]
 }

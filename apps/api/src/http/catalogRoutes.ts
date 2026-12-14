@@ -14,6 +14,9 @@ export function registerCatalogRoutes(app: FastifyInstance, catalog: CatalogServ
   app.get('/public/professionals', async (_request, reply) =>
     reply.header('cache-control', CACHE).send(await catalog.professionals()),
   );
+  app.get('/public/faq', async (_request, reply) =>
+    reply.header('cache-control', CACHE).send(await catalog.faq()),
+  );
   app.get('/public/gallery', async (_request, reply) =>
     reply.header('cache-control', CACHE).send(await catalog.gallery()),
   );

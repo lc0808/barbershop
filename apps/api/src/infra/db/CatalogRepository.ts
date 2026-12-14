@@ -4,6 +4,7 @@ import type { BusinessProfile, CatalogLink, CatalogReader } from '../../applicat
 import type { Database } from './client.js';
 import {
   businessSettings,
+  faqItems,
   galleryPhotos,
   professionalServices,
   professionals,
@@ -77,6 +78,14 @@ export class CatalogRepository implements CatalogReader {
       .from(galleryPhotos)
       .leftJoin(professionals, eq(professionals.id, galleryPhotos.professionalId))
       .orderBy(asc(galleryPhotos.sortOrder), asc(galleryPhotos.id));
+  }
+
+  /** Perguntas frequentes em ordem. */
+  async listFaqItems() {
+    return this.db
+      .select({ id: faqItems.id, question: faqItems.question, answer: faqItems.answer })
+      .from(faqItems)
+      .orderBy(asc(faqItems.sortOrder), asc(faqItems.id));
   }
 
   /** Quem faz o quê, só entre profissionais e serviços ativos, na ordem de cadastro de ambos. */

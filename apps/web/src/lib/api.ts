@@ -2,6 +2,7 @@ import type {
   BusinessResponse,
   CreateBookingBody,
   CreateBookingResponse,
+  FaqResponse,
   GalleryResponse,
   ListSlotsResponse,
   ManageBookingResponse,
@@ -67,6 +68,7 @@ export const api = {
   services: () => request<ServicesResponse>('/public/services'),
   professionals: () => request<ProfessionalsResponse>('/public/professionals'),
   gallery: () => request<GalleryResponse>('/public/gallery'),
+  faq: () => request<FaqResponse>('/public/faq'),
   slots: (query: { date: string; serviceIds: readonly string[]; professionalId: string }) =>
     request<ListSlotsResponse>(
       `/public/slots?${new URLSearchParams({

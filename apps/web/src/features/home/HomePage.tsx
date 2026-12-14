@@ -6,7 +6,7 @@ import { SiteHeader } from '../../components/layout/SiteHeader';
 import { BTN_PRIMARY, BTN_SECONDARY, PANEL, WRAP } from '../../components/ui/styles';
 import { ApiError } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
-import { useBusiness, useGallery, useProfessionals, useServices } from '../../lib/queries';
+import { useBusiness, useFaq, useGallery, useProfessionals, useServices } from '../../lib/queries';
 import { openStatus, todayIn, weekdayLong, type OpenStatus } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { LocationBand } from './LocationBand';
@@ -14,6 +14,8 @@ import { NextSlotsCard } from './NextSlotsCard';
 import { GALLERY_ID, GallerySection } from './GallerySection';
 import { TeamCard } from './TeamCard';
 import { ServicesSection } from './ServicesSection';
+import { FaqSection } from './FaqSection';
+import { ReviewsBadge } from './ReviewsBadge';
 
 /** Texto do status aberto/fechado. */
 function statusLabel(status: OpenStatus, todayWeekday: number): string {
@@ -39,6 +41,7 @@ export function HomePage() {
   const services = useServices();
   const professionals = useProfessionals();
   const gallery = useGallery();
+  const faq = useFaq();
   const [worksOf, setWorksOf] = useState<string | null>(null);
   const error = [business.error, services.error, professionals.error].find(Boolean);
   const timeZone = business.data?.timeZone;
@@ -72,15 +75,18 @@ export function HomePage() {
           className={`${WRAP} grid grid-cols-1 gap-8 py-6 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)] lg:gap-x-16 lg:gap-y-0 lg:py-16`}
         >
           <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
-            {status ? (
-              <p className="m-0 inline-flex items-center gap-2 rounded-full bg-mist px-3 py-1.5 text-sm font-medium">
-                <span
-                  aria-hidden="true"
-                  className={`size-2 rounded-full ${status.open ? 'bg-open' : 'bg-muted'}`}
-                />
-                {statusLabel(status, todayWeekday)}
-              </p>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {status ? (
+                <p className="m-0 inline-flex items-center gap-2 rounded-full bg-mist px-3 py-1.5 text-sm font-medium">
+                  <span
+                    aria-hidden="true"
+                    className={`size-2 rounded-full ${status.open ? 'bg-open' : 'bg-muted'}`}
+                  />
+                  {statusLabel(status, todayWeekday)}
+                </p>
+              ) : null}
+              {business.data ? <ReviewsBadge reviews={business.data.reviews} /> : null}
+            </div>
             <h1 className="m-0 mt-5 max-w-[15ch] text-[clamp(34px,5vw,54px)] leading-[1.06] font-semibold">
               {UI_MESSAGES.HOME.TITLE}
             </h1>
@@ -172,6 +178,9 @@ export function HomePage() {
             </ul>
           </div>
         </section>
+        {faq.data && faq.data.items.length > 0 ? (
+          <FaqSection items={faq.data.items} whatsapp={business.data?.contacts.whatsapp} />
+        ) : null}
       </main>
       <LocationBand business={business.data} today={timeZone ? weekdayOf(localDateOf(now, timeZone)) : -1} />
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-paper/95 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">

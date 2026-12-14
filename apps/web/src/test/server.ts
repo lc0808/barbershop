@@ -1,4 +1,5 @@
 import type {
+  FaqResponse,
   GalleryResponse,
   BusinessResponse,
   CreateBookingResponse,
@@ -25,6 +26,7 @@ export const business: BusinessResponse = {
   location: { reference: null, parking: null, latitude: null, longitude: null },
   paymentMethods: [],
   amenities: [],
+  reviews: { rating: null, count: null, url: null },
   openingHours: [
     { weekday: 2, open: '09:00', close: '19:00' },
     { weekday: 6, open: '09:00', close: '14:00' },
@@ -114,6 +116,13 @@ export const gallery: GalleryResponse = {
   ],
 };
 
+export const faq: FaqResponse = {
+  items: [
+    { id: 'f1', question: 'Preciso chegar antes?', answer: 'Cinco minutos antes.' },
+    { id: 'f2', question: 'Atende criança?', answer: 'Sim, a partir de 4 anos.' },
+  ],
+};
+
 export const TOKEN = 'tok_secret-123';
 
 export const bookingView = {
@@ -153,6 +162,7 @@ export const handlers = [
   http.get(`${API_URL}/public/services`, () => HttpResponse.json(services)),
   http.get(`${API_URL}/public/professionals`, () => HttpResponse.json(professionals)),
   http.get(`${API_URL}/public/gallery`, () => HttpResponse.json(gallery)),
+  http.get(`${API_URL}/public/faq`, () => HttpResponse.json(faq)),
   http.get(`${API_URL}/public/slots`, ({ request }) => {
     const date = new URL(request.url).searchParams.get('date') ?? '';
     return HttpResponse.json(slotsByDate.get(date) ?? { slots: [] });

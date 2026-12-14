@@ -20,6 +20,11 @@ export function useProfessionals() {
   return useQuery({ queryKey: ['professionals'], queryFn: api.professionals, staleTime: CATALOG_STALE_MS });
 }
 
+/** Perguntas frequentes do estabelecimento. */
+export function useFaq() {
+  return useQuery({ queryKey: ['faq'], queryFn: api.faq, staleTime: CATALOG_STALE_MS });
+}
+
 /** Fotos da galeria de trabalhos. */
 export function useGallery() {
   return useQuery({ queryKey: ['gallery'], queryFn: api.gallery, staleTime: CATALOG_STALE_MS });

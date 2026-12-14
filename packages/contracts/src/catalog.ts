@@ -24,6 +24,7 @@ export interface BusinessResponse {
   };
   paymentMethods: PaymentMethod[];
   amenities: Amenity[];
+  reviews: { rating: number | null; count: number | null; url: string | null };
   openingHours: OpeningHoursView[];
   booking: {
     slotStepMin: number;
@@ -75,4 +76,14 @@ export interface GalleryPhotoView {
 
 export interface GalleryResponse {
   photos: GalleryPhotoView[];
+}
+
+export interface FaqItemView {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface FaqResponse {
+  items: FaqItemView[];
 }
