@@ -3,6 +3,8 @@ import type {
   CreateBookingBody,
   CreateBookingResponse,
   FaqResponse,
+  LoginBody,
+  SessionResponse,
   GalleryResponse,
   ListSlotsResponse,
   ManageBookingResponse,
@@ -11,7 +13,7 @@ import type {
   ServicesResponse,
 } from '@barbershop/contracts';
 
-export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+export const API_URL: string = import.meta.env.VITE_API_URL ?? '/api';
 
 /** Erro vindo da API (ou da falta dela), com o código do contrato para escolher a mensagem. */
 export class ApiError extends Error {
@@ -55,6 +57,7 @@ async function request<T>(path: string, init: { method?: 'GET' | 'POST'; body?: 
         : 'INTERNAL';
     throw new ApiError(code, response.status);
   }
+  if (response.status === 204) return null as T;
   return (await response.json()) as T;
 }
 
@@ -85,4 +88,7 @@ export const api = {
   reschedule: (token: string, body: RescheduleBody) =>
     request<ManageBookingResponse>(`${tokenPath(token)}/reschedule`, { method: 'POST', body }),
   icsUrl: (token: string) => `${API_URL}${tokenPath(token)}/ics`,
+  login: (body: LoginBody) => request<SessionResponse>('/admin/auth/login', { method: 'POST', body }),
+  logout: () => request<null>('/admin/auth/logout', { method: 'POST', body: {} }),
+  me: () => request<SessionResponse>('/admin/auth/me'),
 };

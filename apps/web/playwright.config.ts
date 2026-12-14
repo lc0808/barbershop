@@ -30,7 +30,7 @@ export default defineConfig({
       url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: false,
       timeout: 120_000,
-      env: { VITE_API_URL: `http://localhost:${API_PORT}` },
+      env: { API_PROXY_TARGET: `http://localhost:${API_PORT}` },
     },
   ],
 });
