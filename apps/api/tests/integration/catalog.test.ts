@@ -1,6 +1,12 @@
 import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
-import { businessSettings, professionals, services, workingHours } from '../../src/infra/db/schema.js';
+import {
+  businessSettings,
+  galleryPhotos,
+  professionals,
+  services,
+  workingHours,
+} from '../../src/infra/db/schema.js';
 import { ANA, BEARD, BRUNO, CUT } from '../support/scenario.js';
 import { createTestApp, type TestApp } from '../support/testApp.js';
 
@@ -123,7 +129,15 @@ describe('GET /public/professionals', () => {
     // Arrange
     ctx = await createTestApp();
     await ctx.db.update(services).set({ active: false }).where(eq(services.id, BEARD));
-    await ctx.db.update(professionals).set({ photoUrl: '/media/ana.jpg' }).where(eq(professionals.id, ANA));
+    await ctx.db
+      .update(professionals)
+      .set({
+        photoUrl: '/media/ana.jpg',
+        specialty: 'Degradê e navalhado',
+        careerStartYear: 2016,
+        instagram: 'ana.corta',
+      })
+      .where(eq(professionals.id, ANA));
 
     // Act
     const response = await get('/public/professionals');
@@ -132,9 +146,91 @@ describe('GET /public/professionals', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
       professionals: [
-        { id: ANA, name: 'Ana', photoUrl: '/media/ana.jpg', serviceIds: [CUT] },
-        { id: BRUNO, name: 'Bruno', photoUrl: null, serviceIds: [CUT] },
+        {
+          id: ANA,
+          name: 'Ana',
+          photoUrl: '/media/ana.jpg',
+          specialty: 'Degradê e navalhado',
+          careerStartYear: 2016,
+          instagram: 'ana.corta',
+          serviceIds: [CUT],
+        },
+        {
+          id: BRUNO,
+          name: 'Bruno',
+          photoUrl: null,
+          specialty: null,
+          careerStartYear: null,
+          instagram: null,
+          serviceIds: [CUT],
+        },
       ],
     });
+  });
+});
+
+describe('GET /public/gallery', () => {
+  it('lista as fotos em ordem, com cache curto', async () => {
+    // Arrange
+    ctx = await createTestApp();
+    await ctx.db.insert(galleryPhotos).values([
+      {
+        imageUrl: '/media/2.jpg',
+        alt: 'Barba desenhada',
+        style: 'Barba',
+        professionalId: BRUNO,
+        sortOrder: 2,
+      },
+      {
+        imageUrl: '/media/1.jpg',
+        alt: 'Degradê navalhado',
+        style: 'Degradê',
+        professionalId: ANA,
+        sortOrder: 1,
+      },
+      { imageUrl: '/media/3.jpg', alt: 'Corte social', style: 'Social', sortOrder: 3 },
+    ]);
+
+    // Act
+    const response = await get('/public/gallery');
+
+    // Assert
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['cache-control']).toBe('public, max-age=60');
+    const id = expect.stringMatching(/^[0-9a-f-]{36}$/);
+    expect(response.json()).toEqual({
+      photos: [
+        { id, imageUrl: '/media/1.jpg', alt: 'Degradê navalhado', style: 'Degradê', professionalId: ANA },
+        { id, imageUrl: '/media/2.jpg', alt: 'Barba desenhada', style: 'Barba', professionalId: BRUNO },
+        { id, imageUrl: '/media/3.jpg', alt: 'Corte social', style: 'Social', professionalId: null },
+      ],
+    });
+  });
+
+  it('mantém a foto de profissional inativo sem atribuir a ele', async () => {
+    // Arrange
+    ctx = await createTestApp();
+    await ctx.db
+      .insert(galleryPhotos)
+      .values({ imageUrl: '/media/1.jpg', alt: 'Degradê', style: 'Degradê', professionalId: BRUNO });
+    await ctx.db.update(professionals).set({ active: false }).where(eq(professionals.id, BRUNO));
+
+    // Act
+    const body = (await get('/public/gallery')).json();
+
+    // Assert
+    expect(body.photos).toHaveLength(1);
+    expect(body.photos[0].professionalId).toBeNull();
+  });
+
+  it('devolve lista vazia sem fotos', async () => {
+    // Arrange
+    ctx = await createTestApp();
+
+    // Act
+    const body = (await get('/public/gallery')).json();
+
+    // Assert
+    expect(body).toEqual({ photos: [] });
   });
 });

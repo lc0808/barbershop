@@ -1,4 +1,5 @@
 import type {
+  GalleryResponse,
   BusinessResponse,
   CreateBookingResponse,
   ListSlotsResponse,
@@ -51,8 +52,33 @@ export const services: ServicesResponse = {
 
 export const professionals: ProfessionalsResponse = {
   professionals: [
-    { id: RAFAEL, name: 'Rafael', photoUrl: null, serviceIds: [CUT, BEARD] },
-    { id: DIEGO, name: 'Diego', photoUrl: null, serviceIds: [CUT] },
+    {
+      id: RAFAEL,
+      name: 'Rafael',
+      photoUrl: null,
+      specialty: 'Degradê e navalhado',
+      careerStartYear: 2014,
+      instagram: 'rafael.barber',
+      serviceIds: [CUT, BEARD],
+    },
+    {
+      id: DIEGO,
+      name: 'Diego',
+      photoUrl: null,
+      specialty: null,
+      careerStartYear: null,
+      instagram: null,
+      serviceIds: [CUT],
+    },
+  ],
+};
+
+export const gallery: GalleryResponse = {
+  photos: [
+    { id: 'g1', imageUrl: '/g/1.jpg', alt: 'Degradê alto', style: 'Degradê', professionalId: RAFAEL },
+    { id: 'g2', imageUrl: '/g/2.jpg', alt: 'Barba alinhada', style: 'Barba', professionalId: DIEGO },
+    { id: 'g3', imageUrl: '/g/3.jpg', alt: 'Degradê baixo', style: 'Degradê', professionalId: RAFAEL },
+    { id: 'g4', imageUrl: '/g/4.jpg', alt: 'Corte social', style: 'Social', professionalId: null },
   ],
 };
 
@@ -94,6 +120,7 @@ export const handlers = [
   http.get(`${API_URL}/public/business`, () => HttpResponse.json(business)),
   http.get(`${API_URL}/public/services`, () => HttpResponse.json(services)),
   http.get(`${API_URL}/public/professionals`, () => HttpResponse.json(professionals)),
+  http.get(`${API_URL}/public/gallery`, () => HttpResponse.json(gallery)),
   http.get(`${API_URL}/public/slots`, ({ request }) => {
     const date = new URL(request.url).searchParams.get('date') ?? '';
     return HttpResponse.json(slotsByDate.get(date) ?? { slots: [] });

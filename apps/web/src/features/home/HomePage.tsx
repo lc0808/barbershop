@@ -1,4 +1,5 @@
 import { localDateOf, weekdayOf } from '@barbershop/core';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
 import { SiteHeader } from '../../components/layout/SiteHeader';
@@ -7,12 +8,13 @@ import { ApiError } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
 import { flowSearch } from '../../lib/flow';
 import { formatPrice } from '../../lib/format';
-import { useBusiness, useProfessionals, useServices } from '../../lib/queries';
+import { useBusiness, useGallery, useProfessionals, useServices } from '../../lib/queries';
 import { openStatus, todayIn, weekdayLong, type OpenStatus } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { LocationBand } from './LocationBand';
 import { NextSlotsCard } from './NextSlotsCard';
-import { Avatar } from '../../components/ui/Avatar';
+import { GALLERY_ID, GallerySection } from './GallerySection';
+import { TeamCard } from './TeamCard';
 
 /** Texto do status aberto/fechado. */
 function statusLabel(status: OpenStatus, todayWeekday: number): string {
@@ -37,11 +39,23 @@ export function HomePage() {
   const business = useBusiness();
   const services = useServices();
   const professionals = useProfessionals();
+  const gallery = useGallery();
+  const [worksOf, setWorksOf] = useState<string | null>(null);
   const error = [business.error, services.error, professionals.error].find(Boolean);
   const timeZone = business.data?.timeZone;
   const todayWeekday = timeZone ? weekdayOf(todayIn(timeZone, now)) : -1;
   const status = business.data ? openStatus(business.data.openingHours, now, business.data.timeZone) : null;
   const address = business.data?.address.line;
+  const currentYear = Number((timeZone ? todayIn(timeZone, now) : new Date(now).toISOString()).slice(0, 4));
+
+  /** Filtra a galeria pelos trabalhos de um profissional e rola até ela. */
+  const showWorks = (professionalId: string) => {
+    setWorksOf(professionalId);
+    const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    document
+      .getElementById(GALLERY_ID)
+      ?.scrollIntoView?.({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  };
   const heroImage = business.data?.images.hero;
   const servicesImage = business.data?.images.services;
 
@@ -165,36 +179,41 @@ export function HomePage() {
           </div>
         </section>
 
-        <section id="equipe" className={`${WRAP} py-16 lg:py-24`}>
-          <h2 className="m-0 text-3xl font-semibold sm:text-4xl">{UI_MESSAGES.NAV.TEAM}</h2>
-          <p className="m-0 mt-4 max-w-[52ch] text-[17px] text-muted">{UI_MESSAGES.HOME.TEAM_LEAD}</p>
-          <ul className="m-0 mt-10 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
-            {professionals.data?.professionals.map((professional) => (
-              <li key={professional.id} className={`${PANEL} overflow-hidden`}>
-                {professional.photoUrl ? (
-                  <img
-                    src={professional.photoUrl}
-                    alt=""
-                    loading="lazy"
-                    className="block aspect-[4/3] w-full object-cover sm:aspect-square"
+        {gallery.data && gallery.data.photos.length > 0 ? (
+          <GallerySection
+            photos={gallery.data.photos}
+            professionals={professionals.data?.professionals ?? []}
+            professionalId={worksOf}
+            onClearProfessional={() => setWorksOf(null)}
+          />
+        ) : null}
+        <section id="equipe" aria-labelledby="team-title" className="bg-mist">
+          <div className={`${WRAP} py-16 lg:py-24`}>
+            <h2 id="team-title" className="m-0 text-3xl font-semibold sm:text-4xl">
+              {UI_MESSAGES.NAV.TEAM}
+            </h2>
+            <p className="m-0 mt-4 max-w-[52ch] text-[17px] text-muted">{UI_MESSAGES.HOME.TEAM_LEAD}</p>
+            <ul className="m-0 mt-10 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              {professionals.data?.professionals.map((professional) => (
+                <li key={professional.id}>
+                  <TeamCard
+                    professional={professional}
+                    services={joinNames(
+                      (services.data?.services ?? [])
+                        .filter((service) => professional.serviceIds.includes(service.id))
+                        .map((service, index) => (index === 0 ? service.name : service.name.toLowerCase())),
+                    )}
+                    currentYear={currentYear}
+                    worksCount={
+                      (gallery.data?.photos ?? []).filter((photo) => photo.professionalId === professional.id)
+                        .length
+                    }
+                    onShowWorks={() => showWorks(professional.id)}
                   />
-                ) : null}
-                <div className="flex items-center gap-4 p-5">
-                  {professional.photoUrl ? null : <Avatar name={professional.name} photoUrl={null} />}
-                  <div className="min-w-0">
-                    <p className="m-0 text-lg font-semibold">{professional.name}</p>
-                    <p className="m-0 text-[15px] text-muted">
-                      {joinNames(
-                        (services.data?.services ?? [])
-                          .filter((service) => professional.serviceIds.includes(service.id))
-                          .map((service, index) => (index === 0 ? service.name : service.name.toLowerCase())),
-                      )}
-                    </p>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </main>
       <LocationBand business={business.data} today={timeZone ? weekdayOf(localDateOf(now, timeZone)) : -1} />

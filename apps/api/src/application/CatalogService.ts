@@ -1,4 +1,10 @@
-import type { BusinessResponse, ProfessionalsResponse, ServicesResponse } from '@barbershop/contracts';
+import type {
+  BusinessResponse,
+  GalleryPhotoView,
+  GalleryResponse,
+  ProfessionalsResponse,
+  ServicesResponse,
+} from '@barbershop/contracts';
 import { mergeOpeningHours, type WeeklyShift } from '@barbershop/core';
 
 export interface BusinessProfile {
@@ -17,6 +23,15 @@ export interface BusinessProfile {
   placeImageUrl: string | null;
 }
 
+export interface CatalogProfessional {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  specialty: string | null;
+  careerStartYear: number | null;
+  instagram: string | null;
+}
+
 export interface CatalogLink {
   professionalId: string;
   serviceId: string;
@@ -27,7 +42,8 @@ export interface CatalogReader {
   listActiveServices(): Promise<
     { id: string; name: string; description: string | null; durationMin: number; priceCents: number }[]
   >;
-  listActiveProfessionals(): Promise<{ id: string; name: string; photoUrl: string | null }[]>;
+  listActiveProfessionals(): Promise<CatalogProfessional[]>;
+  listGalleryPhotos(): Promise<GalleryPhotoView[]>;
   listActiveLinks(): Promise<CatalogLink[]>;
   listActiveShifts(): Promise<WeeklyShift[]>;
 }
@@ -93,5 +109,10 @@ export class CatalogService {
           .map((link) => link.serviceId),
       })),
     };
+  }
+
+  /** Fotos da galeria de trabalhos, em ordem; foto de profissional inativo fica sem profissional. */
+  async gallery(): Promise<GalleryResponse> {
+    return { photos: await this.reader.listGalleryPhotos() };
   }
 }

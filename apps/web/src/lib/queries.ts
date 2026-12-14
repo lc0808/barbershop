@@ -20,6 +20,11 @@ export function useProfessionals() {
   return useQuery({ queryKey: ['professionals'], queryFn: api.professionals, staleTime: CATALOG_STALE_MS });
 }
 
+/** Fotos da galeria de trabalhos. */
+export function useGallery() {
+  return useQuery({ queryKey: ['gallery'], queryFn: api.gallery, staleTime: CATALOG_STALE_MS });
+}
+
 /**
  * Próximos horários livres de um serviço com qualquer profissional: hoje, ou o primeiro dia
  * com horário nos próximos 7, limitado a `limit` horários.

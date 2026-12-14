@@ -52,6 +52,18 @@ export const professionals = pgTable('professionals', {
   active: boolean('active').notNull().default(true),
   sortOrder: integer('sort_order').notNull().default(0),
   photoUrl: text('photo_url'),
+  specialty: text('specialty'),
+  careerStartYear: smallint('career_start_year'),
+  instagram: text('instagram'),
+});
+
+export const galleryPhotos = pgTable('gallery_photos', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  imageUrl: text('image_url').notNull(),
+  alt: text('alt').notNull(),
+  style: text('style').notNull(),
+  professionalId: uuid('professional_id').references(() => professionals.id, { onDelete: 'set null' }),
+  sortOrder: integer('sort_order').notNull().default(0),
 });
 
 export const services = pgTable('services', {

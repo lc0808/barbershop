@@ -175,7 +175,9 @@ describe('HomePage', () => {
 
     // Assert
     await screen.findByText('Aberto agora, fecha às 19:00');
-    const sources = [...container.querySelectorAll('img')].map((image) => image.getAttribute('src'));
+    const sources = [...container.querySelectorAll('img')]
+      .map((image) => image.getAttribute('src'))
+      .filter((src) => src?.startsWith('/demo/'));
     expect(sources).toEqual(['/demo/hero.jpg', '/demo/place.jpg']);
   });
 
@@ -188,5 +190,115 @@ describe('HomePage', () => {
 
     // Assert
     expect(await screen.findByRole('alert')).toHaveTextContent('Sem conexão com a barbearia');
+  });
+
+  it('mostra os trabalhos com filtro por estilo, só com os estilos que existem', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    renderRoute(<HomePage />);
+    const section = await screen.findByRole('region', { name: 'Trabalhos' });
+    const filters = within(section).getByRole('group', { name: 'Filtrar por estilo' });
+    expect(
+      within(filters)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Todos', 'Degradê', 'Barba', 'Social']);
+    expect(within(section).getAllByRole('listitem')).toHaveLength(4);
+
+    // Act
+    await user.click(within(filters).getByRole('button', { name: 'Degradê' }));
+
+    // Assert
+    expect(within(filters).getByRole('button', { name: 'Degradê' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(section).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(section).getByRole('button', { name: /Degradê baixo/ })).toBeInTheDocument();
+  });
+
+  it('amplia a foto, navega com as setas e devolve o foco ao fechar', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    renderRoute(<HomePage />);
+    const section = await screen.findByRole('region', { name: 'Trabalhos' });
+    const first = within(section).getByRole('button', { name: /Degradê alto/ });
+
+    // Act
+    await user.click(first);
+
+    // Assert
+    const viewer = screen.getByRole('dialog', { name: 'Degradê alto' });
+    expect(within(viewer).getByText(/1 de 4/)).toBeInTheDocument();
+    expect(within(viewer).getByRole('link', { name: 'Agendar com Rafael' })).toHaveAttribute(
+      'href',
+      `/agendar/servicos?profissional=${RAFAEL}`,
+    );
+
+    // Act
+    await user.keyboard('{ArrowRight}');
+
+    // Assert
+    expect(screen.getByRole('dialog', { name: 'Barba alinhada' })).toBeInTheDocument();
+
+    // Act
+    await user.keyboard('{ArrowLeft}{ArrowLeft}');
+
+    // Assert
+    const social = screen.getByRole('dialog', { name: 'Corte social' });
+    expect(within(social).queryByRole('link', { name: /Agendar com/ })).not.toBeInTheDocument();
+
+    // Act
+    await user.keyboard('{Escape}');
+
+    // Assert
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(first).toHaveFocus();
+  });
+
+  it('mostra especialidade, tempo de profissão e Instagram na equipe e filtra os trabalhos de cada um', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    renderRoute(<HomePage />);
+    const team = await screen.findByRole('region', { name: 'Equipe' });
+    const rafael = await within(team).findByRole('article', { name: 'Rafael' });
+    expect(rafael).toHaveTextContent('Degradê e navalhado');
+    expect(rafael).toHaveTextContent('12 anos de profissão');
+    expect(within(rafael).getByRole('link', { name: 'Instagram de Rafael' })).toHaveAttribute(
+      'href',
+      'https://instagram.com/rafael.barber',
+    );
+    expect(within(rafael).getByRole('link', { name: 'Agendar com Rafael' })).toHaveAttribute(
+      'href',
+      `/agendar/servicos?profissional=${RAFAEL}`,
+    );
+    const diego = within(team).getByRole('article', { name: 'Diego' });
+    expect(within(diego).queryByRole('link', { name: /Instagram/ })).not.toBeInTheDocument();
+    expect(diego).not.toHaveTextContent('profissão');
+
+    // Act
+    await user.click(within(rafael).getByRole('button', { name: 'Ver trabalhos (2)' }));
+
+    // Assert
+    const section = screen.getByRole('region', { name: 'Trabalhos' });
+    expect(within(section).getAllByRole('listitem')).toHaveLength(2);
+    expect(
+      within(section).getByRole('button', { name: 'Trabalhos de Rafael, limpar filtro' }),
+    ).toBeInTheDocument();
+
+    // Act
+    await user.click(within(section).getByRole('button', { name: 'Trabalhos de Rafael, limpar filtro' }));
+
+    // Assert
+    expect(within(section).getAllByRole('listitem')).toHaveLength(4);
+  });
+
+  it('esconde a seção de trabalhos sem fotos', async () => {
+    // Arrange
+    server.use(http.get(`${API_URL}/public/gallery`, () => HttpResponse.json({ photos: [] })));
+
+    // Act
+    renderRoute(<HomePage />);
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Equipe' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Trabalhos' })).not.toBeInTheDocument();
   });
 });

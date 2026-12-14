@@ -1,8 +1,15 @@
 import type { WeeklyShift } from '@barbershop/core';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import type { BusinessProfile, CatalogLink, CatalogReader } from '../../application/CatalogService.js';
 import type { Database } from './client.js';
-import { businessSettings, professionalServices, professionals, services, workingHours } from './schema.js';
+import {
+  businessSettings,
+  galleryPhotos,
+  professionalServices,
+  professionals,
+  services,
+  workingHours,
+} from './schema.js';
 
 /** Leitura do catálogo público no Postgres. */
 export class CatalogRepository implements CatalogReader {
@@ -38,10 +45,34 @@ export class CatalogRepository implements CatalogReader {
   /** Profissionais ativos na ordem de cadastro. */
   async listActiveProfessionals() {
     return this.db
-      .select({ id: professionals.id, name: professionals.name, photoUrl: professionals.photoUrl })
+      .select({
+        id: professionals.id,
+        name: professionals.name,
+        photoUrl: professionals.photoUrl,
+        specialty: professionals.specialty,
+        careerStartYear: professionals.careerStartYear,
+        instagram: professionals.instagram,
+      })
       .from(professionals)
       .where(eq(professionals.active, true))
       .orderBy(asc(professionals.sortOrder), asc(professionals.name));
+  }
+
+  /** Fotos da galeria em ordem; o profissional só aparece se estiver ativo. */
+  async listGalleryPhotos() {
+    return this.db
+      .select({
+        id: galleryPhotos.id,
+        imageUrl: galleryPhotos.imageUrl,
+        alt: galleryPhotos.alt,
+        style: galleryPhotos.style,
+        professionalId: sql<
+          string | null
+        >`case when ${professionals.active} then ${galleryPhotos.professionalId} end`,
+      })
+      .from(galleryPhotos)
+      .leftJoin(professionals, eq(professionals.id, galleryPhotos.professionalId))
+      .orderBy(asc(galleryPhotos.sortOrder), asc(galleryPhotos.id));
   }
 
   /** Quem faz o quê, só entre profissionais e serviços ativos, na ordem de cadastro de ambos. */

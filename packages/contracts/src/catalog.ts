@@ -31,9 +31,24 @@ export interface CatalogProfessionalView {
   id: string;
   name: string;
   photoUrl: string | null;
+  specialty: string | null;
+  careerStartYear: number | null;
+  instagram: string | null;
   serviceIds: string[];
 }
 
 export interface ProfessionalsResponse {
   professionals: CatalogProfessionalView[];
+}
+
+export interface GalleryPhotoView {
+  id: string;
+  imageUrl: string;
+  alt: string;
+  style: string;
+  professionalId: string | null;
+}
+
+export interface GalleryResponse {
+  photos: GalleryPhotoView[];
 }

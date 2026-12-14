@@ -90,13 +90,13 @@ export function SlotPreviewDialog({ preview, onClose }: { preview: SlotPreview; 
             {UI_MESSAGES.HOME.CONFIRM_CHANGE}
           </Link>
         </div>
-        <dl className="m-0 mt-5 border-t border-line">
-          <div className="flex items-center justify-between gap-4 border-b border-line py-3">
-            <dt className="sr-only">{UI_MESSAGES.BOOKING.PROFESSIONAL}</dt>
-            <dd className="m-0 flex items-center gap-3 font-medium">
+        <ul className="m-0 mt-5 list-none border-t border-line p-0">
+          <li className="flex items-center justify-between gap-4 border-b border-line py-3">
+            <span className="sr-only">{UI_MESSAGES.BOOKING.PROFESSIONAL}: </span>
+            <span className="flex items-center gap-3 font-medium">
               <Avatar name={preview.professionalName} photoUrl={preview.professionalPhoto} size={40} />
               {preview.professionalName}
-            </dd>
+            </span>
             <Link
               to={preview.changeProfessionalTo}
               className={CHANGE}
@@ -104,13 +104,13 @@ export function SlotPreviewDialog({ preview, onClose }: { preview: SlotPreview; 
             >
               {UI_MESSAGES.HOME.CONFIRM_CHANGE}
             </Link>
-          </div>
-          <div className="flex items-center justify-between gap-4 border-b border-line py-3">
+          </li>
+          <li className="flex items-center justify-between gap-4 border-b border-line py-3">
             <div className="min-w-0">
-              <dt className="font-medium">{preview.serviceName}</dt>
-              <dd className="m-0 text-sm text-muted">
+              <p className="m-0 font-medium">{preview.serviceName}</p>
+              <p className="m-0 text-sm text-muted">
                 {preview.durationMin} {UI_MESSAGES.FLOW.MINUTES}
-              </dd>
+              </p>
             </div>
             <Link
               to={preview.changeServiceTo}
@@ -119,8 +119,8 @@ export function SlotPreviewDialog({ preview, onClose }: { preview: SlotPreview; 
             >
               {UI_MESSAGES.HOME.CONFIRM_CHANGE}
             </Link>
-          </div>
-          <div className="border-b border-line py-3">
+          </li>
+          <li className="border-b border-line py-3">
             <Link
               to={preview.changeServiceTo}
               className="inline-flex min-h-8 items-center gap-2 text-[15px] font-medium text-forest no-underline hover:underline"
@@ -130,12 +130,12 @@ export function SlotPreviewDialog({ preview, onClose }: { preview: SlotPreview; 
               </span>
               {UI_MESSAGES.HOME.CONFIRM_ADD_SERVICE}
             </Link>
-          </div>
-          <div className="flex justify-between gap-4 py-3 text-lg font-semibold">
-            <dt>{UI_MESSAGES.BOOKING.TOTAL}</dt>
-            <dd className="m-0">{formatPrice(preview.priceCents)}</dd>
-          </div>
-        </dl>
+          </li>
+          <li className="flex justify-between gap-4 py-3 text-lg font-semibold">
+            <span>{UI_MESSAGES.BOOKING.TOTAL}</span>
+            <span>{formatPrice(preview.priceCents)}</span>
+          </li>
+        </ul>
         <p id="slot-preview-text" className="m-0 text-sm text-muted">
           {UI_MESSAGES.HOME.CONFIRM_TEXT}
         </p>

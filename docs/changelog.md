@@ -4,6 +4,8 @@
 
 ### Adicionado
 
+- Galeria de trabalhos no início (`GET /public/gallery`): filtro por estilo, foto ampliada com navegação por teclado e "Agendar com" o profissional; 7 fotos gratuitas do Unsplash na demo.
+- Perfil da equipe: especialidade, tempo de profissão, Instagram, "Ver trabalhos" (filtra a galeria) e "Agendar com" direto no cartão.
 - Foto de cada profissional (`photoUrl` em `GET /public/professionals`) na equipe, no passo de profissional e nos próximos horários.
 - Janela de conferência ao escolher um dos próximos horários no início, antes de seguir para os dados, com "Alterar" em horário, profissional e serviço e "Adicionar outro serviço", levando ao passo com o resto já preenchido.
 - Fotos do estabelecimento (`images` em `GET /public/business`: topo, serviços e salão), com fotos de demonstração no seed, e paleta verde-garrafa, conhaque e latão no site público.

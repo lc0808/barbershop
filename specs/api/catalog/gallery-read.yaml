@@ -1,0 +1,60 @@
+spec: gallery-read
+module: catalog
+status: approved
+description: >
+  Galeria de trabalhos do estabelecimento e perfil profissional da equipe (especialidade, ano de início
+  na profissão, Instagram). Responde a dúvida que mais pesa para o cliente: "eles cortam do jeito que eu quero?".
+  Tudo vem do banco; a demo usa fotos gratuitas do Unsplash (apps/web/public/demo/CREDITS.md).
+
+endpoints:
+  gallery:
+    method: GET
+    path: /public/gallery
+    response_200: '{ photos: Array<{ id: uuid, imageUrl: string, alt: string, style: string, professionalId: uuid | null }> }'
+  professionals:
+    method: GET
+    path: /public/professionals
+    response_200: '{ professionals: Array<{ id, name, photoUrl: string | null, specialty: string | null, careerStartYear: number | null, instagram: string | null, serviceIds: uuid[] }> }'
+
+effects:
+  - migration 0005 cria gallery_photos (image_url, alt e style obrigatórios; professional_id opcional com on delete set null; sort_order)
+  - migration 0005 adiciona specialty, career_start_year e instagram (opcionais) a professionals
+  - seed com 7 fotos de demonstração, cada uma atribuída a um profissional, e o perfil da equipe
+
+rules:
+  - fotos na ordem de cadastro (sort_order, depois id)
+  - foto de profissional inativo continua na galeria, com professionalId null (o trabalho é do salão)
+  - alt é obrigatório (acessibilidade); style é o rótulo do filtro, escrito pelo estabelecimento (ex. "Degradê")
+  - instagram é o usuário sem @; o front monta o link
+  - cache HTTP curto (Cache-Control public, max-age=60)
+
+web:
+  - seção "Trabalhos" entre Serviços e Equipe; filtros por estilo (só os que existem), "Todos" primeiro
+  - foto abre visualização ampliada (diálogo) com anterior/próxima (botões e setas), Esc fecha, foco volta; mostra estilo, profissional e "Agendar com <nome>"
+  - cartão da equipe: especialidade, "N anos de profissão" (a partir do ano corrente no fuso do estabelecimento), Instagram, "Ver trabalhos (n)" que filtra a galeria por ele e rola até ela, "Agendar com <nome>"
+  - sem fotos, a seção não aparece; campos nulos somem sem deixar buraco
+  - imagens com loading lazy, dimensões fixas por aspect-ratio (sem layout shift)
+
+definition_of_done:
+  - integração (PGlite): formato da galeria, ordem, profissional inativo vira null, perfil nos profissionais
+  - testes de componente: filtros, visualização ampliada (teclado e foco), cartão da equipe
+  - E2E de layout cobre a home em 360, 768 e 1440 px
+  - contrato em packages/contracts; docs/api.md e changelog atualizados
+
+delivery:
+  date: 2026-12-14
+  branch: main
+  impact: galeria de trabalhos e perfil da equipe no site público
+  changelog: 'Galeria de trabalhos e perfil da equipe'
+  notes:
+    - seed deixa o Instagram da equipe nulo (não inventar contato real)
+    - corrigida a lista da janela de conferência (dl inválida acusada pelo axe) para ul
+  files:
+    - packages/contracts/src/catalog.ts
+    - apps/api/src/application/CatalogService.ts
+    - apps/api/src/infra/db/CatalogRepository.ts
+    - apps/api/src/http/catalogRoutes.ts
+    - apps/api/drizzle/0005_gallery.sql
+    - apps/web/src/features/home/GallerySection.tsx
+    - apps/web/src/features/home/GalleryViewer.tsx
+    - apps/web/src/features/home/TeamCard.tsx

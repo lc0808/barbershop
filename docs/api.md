@@ -56,7 +56,11 @@ Serviços ativos em ordem (cache 60 s): `{ "services": [{ "id", "name", "descrip
 
 ### `GET /public/professionals`
 
-Profissionais ativos em ordem (cache 60 s): `{ "professionals": [{ "id", "name", "photoUrl", "serviceIds": [] }] }`. `photoUrl` é a foto do profissional ou `null`.
+Profissionais ativos em ordem (cache 60 s): `{ "professionals": [{ "id", "name", "photoUrl", "specialty", "careerStartYear", "instagram", "serviceIds": [] }] }`. `photoUrl` é a foto do profissional, `specialty` a especialidade em uma frase, `careerStartYear` o ano em que começou na profissão e `instagram` o usuário sem `@`; todos podem ser `null`.
+
+### `GET /public/gallery`
+
+Fotos da galeria de trabalhos em ordem (cache 60 s): `{ "photos": [{ "id", "imageUrl", "alt", "style", "professionalId" }] }`. `style` é o rótulo do filtro (ex.: "Degradê"); `professionalId` é `null` quando a foto não é de ninguém da equipe ativa.
 
 ### `GET /public/slots`
 
