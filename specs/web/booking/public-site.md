@@ -71,3 +71,12 @@ Painel da equipe, login, edição da marca pelo painel, envio de mensagens autom
 
 - Gate verde (lint, typecheck, unit, E2E) local e no CI; screenshots revisados; deploy de preview na Vercel apontando para a API.
 - `docs/changelog.md`, README (como rodar web + api juntos) e bloco de entrega nesta spec.
+
+## Entrega
+
+- **Data:** 2026-12-13 · **branch:** `main`
+- **Rotas extras:** `/agendar` redireciona para o passo 1; remarcar ganhou rota própria, `/agendamento/:token/remarcar` (mesmos serviços e profissional, escolha de dia e horário e confirmação num botão).
+- **Conflito:** o rascunho (nome, telefone, observação) volta ao passo 3 pelo `state` da navegação, sem `localStorage`/`sessionStorage`.
+- **Contraste:** laranja sobre o papel não atinge 3:1; títulos usam texto preto sobre faixa laranja.
+- **Testes:** 53 unit/componente no web; 22 E2E (fluxo completo em 360/390/1440, conflito, layout + axe em home, passos 1–4, senha, remarcar, cancelado e 404).
+- **Pendente:** deploy de preview (Vercel + API no Render) — aguarda decisão de hospedagem.

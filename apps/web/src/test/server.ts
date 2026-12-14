@@ -1,6 +1,8 @@
 import type {
   BusinessResponse,
+  CreateBookingResponse,
   ListSlotsResponse,
+  ManageBookingResponse,
   ProfessionalsResponse,
   ServicesResponse,
 } from '@barbershop/contracts';
@@ -53,6 +55,38 @@ export const professionals: ProfessionalsResponse = {
   ],
 };
 
+export const TOKEN = 'tok_secret-123';
+
+export const bookingView = {
+  id: '5bb7da50-de9d-43db-8b59-65999739cf6c',
+  startsAt: '2026-12-15T16:15:00.000Z',
+  endsAt: '2026-12-15T17:25:00.000Z',
+  professional: { id: RAFAEL, name: 'Rafael' },
+  services: [
+    { id: CUT, name: 'Corte', durationMin: 40, priceCents: 4500 },
+    { id: BEARD, name: 'Barba', durationMin: 30, priceCents: 3500 },
+  ],
+  totalPriceCents: 8000,
+};
+
+export const created: CreateBookingResponse = {
+  booking: bookingView,
+  manageToken: TOKEN,
+  icsUrl: `/public/bookings/${TOKEN}/ics`,
+};
+
+export const managed: ManageBookingResponse = {
+  booking: {
+    ...bookingView,
+    status: 'confirmed',
+    customer: { name: 'Ana Souza', phoneMasked: '(11) 9 ****-4321' },
+    notes: null,
+  },
+  canChange: true,
+  changeDeadline: '2026-12-15T14:15:00.000Z',
+  business: { name: 'Barbearia Teste', timeZone: 'America/Sao_Paulo' },
+};
+
 export const slotsByDate = new Map<string, ListSlotsResponse>();
 
 export const handlers = [
@@ -63,6 +97,8 @@ export const handlers = [
     const date = new URL(request.url).searchParams.get('date') ?? '';
     return HttpResponse.json(slotsByDate.get(date) ?? { slots: [] });
   }),
+  http.post(`${API_URL}/public/bookings`, () => HttpResponse.json(created, { status: 201 })),
+  http.get(`${API_URL}/public/bookings/:token`, () => HttpResponse.json(managed)),
 ];
 
 export const server = setupServer(...handlers);

@@ -1,5 +1,12 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { checkLayout } from './support';
+
+/** Id do primeiro serviço do seed, lido da API do E2E. */
+async function firstServiceId(page: Page): Promise<string> {
+  const response = await page.request.get('http://localhost:3100/public/services');
+  const body = (await response.json()) as { services: { id: string }[] };
+  return body.services[0]?.id ?? '';
+}
 
 const WIDTHS = [360, 768, 1440] as const;
 const PAGES = [
@@ -7,6 +14,22 @@ const PAGES = [
     name: 'home',
     path: '/',
     ready: (page: Page) => expect(page.getByRole('list', { name: 'Tabela de serviços' })).toBeVisible(),
+  },
+  {
+    name: 'servicos',
+    path: '/agendar/servicos',
+    ready: (page: Page) => expect(page.getByRole('checkbox').first()).toBeAttached(),
+  },
+  {
+    name: 'profissional',
+    path: '/agendar/profissional?servicos=__CUT__',
+    ready: (page: Page) => expect(page.getByRole('link', { name: /Rafael/ })).toBeVisible(),
+  },
+  {
+    name: 'horario',
+    path: '/agendar/horario?servicos=__CUT__&profissional=any',
+    ready: (page: Page) =>
+      expect(page.getByRole('group', { name: 'Dias' }).getByRole('button').first()).toBeVisible(),
   },
   {
     name: '404',
@@ -23,26 +46,12 @@ for (const width of WIDTHS) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
 
       // Act
-      await page.goto(target.path);
+      const cut = await firstServiceId(page);
+      await page.goto(target.path.replace('__CUT__', cut));
       await target.ready(page);
 
       // Assert
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      expect(overflow).toBeLessThanOrEqual(0);
-      const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-      expect(
-        axe.violations.flatMap((violation) =>
-          violation.nodes.map(
-            (node) => `${violation.id}: ${node.target.join(' ')} ${node.failureSummary ?? ''}`,
-          ),
-        ),
-      ).toEqual([]);
-      if (process.env.SCREENSHOT_DIR) {
-        await page.screenshot({
-          path: `${process.env.SCREENSHOT_DIR}/${target.name}-${width}.png`,
-          fullPage: true,
-        });
-      }
+      await checkLayout(page, `${target.name}-${width}`);
     });
   }
 }

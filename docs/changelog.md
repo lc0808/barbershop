@@ -13,6 +13,8 @@
 - Testes de concorrência contra Postgres real no CI.
 - Catálogo público: `GET /public/business` (com horário de funcionamento), `/public/services` e `/public/professionals`; endereço e contatos configuráveis no banco.
 - Site público: página inicial com próximos horários reais, status aberto/fechado no fuso da barbearia, tabela de serviços, equipe e rodapé com contatos configurados; página 404.
+- Fluxo de agendamento em 4 passos (serviços, profissional, dia e horário, dados) com estado na URL; conflito de horário volta ao passo 3 sem perder nome e telefone.
+- Senha do agendamento (`/agendamento/:token`): confirmação, salvar na agenda, avisar no WhatsApp, remarcar e cancelar pelo link.
 - E2E com Playwright: sem rolagem horizontal e acessibilidade (axe) em 360, 768 e 1440 px.
 
 ### Corrigido

@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createBrowserRouter, RouterProvider } from 'react-router';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import { BookingPage } from '../features/booking/BookingPage';
+import { DetailsStep } from '../features/booking/DetailsStep';
+import { ProfessionalStep } from '../features/booking/ProfessionalStep';
+import { ReschedulePage } from '../features/booking/ReschedulePage';
+import { ServicesStep } from '../features/booking/ServicesStep';
+import { TimeStep } from '../features/booking/TimeStep';
 import { HomePage } from '../features/home/HomePage';
 import { NotFoundPage } from '../features/NotFoundPage';
 
@@ -9,6 +15,13 @@ const queryClient = new QueryClient({
 
 const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
+  { path: '/agendar', element: <Navigate to="/agendar/servicos" replace /> },
+  { path: '/agendar/servicos', element: <ServicesStep /> },
+  { path: '/agendar/profissional', element: <ProfessionalStep /> },
+  { path: '/agendar/horario', element: <TimeStep /> },
+  { path: '/agendar/dados', element: <DetailsStep /> },
+  { path: '/agendamento/:token', element: <BookingPage /> },
+  { path: '/agendamento/:token/remarcar', element: <ReschedulePage /> },
   { path: '*', element: <NotFoundPage /> },
 ]);
 
