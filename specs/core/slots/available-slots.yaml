@@ -40,3 +40,18 @@ edge_cases:
 definition_of_done:
   - testes unitários cobrindo todas as regras e casos de borda acima
   - sem Date.now / new Date() sem argumento; sem dependência de fuso da máquina (teste roda com TZ diferente)
+
+delivery:
+  date: 2026-12-13
+  branch: main
+  impact: base da agenda (usada por listagem e confirmação de agendamentos)
+  changelog: 'Cálculo de horários livres'
+  notes:
+    - conversão local → UTC só com Intl e aritmética de calendário (sem Date, sem dependência de fuso da máquina)
+    - testes do core rodam com TZ=Asia/Tokyo para provar a independência do fuso
+    - a checagem explícita de "dia passado" foi removida por ser coberta pela antecedência mínima
+  files:
+    - packages/core/src/slots/computeAvailableSlots.ts
+    - packages/core/src/slots/localTime.ts
+    - packages/core/tests/slots/computeAvailableSlots.test.ts
+    - packages/core/tests/slots/timeZones.test.ts
