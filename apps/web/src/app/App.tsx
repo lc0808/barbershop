@@ -1,5 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import { AgendaPage } from '../features/admin/AgendaPage';
+import { LoginPage } from '../features/admin/LoginPage';
+import { RequireSession } from '../features/admin/RequireSession';
 import { BookingPage } from '../features/booking/BookingPage';
 import { DetailsStep } from '../features/booking/DetailsStep';
 import { ProfessionalStep } from '../features/booking/ProfessionalStep';
@@ -22,6 +25,8 @@ const router = createBrowserRouter([
   { path: '/agendar/dados', element: <DetailsStep /> },
   { path: '/agendamento/:token', element: <BookingPage /> },
   { path: '/agendamento/:token/remarcar', element: <ReschedulePage /> },
+  { path: '/painel/entrar', element: <LoginPage /> },
+  { path: '/painel', element: <RequireSession>{(user) => <AgendaPage user={user} />}</RequireSession> },
   { path: '*', element: <NotFoundPage /> },
 ]);
 

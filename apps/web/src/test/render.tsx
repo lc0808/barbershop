@@ -20,3 +20,23 @@ export function renderRoute(
     </QueryClientProvider>,
   );
 }
+
+/** Renderiza várias rotas ao mesmo tempo (ex.: login e painel), começando na URL dada. */
+export function renderRoutes(
+  routes: { path: string; element: ReactElement }[],
+  url: InitialEntry,
+): RenderResult {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[url]}>
+        <Routes>
+          {routes.map((route) => (
+            <Route key={route.path} path={route.path} element={route.element} />
+          ))}
+          <Route path="*" element={<p>outra rota</p>} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
