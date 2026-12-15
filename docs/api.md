@@ -28,6 +28,10 @@ Todo erro segue o envelope:
 | `INVALID_CREDENTIALS`    | 401  | E-mail ou senha incorretos (mesma resposta para e-mail inexistente)          |
 | `FORBIDDEN`              | 403  | Sem permissão (agenda de outro profissional) ou mudança vinda de outro site  |
 | `RATE_LIMITED`           | 429  | Muitas requisições do mesmo IP                                               |
+| `FILE_TOO_LARGE`         | 413  | Foto acima de 10 MB                                                          |
+| `UNSUPPORTED_IMAGE`      | 415  | Arquivo que não é JPEG, PNG, WebP ou AVIF (ou está corrompido)               |
+| `IMAGE_NOT_FOUND`        | 404  | Imagem informada não foi enviada ou já foi apagada                           |
+| `GALLERY_FULL`           | 409  | A galeria já tem 60 fotos                                                    |
 | `INTERNAL`               | 500  | Erro inesperado (detalhes só no log do servidor)                             |
 
 Os textos exibidos ao usuário ficam no front, por código.
@@ -446,3 +450,26 @@ Erros: `VALIDATION_ERROR`, `INVALID_PHONE`.
 - `PUT /admin/faq/:id` → `{ "item" }`; `DELETE /admin/faq/:id` → `204`; `PUT /admin/faq/order`.
 
 Erros: `VALIDATION_ERROR`, `NOT_FOUND`.
+
+## Fotos
+
+Só admin; profissional recebe `403` e sem sessão `401`, antes de validar o corpo.
+
+### Envio e entrega
+
+- `POST /admin/images` (`multipart/form-data`, campo `file`, até 10 MB, 30 envios por minuto por sessão) → `201 { "image": { "id", "url", "width", "height", "sizeBytes" } }`. A API aceita JPEG, PNG, WebP e AVIF (HEIC não: o iPhone converte para JPEG ao enviar pelo navegador), gira conforme a câmera, reduz o lado maior para até 1600 px, recodifica em WebP e remove EXIF/GPS. O `id` é o SHA-256 do WebP final, então a mesma foto enviada duas vezes vira uma só. Lado menor que 200 px → `VALIDATION_ERROR`.
+- `GET /public/images/<id>.webp` → bytes com `content-type: image/webp` e `cache-control: public, max-age=31536000, immutable`; id desconhecido → `NOT_FOUND`.
+- Imagens enviadas e não usadas em lugar nenhum são apagadas depois de 24 h (a limpeza roda a cada envio). Trocar ou remover uma foto apaga a anterior na mesma transação, se ela não for usada em outro lugar.
+
+Erros: `FILE_TOO_LARGE`, `UNSUPPORTED_IMAGE`, `VALIDATION_ERROR`, `RATE_LIMITED`.
+
+### Uso
+
+- `PUT /admin/professionals/:id/photo` com `{ "imageId": "<id>" | null }` → `{ "professional" }`. `null` volta para as iniciais.
+- `PUT /admin/settings/images` com `{ "hero", "services", "place" }` (cada um id ou `null` para manter a atual) → `{ "images": { "hero", "services", "place" } }` com as URLs; vale na hora para `/public/business`.
+- `GET /admin/gallery` → `{ "photos": [{ "id", "imageUrl", "alt", "style", "professionalId" }] }`.
+- `POST /admin/gallery` → `201 { "photo" }`; corpo `{ "imageId", "alt" (3–120), "style" (2–40), "professionalId"? }`. Até 60 fotos.
+- `PUT /admin/gallery/:id` com `{ "alt", "style", "professionalId"? }` → `{ "photo" }`; sem `professionalId` tira o vínculo.
+- `DELETE /admin/gallery/:id` → `204`; `PUT /admin/gallery/order` com `{ "ids" }` (todas as fotos, sem repetir) → `204`.
+
+Erros: `VALIDATION_ERROR`, `NOT_FOUND`, `IMAGE_NOT_FOUND`, `PROFESSIONAL_NOT_FOUND`, `GALLERY_FULL`.

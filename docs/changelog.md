@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Fotos pelo painel, fase (d), só para administradores: foto do profissional (com preto e branco opcional), fotos do topo, dos serviços e do espaço em **Configurações**, e tela **Galeria** com envio, descrição, estilo, profissional, ordem e exclusão (até 60). Enquadramento arrastando ou pelo teclado com zoom, redução no aparelho e progresso do envio. A API (`/admin/images`, `/admin/gallery`, `/admin/professionals/:id/photo`, `/admin/settings/images`) guarda as fotos no Postgres em WebP sem metadados, entrega em `/public/images/<id>.webp` com cache imutável e apaga as que ficam sem uso.
 - Painel da equipe, fase (c), só para administradores, no menu **Mais**:
   - Serviços (`/admin/services`): lista por categoria, ordem, criação e edição com combo, quem faz e desativação (sem excluir).
   - Profissionais (`/admin/professionals`): cadastro, ordem, serviços, aviso de quem está sem horários e desativação com prévia dos agendamentos futuros e lista para remarcar ou cancelar; o acesso dele ao painel cai junto.

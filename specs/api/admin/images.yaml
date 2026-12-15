@@ -114,3 +114,33 @@ definition_of_done:
   - integração: envio com permissões (profissional 403, sem sessão 401), limite de tamanho, entrega com cache imutável, troca de foto apaga a antiga sem uso, imagem usada em dois lugares não é apagada, galeria cheia, foto aparece em /public/professionals e /public/gallery
   - E2E: enviar foto de profissional e ver no site; galeria em 360, 768 e 1440 px sem rolagem horizontal e com axe
   - docs/api.md, docs/personalizacao.md (fotos pelo painel) e changelog
+
+delivery:
+  date: 2026-12-15
+  branch: main
+  impact: o dono troca as fotos dos profissionais, do site e da galeria pelo celular, sem mexer no banco nem em serviço externo
+  changelog: 'Fotos pelo painel, fase (d)'
+  notes:
+    - HEIC é recusado (o sharp do npm não decodifica HEVC); o Safari do iPhone converte para JPEG ao escolher a foto
+    - galeria envia uma foto por vez (cada uma com seu enquadramento) em vez de várias de uma vez; estilo e profissional ficam fixos entre os envios
+    - no envio da galeria o estilo precisa de 3 letras, porque vira a descrição (mínimo 3); na edição continua 2–40
+    - foto do profissional só depois de salvar o cadastro (o envio grava na hora, separado do formulário)
+    - migration 0010_images
+  files:
+    - apps/api/drizzle/0010_images.sql
+    - apps/api/src/application/ImageService.ts
+    - apps/api/src/application/AdminPhotoService.ts
+    - apps/api/src/application/imageRefs.ts
+    - apps/api/src/infra/sharpImages.ts
+    - apps/api/src/infra/db/ImageRepository.ts
+    - apps/api/src/infra/db/PhotoRepository.ts
+    - apps/api/src/http/imageRoutes.ts
+    - apps/api/src/http/adminPhotoRoutes.ts
+    - packages/contracts/src/admin.ts
+    - apps/web/src/lib/imageCrop.ts
+    - apps/web/src/lib/imageFile.ts
+    - apps/web/src/features/admin/ImagePicker.tsx
+    - apps/web/src/features/admin/ProfessionalDialog.tsx
+    - apps/web/src/features/admin/SettingsPage.tsx
+    - apps/web/src/features/admin/GalleryPage.tsx
+    - apps/web/e2e/photos.spec.ts

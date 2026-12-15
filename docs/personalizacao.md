@@ -28,7 +28,14 @@ Tudo fica em **Painel → Mais**, só para administradores. Numa instalação no
 4. **Acessos ao painel:** crie o login de cada profissional (vê a agenda e marca as próprias folgas) ou de outro administrador. O painel gera uma senha provisória e mostra uma única vez, para copiar e repassar. **Nova senha** gera outra e tira a pessoa do painel; **Desativar** tira na hora. O painel nunca fica sem administrador ativo, e ninguém desativa o próprio acesso.
 5. **Perguntas frequentes:** as dúvidas do fim do site, na ordem que quiser.
 
-Fotos (profissionais, galeria e topo do site) ainda são trocadas no banco; o envio pelo painel vem numa próxima fase.
+6. **Galeria:** escreva o estilo (ex.: "Degradê") e, se quiser, o profissional; depois envie as fotos uma a uma, cada uma enquadrada em 4:5. A descrição para leitores de tela começa igual ao estilo e pode ser detalhada em **Editar**. Até 60 fotos, na ordem que quiser.
+
+### Fotos
+
+- **Profissional:** em **Profissionais → Editar**, depois de salvar o cadastro. Enquadramento quadrado, com opção **Preto e branco** (desligada por padrão) e **Remover foto**, que volta para as iniciais.
+- **Site:** em **Configurações → Fotos do site**: topo (16:9), serviços (4:3) e espaço (4:3). Cada foto é gravada assim que enviada.
+- Funciona no celular, inclusive tirando a foto na hora. Arraste para enquadrar e use o zoom (no teclado: setas e + / −). O aparelho já reduz a foto antes de enviar; a API aceita até 10 MB em JPEG, PNG, WebP ou AVIF, reduz para até 1600 px, converte para WebP e apaga a localização (GPS) e os demais dados da câmera.
+- As fotos ficam no próprio Postgres, sem serviço externo. Foto trocada ou removida é apagada se não for usada em outro lugar. Use só fotos próprias ou com licença de uso.
 
 ## Horários e folgas
 
