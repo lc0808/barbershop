@@ -344,6 +344,11 @@ export interface StoredImage {
   sizeBytes: number;
 }
 
+/** Converte a foto enviada em WebP reduzido e sem metadados. */
+export interface ImageProcessor {
+  process(input: Uint8Array): Promise<{ bytes: Uint8Array; width: number; height: number }>;
+}
+
 /** Imagens enviadas pelo painel; "em uso" = referenciada por profissional, fotos do site ou galeria. */
 export interface ImageStore {
   save(image: {

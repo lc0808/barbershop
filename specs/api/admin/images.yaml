@@ -31,7 +31,8 @@ data:
 
 limits:
   upload_max_bytes: 10485760
-  accepted_types: [image/jpeg, image/png, image/webp, image/heic, image/heif]
+  accepted_types: [image/jpeg, image/png, image/webp, image/avif]
+  heic: 'recusado (UNSUPPORTED_IMAGE): o sharp padrão não decodifica HEIC; o campo do painel pede image/jpeg e o Safari do iPhone converte sozinho'
   max_dimension_px: 1600
   min_dimension_px: 200
   webp_quality: 80

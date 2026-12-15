@@ -553,6 +553,10 @@ export const UI_MESSAGES = {
       'Um combo junta pelo menos 2 serviços ativos que não sejam combos. Para desativar um serviço, desative antes os combos que o usam.',
     EMAIL_TAKEN: 'Esse e-mail já tem acesso ao painel.',
     ACCESS_EXISTS: 'Esse profissional já tem acesso ao painel.',
+    FILE_TOO_LARGE: 'A foto passa de 10 MB. Escolha outra ou tire uma nova.',
+    UNSUPPORTED_IMAGE: 'Esse arquivo não é uma foto aceita. Use JPEG, PNG ou WebP.',
+    IMAGE_NOT_FOUND: 'A foto enviada não foi encontrada. Envie de novo.',
+    GALLERY_FULL: 'A galeria já tem 60 fotos. Exclua alguma antes de enviar outra.',
     LAST_ADMIN:
       'O painel precisa de pelo menos um administrador ativo, e você não pode desativar o próprio acesso.',
     NOT_FOUND: 'Não encontramos esse agendamento. Confira o link.',
