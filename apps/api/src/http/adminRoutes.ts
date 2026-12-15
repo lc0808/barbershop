@@ -20,6 +20,8 @@ import type { AdminTimeOffService } from '../application/AdminTimeOffService.js'
 import type { Actor } from '../application/ports.js';
 import { iso, toBookingView } from './adminViews.js';
 import { registerAdminTimeOffRoutes } from './adminTimeOffRoutes.js';
+import { registerAdminHoursRoutes } from './adminHoursRoutes.js';
+import type { AdminHoursService } from '../application/AdminHoursService.js';
 import { parseInput } from './errors.js';
 import { clearSessionCookie, originGuard, sessionToken, setSessionCookie } from './session.js';
 
@@ -28,6 +30,7 @@ export interface AdminRoutesDeps {
   agenda: AdminAgendaService;
   bookings: AdminBookingService;
   timeOff: AdminTimeOffService;
+  hours: AdminHoursService;
   allowedOrigins: readonly string[];
   secureCookies: boolean;
   loginRateLimit: { max: number; timeWindowMs: number };
@@ -133,4 +136,5 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRoutesDeps)
   });
 
   registerAdminTimeOffRoutes(app, { actorOf, timeOff: deps.timeOff });
+  registerAdminHoursRoutes(app, { actorOf, hours: deps.hours });
 }

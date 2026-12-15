@@ -43,7 +43,9 @@ export {
   adminRescheduleBodySchema,
   adminSlotsQuerySchema,
   adminStatusBodySchema,
+  adminProfessionalParamsSchema,
   adminTimeOffBodySchema,
+  adminWeeklyHoursBodySchema,
   adminTimeOffParamsSchema,
   adminTimeOffQuerySchema,
   localTimeSchema,
@@ -73,4 +75,8 @@ export type {
   AdminTimeOffListResponse,
   AdminTimeOffPreviewResponse,
   TimeOffPeriodBody,
+  AdminConflictsResponse,
+  AdminWeeklyHoursBody,
+  AdminWeeklyHoursResponse,
+  AdminWeeklyHoursSavedResponse,
 } from './admin.js';

@@ -197,6 +197,18 @@ export interface TimeOffRecord {
   reason: string | null;
 }
 
+export interface WeeklyShiftRecord {
+  weekday: number;
+  start: string;
+  end: string;
+}
+
+/** Expediente semanal de cada profissional. */
+export interface WorkingHoursStore {
+  weekly(professionalId: string): Promise<WeeklyShiftRecord[]>;
+  replace(professionalId: string, shifts: readonly WeeklyShiftRecord[]): Promise<void>;
+}
+
 /** Bloqueios de agenda (folgas, feriados) mantidos pela equipe. */
 export interface TimeOffStore {
   listEndingAfter(after: number, professionalId: string | null): Promise<TimeOffRecord[]>;

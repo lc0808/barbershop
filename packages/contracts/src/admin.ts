@@ -180,3 +180,31 @@ export interface AdminTimeOffPreviewResponse {
   endsAt: string;
   conflicts: AdminBookingView[];
 }
+
+export const adminProfessionalParamsSchema = z.object({ id: z.uuid() });
+
+export const adminWeeklyHoursBodySchema = z.object({
+  days: z
+    .array(
+      z.object({
+        weekday: z.number().int().min(0).max(6),
+        shifts: z.array(z.object({ start: localTimeSchema, end: localTimeSchema })).max(3),
+      }),
+    )
+    .length(7),
+});
+
+export type AdminWeeklyHoursBody = z.infer<typeof adminWeeklyHoursBodySchema>;
+
+export interface AdminWeeklyHoursResponse {
+  professionalId: string;
+  days: { weekday: number; shifts: AdminShiftView[] }[];
+}
+
+export interface AdminWeeklyHoursSavedResponse extends AdminWeeklyHoursResponse {
+  conflicts: AdminBookingView[];
+}
+
+export interface AdminConflictsResponse {
+  conflicts: AdminBookingView[];
+}

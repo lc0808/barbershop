@@ -5,6 +5,8 @@ import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import { AdminAgendaService } from './application/AdminAgendaService.js';
 import { AdminTimeOffService } from './application/AdminTimeOffService.js';
 import { TimeOffRepository } from './infra/db/TimeOffRepository.js';
+import { AdminHoursService } from './application/AdminHoursService.js';
+import { WorkingHoursRepository } from './infra/db/WorkingHoursRepository.js';
 import { AdminBookingService } from './application/AdminBookingService.js';
 import { AuthService } from './application/AuthService.js';
 import { BookingService } from './application/BookingService.js';
@@ -96,6 +98,13 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
       ),
       timeOff: new AdminTimeOffService(
         new TimeOffRepository(deps.db),
+        agendaReader,
+        schedule,
+        clock,
+        app.log,
+      ),
+      hours: new AdminHoursService(
+        new WorkingHoursRepository(deps.db),
         agendaReader,
         schedule,
         clock,
