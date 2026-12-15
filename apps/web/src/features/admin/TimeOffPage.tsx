@@ -1,4 +1,4 @@
-import type { AdminTimeOffItem, StaffUserView } from '@barbershop/contracts';
+import type { AdminBookingView, AdminTimeOffItem, StaffUserView } from '@barbershop/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { UI_MESSAGES } from '../../app/messages';
@@ -11,6 +11,7 @@ import { canDeleteTimeOff, describeTimeOff } from '../../lib/timeOff';
 import { useNow } from '../../lib/useNow';
 import { AdminShell } from './AdminShell';
 import { TIME_OFF_KEY } from './adminKeys';
+import { AffectedBookings } from './AffectedBookings';
 import { TimeOffDelete } from './TimeOffDelete';
 import { TimeOffDialog } from './TimeOffDialog';
 
@@ -59,6 +60,7 @@ export function TimeOffPage({ user }: { user: StaffUserView }) {
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [affected, setAffected] = useState<AdminBookingView[]>([]);
   const list = useQuery({ queryKey: TIME_OFF_KEY, queryFn: api.timeOffList });
   const timeZone = business.data?.timeZone;
 
@@ -76,11 +78,13 @@ export function TimeOffPage({ user }: { user: StaffUserView }) {
     onError: (error) => setProblem(errorMessage(error instanceof ApiError ? error.code : 'INTERNAL')),
   });
 
+  /** Nome de um profissional pelo id. */
+  const nameOf = (id: string) =>
+    professionals.data?.professionals.find((person) => person.id === id)?.name ?? '';
+
   /** Nome de quem está bloqueado: o profissional ou a barbearia toda. */
   const whoOf = (item: AdminTimeOffItem) =>
-    item.professionalId === null
-      ? TEXT.BUSINESS
-      : (professionals.data?.professionals.find((person) => person.id === item.professionalId)?.name ?? '');
+    item.professionalId === null ? TEXT.BUSINESS : nameOf(item.professionalId);
 
   return (
     <AdminShell user={user} title={UI_MESSAGES.ADMIN.TIME_OFF_TITLE} lead={UI_MESSAGES.ADMIN.TIME_OFF_LEAD}>
@@ -97,6 +101,14 @@ export function TimeOffPage({ user }: { user: StaffUserView }) {
         <p role="status" className="m-0 rounded-xl border border-open/30 bg-open/[0.08] p-3 text-[15px]">
           {notice}
         </p>
+      )}
+      {affected.length > 0 && timeZone && (
+        <AffectedBookings
+          conflicts={affected}
+          user={user}
+          timeZone={timeZone}
+          professionalName={user.role === 'admin' ? (id) => nameOf(id) : undefined}
+        />
       )}
       {problem && (
         <p role="alert" className="m-0 text-[15px] text-red">
@@ -137,7 +149,8 @@ export function TimeOffPage({ user }: { user: StaffUserView }) {
           onCreated={(conflicts) => {
             setCreating(false);
             setProblem(null);
-            setNotice(conflicts === 0 ? TEXT.CREATED : TEXT.CREATED_WITH(conflicts));
+            setNotice(conflicts.length === 0 ? TEXT.CREATED : TEXT.CREATED_WITH(conflicts.length));
+            setAffected(conflicts);
             refresh();
           }}
         />

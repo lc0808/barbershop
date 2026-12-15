@@ -166,6 +166,8 @@ describe('HoursPage', () => {
 
     // Assert
     expect(await screen.findByRole('status')).toHaveTextContent('Horários salvos. 1 agendamento ficou fora');
+    const affected = screen.getByRole('region', { name: 'Agendamentos afetados' });
+    expect(within(affected).getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
     expect(saved).toHaveLength(1);
   });
 });

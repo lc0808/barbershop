@@ -231,12 +231,13 @@ export const UI_MESSAGES = {
         count === 1
           ? '1 agendamento fica dentro do bloqueio'
           : `${count} agendamentos ficam dentro do bloqueio`,
-      CONFLICTS_HINT: 'Eles não serão cancelados. Depois de salvar, remarque ou cancele cada um pela agenda.',
+      CONFLICTS_HINT:
+        'Eles não serão cancelados. Depois de salvar, você remarca ou cancela cada um na lista que aparece.',
       CREATED: 'Bloqueio criado.',
       CREATED_WITH: (count: number) =>
         count === 1
-          ? 'Bloqueio criado. 1 agendamento ficou dentro; remarque ou cancele pela agenda.'
-          : `Bloqueio criado. ${count} agendamentos ficaram dentro; remarque ou cancele pela agenda.`,
+          ? 'Bloqueio criado. 1 agendamento ficou dentro; remarque ou cancele abaixo.'
+          : `Bloqueio criado. ${count} agendamentos ficaram dentro; remarque ou cancele abaixo.`,
       DELETE: 'Excluir bloqueio',
       DELETE_CONFIRM: 'Excluir este bloqueio? Os horários voltam a ficar livres.',
       DELETE_YES: 'Sim, excluir',
@@ -267,14 +268,23 @@ export const UI_MESSAGES = {
       },
       CONFLICTS: (count: number) =>
         count === 1 ? '1 agendamento fica fora do horário' : `${count} agendamentos ficam fora do horário`,
-      CONFLICTS_HINT: 'Eles não serão cancelados. Depois de salvar, remarque ou cancele cada um pela agenda.',
+      CONFLICTS_HINT:
+        'Eles não serão cancelados. Depois de salvar, você remarca ou cancela cada um na lista que aparece.',
       CONFIRM: 'Salvar mesmo assim',
       BACK: 'Voltar',
       SAVED: 'Horários salvos.',
       SAVED_WITH: (count: number) =>
         count === 1
-          ? 'Horários salvos. 1 agendamento ficou fora; remarque ou cancele pela agenda.'
-          : `Horários salvos. ${count} agendamentos ficaram fora; remarque ou cancele pela agenda.`,
+          ? 'Horários salvos. 1 agendamento ficou fora; remarque ou cancele abaixo.'
+          : `Horários salvos. ${count} agendamentos ficaram fora; remarque ou cancele abaixo.`,
+    },
+    AFFECTED: {
+      TITLE: 'Agendamentos afetados',
+      HINT: 'Avise cada cliente pelo WhatsApp e remarque ou cancele.',
+      WHATSAPP: (name: string) => `WhatsApp de ${name}`,
+      CANCEL: 'Cancelar',
+      CANCELLED: 'Cancelado',
+      RESCHEDULED: 'Remarcado',
     },
     HOURS_TITLE: 'Horários da equipe',
     HOURS_LEAD: 'Expediente de cada profissional, por dia da semana.',

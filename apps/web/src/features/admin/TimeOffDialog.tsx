@@ -49,7 +49,7 @@ export function TimeOffDialog({
   now: number;
   timeZone: string;
   onClose: () => void;
-  onCreated: (conflicts: number) => void;
+  onCreated: (conflicts: AdminBookingView[]) => void;
 }) {
   const ids = useId();
   const professionals = useProfessionals();
@@ -74,7 +74,7 @@ export function TimeOffDialog({
     setProblem(errorMessage(error instanceof ApiError ? error.code : 'INTERNAL'));
   const create = useMutation({
     mutationFn: (body: AdminTimeOffBody) => api.createTimeOff(body),
-    onSuccess: (response) => onCreated(response.conflicts.length),
+    onSuccess: (response) => onCreated(response.conflicts),
     onError: fail,
   });
   const preview = useMutation({

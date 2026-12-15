@@ -173,6 +173,9 @@ describe('TimeOffPage', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Bloqueio criado. 1 agendamento ficou dentro',
     );
+    const affected = screen.getByRole('region', { name: 'Agendamentos afetados' });
+    expect(within(affected).getByRole('button', { name: 'Remarcar' })).toBeInTheDocument();
+    expect(affected).toHaveTextContent('Carlos Lima');
     expect(created[0]).toEqual({
       professionalId: RAFAEL,
       period: { kind: 'hours', date: '2026-12-16', start: '14:00', end: '16:00' },

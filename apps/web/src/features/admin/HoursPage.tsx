@@ -11,6 +11,7 @@ import { useBusiness, useProfessionals } from '../../lib/queries';
 import type { WeekDays } from '../../lib/weekHours';
 import { AdminDialog } from './AdminDialog';
 import { AdminShell } from './AdminShell';
+import { AffectedBookings } from './AffectedBookings';
 import { ConflictList } from './ConflictList';
 import { WeekEditor } from './WeekEditor';
 
@@ -26,7 +27,7 @@ function ProfessionalHours({
   professionalId: string;
   initial: WeekDays;
   timeZone: string;
-  onSaved: (conflicts: number) => void;
+  onSaved: (conflicts: AdminBookingView[]) => void;
 }) {
   const [days, setDays] = useState(initial);
   const [problem, setProblem] = useState<string | null>(null);
@@ -38,7 +39,7 @@ function ProfessionalHours({
     mutationFn: () => api.saveHours(professionalId, { days }),
     onSuccess: (response) => {
       setConflicts(null);
-      onSaved(response.conflicts.length);
+      onSaved(response.conflicts);
     },
     onError: fail,
   });
@@ -122,6 +123,7 @@ export function HoursPage({ user }: { user: StaffUserView }) {
   const queryClient = useQueryClient();
   const [chosen, setChosen] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [affected, setAffected] = useState<AdminBookingView[]>([]);
   const people = professionals.data?.professionals ?? [];
   const professionalId = chosen ?? people[0]?.id ?? null;
   const hours = useQuery({
@@ -143,6 +145,7 @@ export function HoursPage({ user }: { user: StaffUserView }) {
           value={professionalId ?? ''}
           onChange={(event) => {
             setNotice(null);
+            setAffected([]);
             setChosen(event.target.value);
           }}
           className={FIELD}
@@ -159,6 +162,9 @@ export function HoursPage({ user }: { user: StaffUserView }) {
           {notice}
         </p>
       )}
+      {affected.length > 0 && timeZone && (
+        <AffectedBookings conflicts={affected} user={user} timeZone={timeZone} />
+      )}
       {hours.isError && (
         <p role="alert" className="m-0 text-[15px] text-red">
           {errorMessage(hours.error instanceof ApiError ? hours.error.code : 'INTERNAL')}
@@ -171,7 +177,8 @@ export function HoursPage({ user }: { user: StaffUserView }) {
           initial={hours.data.days}
           timeZone={timeZone}
           onSaved={(conflicts) => {
-            setNotice(conflicts === 0 ? TEXT.SAVED : TEXT.SAVED_WITH(conflicts));
+            setNotice(conflicts.length === 0 ? TEXT.SAVED : TEXT.SAVED_WITH(conflicts.length));
+            setAffected(conflicts);
             void queryClient.invalidateQueries({ queryKey: ['admin'] });
           }}
         />
