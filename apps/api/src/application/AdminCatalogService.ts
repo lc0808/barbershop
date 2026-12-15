@@ -1,12 +1,36 @@
 import { comboIssue } from './catalogRules.js';
 import { DomainError } from './errors.js';
-import type { Actor, AdminServiceRecord, AppLogger, CatalogAdminStore, ServiceInput } from './ports.js';
+import type {
+  Actor,
+  AdminAgendaReader,
+  AdminProfessionalRecord,
+  AdminServiceRecord,
+  AgendaBooking,
+  AppLogger,
+  CatalogAdminStore,
+  Clock,
+  ProfessionalInput,
+  ServiceInput,
+} from './ports.js';
 
-/** Catálogo pelo admin: listar, criar, alterar e ordenar serviços. */
+const FAR_FUTURE_MS = 400 * 86_400_000;
+
+/** Diz se a lista nova tem exatamente os mesmos ids, sem repetir. */
+function sameIds(ids: readonly string[], current: readonly string[]): boolean {
+  return (
+    ids.length === current.length &&
+    new Set(ids).size === ids.length &&
+    ids.every((id) => current.includes(id))
+  );
+}
+
+/** Catálogo pelo admin: serviços e profissionais (listar, criar, alterar, ordenar e desativar). */
 export class AdminCatalogService {
-  /** Recebe o armazenamento do catálogo e o logger. */
+  /** Recebe o armazenamento do catálogo, a leitura da agenda (afetados), o relógio e o logger. */
   constructor(
     private readonly store: CatalogAdminStore,
+    private readonly agenda: AdminAgendaReader,
+    private readonly clock: Clock,
     private readonly logger: AppLogger,
   ) {}
 
@@ -66,6 +90,108 @@ export class AdminCatalogService {
     if (!same) throw new DomainError('VALIDATION_ERROR');
     await this.store.orderServices(ids);
     this.logger.info({ count: ids.length }, 'Ordem dos serviços alterada');
+  }
+
+  /**
+   * Todos os profissionais (ativos e inativos), na ordem do site, com serviços, horários e acesso.
+   *
+   * @throws DomainError com FORBIDDEN
+   */
+  async listProfessionals(actor: Actor): Promise<AdminProfessionalRecord[]> {
+    this.assertAdmin(actor);
+    return this.store.listProfessionals();
+  }
+
+  /**
+   * Cria um profissional ativo, sem horários (só aparece para agendamento depois do expediente).
+   *
+   * @throws DomainError com FORBIDDEN, VALIDATION_ERROR ou SERVICE_NOT_FOUND
+   */
+  async createProfessional(
+    actor: Actor,
+    input: Omit<ProfessionalInput, 'active'>,
+  ): Promise<AdminProfessionalRecord> {
+    this.assertAdmin(actor);
+    const professional = { ...input, active: true };
+    await this.validateProfessional(professional);
+    const id = await this.store.insertProfessional(professional);
+    this.logger.info({ professionalId: id }, 'Profissional criado');
+    return this.readProfessional(id);
+  }
+
+  /**
+   * Agendamentos confirmados futuros do profissional (o que fica sem atendimento ao desativar).
+   *
+   * @throws DomainError com FORBIDDEN ou NOT_FOUND
+   */
+  async deactivationPreview(actor: Actor, id: string): Promise<AgendaBooking[]> {
+    this.assertAdmin(actor);
+    await this.readProfessional(id);
+    const now = this.clock.now();
+    const upcoming = await this.agenda.confirmedOverlapping({
+      from: now,
+      to: now + FAR_FUTURE_MS,
+      professionalId: id,
+    });
+    return upcoming.filter((booking) => booking.startsAt >= now);
+  }
+
+  /**
+   * Altera o profissional; ao desativar, devolve os agendamentos futuros (nenhum é cancelado) e o acesso dele cai junto.
+   *
+   * @throws DomainError com FORBIDDEN, NOT_FOUND, VALIDATION_ERROR ou SERVICE_NOT_FOUND
+   */
+  async updateProfessional(
+    actor: Actor,
+    id: string,
+    input: ProfessionalInput,
+  ): Promise<{ professional: AdminProfessionalRecord; conflicts: AgendaBooking[] }> {
+    this.assertAdmin(actor);
+    const current = await this.readProfessional(id);
+    await this.validateProfessional(input);
+    const conflicts = current.active && !input.active ? await this.deactivationPreview(actor, id) : [];
+    await this.store.updateProfessional(id, input);
+    this.logger.info(
+      { professionalId: id, active: input.active, conflicts: conflicts.length },
+      'Profissional alterado',
+    );
+    return { professional: await this.readProfessional(id), conflicts };
+  }
+
+  /**
+   * Grava a nova ordem da equipe; a lista precisa ter exatamente os profissionais existentes.
+   *
+   * @throws DomainError com FORBIDDEN ou VALIDATION_ERROR
+   */
+  async orderProfessionals(actor: Actor, ids: readonly string[]): Promise<void> {
+    this.assertAdmin(actor);
+    const current = (await this.store.listProfessionals()).map((person) => person.id);
+    if (!sameIds(ids, current)) throw new DomainError('VALIDATION_ERROR');
+    await this.store.orderProfessionals(ids);
+    this.logger.info({ count: ids.length }, 'Ordem da equipe alterada');
+  }
+
+  /**
+   * Confere o ano de início (não no futuro) e os serviços.
+   *
+   * @throws DomainError com VALIDATION_ERROR ou SERVICE_NOT_FOUND
+   */
+  private async validateProfessional(input: ProfessionalInput): Promise<void> {
+    const year = new Date(this.clock.now()).getUTCFullYear();
+    if (input.careerStartYear !== null && input.careerStartYear > year)
+      throw new DomainError('VALIDATION_ERROR');
+    if (!(await this.store.servicesExist(input.serviceIds))) throw new DomainError('SERVICE_NOT_FOUND');
+  }
+
+  /**
+   * Relê um profissional pelo id.
+   *
+   * @throws DomainError com NOT_FOUND
+   */
+  private async readProfessional(id: string): Promise<AdminProfessionalRecord> {
+    const found = (await this.store.listProfessionals()).find((person) => person.id === id);
+    if (!found) throw new DomainError('NOT_FOUND');
+    return found;
   }
 
   /**

@@ -112,7 +112,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
         clock,
         app.log,
       ),
-      catalog: new AdminCatalogService(new AdminCatalogRepository(deps.db), app.log),
+      catalog: new AdminCatalogService(new AdminCatalogRepository(deps.db), agendaReader, clock, app.log),
       allowedOrigins: deps.corsOrigins ?? [],
       secureCookies: deps.secureCookies ?? false,
       loginRateLimit: deps.loginRateLimit ?? { max: 5, timeWindowMs: 60_000 },

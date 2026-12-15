@@ -240,7 +240,31 @@ export interface CatalogAdminStore {
   updateService(id: string, service: ServiceInput): Promise<boolean>;
   orderServices(ids: readonly string[]): Promise<void>;
   professionalsExist(ids: readonly string[]): Promise<boolean>;
+  servicesExist(ids: readonly string[]): Promise<boolean>;
+  listProfessionals(): Promise<AdminProfessionalRecord[]>;
+  insertProfessional(professional: ProfessionalInput): Promise<string>;
+  updateProfessional(id: string, professional: ProfessionalInput): Promise<boolean>;
+  orderProfessionals(ids: readonly string[]): Promise<void>;
 }
+
+export interface AdminProfessionalRecord {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  specialty: string | null;
+  careerStartYear: number | null;
+  instagram: string | null;
+  active: boolean;
+  sortOrder: number;
+  serviceIds: string[];
+  hasHours: boolean;
+  access: { userId: string; email: string; active: boolean } | null;
+}
+
+export type ProfessionalInput = Pick<
+  AdminProfessionalRecord,
+  'name' | 'specialty' | 'careerStartYear' | 'instagram' | 'active' | 'serviceIds'
+>;
 
 /** Bloqueios de agenda (folgas, feriados) mantidos pela equipe. */
 export interface TimeOffStore {

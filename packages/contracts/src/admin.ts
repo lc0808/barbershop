@@ -265,3 +265,43 @@ export interface AdminServicesResponse {
 export interface AdminServiceResponse {
   service: AdminServiceView;
 }
+
+const INSTAGRAM_PATTERN = /^[A-Za-z0-9._]{1,30}$/;
+
+export const adminProfessionalBodySchema = z.object({
+  name: z.string().trim().min(2).max(40),
+  specialty: z.string().trim().max(60).optional(),
+  careerStartYear: z.number().int().min(1950).max(2100).optional(),
+  instagram: z.string().trim().regex(INSTAGRAM_PATTERN).optional(),
+  serviceIds: z.array(z.uuid()).max(100),
+});
+
+export type AdminProfessionalBody = z.infer<typeof adminProfessionalBodySchema>;
+
+export const adminProfessionalUpdateBodySchema = adminProfessionalBodySchema.extend({ active: z.boolean() });
+
+export interface AdminProfessionalView {
+  id: string;
+  name: string;
+  photoUrl: string | null;
+  specialty: string | null;
+  careerStartYear: number | null;
+  instagram: string | null;
+  active: boolean;
+  sortOrder: number;
+  serviceIds: string[];
+  hasHours: boolean;
+  access: { userId: string; email: string; active: boolean } | null;
+}
+
+export interface AdminProfessionalsResponse {
+  professionals: AdminProfessionalView[];
+}
+
+export interface AdminProfessionalResponse {
+  professional: AdminProfessionalView;
+}
+
+export interface AdminProfessionalSavedResponse extends AdminProfessionalResponse {
+  conflicts: AdminBookingView[];
+}
