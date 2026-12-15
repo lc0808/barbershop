@@ -15,6 +15,10 @@ import type {
   ProfessionalsResponse,
   RescheduleBody,
   ServicesResponse,
+  AdminTimeOffBody,
+  AdminTimeOffCreatedResponse,
+  AdminTimeOffListResponse,
+  AdminTimeOffPreviewResponse,
 } from '@barbershop/contracts';
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? '/api';
@@ -36,7 +40,10 @@ export class ApiError extends Error {
  *
  * @throws ApiError com o código da API, `NETWORK` sem conexão ou `INTERNAL` para resposta inesperada
  */
-async function request<T>(path: string, init: { method?: 'GET' | 'POST'; body?: unknown } = {}): Promise<T> {
+async function request<T>(
+  path: string,
+  init: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown } = {},
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -126,6 +133,13 @@ export const api = {
       method: 'POST',
       body: { status },
     }),
+  timeOffList: () => request<AdminTimeOffListResponse>('/admin/time-off'),
+  timeOffPreview: (body: AdminTimeOffBody) =>
+    request<AdminTimeOffPreviewResponse>('/admin/time-off/preview', { method: 'POST', body }),
+  createTimeOff: (body: AdminTimeOffBody) =>
+    request<AdminTimeOffCreatedResponse>('/admin/time-off', { method: 'POST', body }),
+  deleteTimeOff: (id: string) =>
+    request<null>(`/admin/time-off/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   agenda: (date: string) =>
     request<AdminDayResponse>(`/admin/agenda?${new URLSearchParams({ date }).toString()}`),
 };
