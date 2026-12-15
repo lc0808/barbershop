@@ -26,6 +26,8 @@ import { registerAdminHoursRoutes } from './adminHoursRoutes.js';
 import { registerAdminCatalogRoutes } from './adminCatalogRoutes.js';
 import { registerAdminStaffRoutes } from './adminStaffRoutes.js';
 import { registerAdminSettingsRoutes } from './adminSettingsRoutes.js';
+import { registerImageRoutes } from './imageRoutes.js';
+import type { ImageService } from '../application/ImageService.js';
 import type { AdminSettingsService } from '../application/AdminSettingsService.js';
 import type { AdminStaffService } from '../application/AdminStaffService.js';
 import type { AdminCatalogService } from '../application/AdminCatalogService.js';
@@ -45,6 +47,8 @@ export interface AdminRoutesDeps {
   allowedOrigins: readonly string[];
   secureCookies: boolean;
   loginRateLimit: { max: number; timeWindowMs: number };
+  images: ImageService;
+  imageUploadRateLimit: { max: number; timeWindowMs: number };
 }
 
 /** Rotas do painel da equipe; toda mudança passa pelo guarda de Origin e toda rota, menos o login, exige sessão. */
@@ -158,4 +162,5 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRoutesDeps)
   registerAdminCatalogRoutes(app, { actorOf, catalog: deps.catalog });
   registerAdminStaffRoutes(app, { actorOf, staff: deps.staff });
   registerAdminSettingsRoutes(app, { actorOf, settings: deps.settings });
+  registerImageRoutes(app, { actorOf, images: deps.images, uploadRateLimit: deps.imageUploadRateLimit });
 }

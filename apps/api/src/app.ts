@@ -14,7 +14,13 @@ import { AuthService } from './application/AuthService.js';
 import { BookingService } from './application/BookingService.js';
 import { CatalogService } from './application/CatalogService.js';
 import { ManageBookingService } from './application/ManageBookingService.js';
-import type { Clock, PasswordHasher, TokenService, RandomSource } from './application/ports.js';
+import type {
+  Clock,
+  PasswordHasher,
+  TokenService,
+  RandomSource,
+  ImageProcessor,
+} from './application/ports.js';
 import { SlotService } from './application/SlotService.js';
 import { registerAdminRoutes } from './http/adminRoutes.js';
 import { registerCatalogRoutes } from './http/catalogRoutes.js';
@@ -29,6 +35,10 @@ import { ScheduleRepository } from './infra/db/ScheduleRepository.js';
 import { StaffRepository } from './infra/db/StaffRepository.js';
 import { CryptoRandom, CryptoTokens, SystemClock } from './infra/system.js';
 import { AdminStaffService } from './application/AdminStaffService.js';
+import multipart from '@fastify/multipart';
+import { ImageService } from './application/ImageService.js';
+import { ImageRepository } from './infra/db/ImageRepository.js';
+import { SharpImageProcessor } from './infra/sharpImages.js';
 import { AdminSettingsService } from './application/AdminSettingsService.js';
 import { AdminSettingsRepository } from './infra/db/AdminSettingsRepository.js';
 
@@ -40,6 +50,8 @@ export interface AppDependencies {
   corsOrigins?: string[];
   bookingRateLimit?: { max: number; timeWindowMs: number };
   loginRateLimit?: { max: number; timeWindowMs: number };
+  imageUploadRateLimit?: { max: number; timeWindowMs: number };
+  imageProcessor?: ImageProcessor;
   passwordHasher?: PasswordHasher;
   random?: RandomSource;
   secureCookies?: boolean;
@@ -60,6 +72,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
 
   void app.register(cors, { origin: deps.corsOrigins ?? false });
   void app.register(cookie);
+  void app.register(multipart);
   void app.register(rateLimit, { global: false });
 
   app.setErrorHandler(handleError);
@@ -118,6 +131,13 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
       allowedOrigins: deps.corsOrigins ?? [],
       secureCookies: deps.secureCookies ?? false,
       loginRateLimit: deps.loginRateLimit ?? { max: 5, timeWindowMs: 60_000 },
+      images: new ImageService(
+        new ImageRepository(deps.db),
+        deps.imageProcessor ?? new SharpImageProcessor(),
+        clock,
+        app.log,
+      ),
+      imageUploadRateLimit: deps.imageUploadRateLimit ?? { max: 30, timeWindowMs: 60_000 },
     });
   });
 

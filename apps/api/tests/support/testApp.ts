@@ -53,7 +53,12 @@ export async function seedScenario(db: Database): Promise<void> {
  * Usa um PGlite novo, a menos que outro banco (ex.: Postgres real) seja informado.
  */
 export async function createTestApp(
-  options: { rateLimitMax?: number; loginRateLimitMax?: number; database?: DatabaseHandle } = {},
+  options: {
+    rateLimitMax?: number;
+    loginRateLimitMax?: number;
+    imageRateLimitMax?: number;
+    database?: DatabaseHandle;
+  } = {},
 ): Promise<TestApp> {
   const database = options.database ?? (await openPglite());
   await seedScenario(database.db);
@@ -71,6 +76,7 @@ export async function createTestApp(
     logger: createLogger({ level: 'info', destination }),
     bookingRateLimit: { max: options.rateLimitMax ?? 1000, timeWindowMs: 60_000 },
     loginRateLimit: { max: options.loginRateLimitMax ?? 1000, timeWindowMs: 60_000 },
+    imageUploadRateLimit: { max: options.imageRateLimitMax ?? 1000, timeWindowMs: 60_000 },
     corsOrigins: [SITE_ORIGIN],
     passwordHasher: new FakeHasher(),
   });
