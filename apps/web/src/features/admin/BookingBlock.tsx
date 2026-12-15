@@ -40,6 +40,9 @@ export function BookingBlock({
         </span>
         <span className="truncate font-semibold">{booking.customer.name}</span>
         <span className="truncate text-muted">{details}</span>
+        {booking.status !== 'confirmed' && (
+          <span className="sr-only">{UI_MESSAGES.ADMIN.STATUS[booking.status]}</span>
+        )}
       </button>
     );
   return (
