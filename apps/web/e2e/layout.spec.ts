@@ -103,6 +103,18 @@ const PAGES = [
     ready: (page: Page) => expect(page.getByRole('button', { name: 'Nova senha' }).first()).toBeVisible(),
   },
   {
+    name: 'painel-perguntas',
+    path: '/painel/perguntas',
+    login: true,
+    ready: (page: Page) => expect(page.getByRole('button', { name: 'Nova pergunta' })).toBeVisible(),
+  },
+  {
+    name: 'painel-configuracoes',
+    path: '/painel/configuracoes',
+    login: true,
+    ready: (page: Page) => expect(page.getByLabel('Nome da barbearia')).toBeVisible(),
+  },
+  {
     name: '404',
     path: '/nao-existe',
     ready: (page: Page) => expect(page.getByRole('heading', { level: 1 })).toBeVisible(),

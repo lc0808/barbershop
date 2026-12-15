@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** Campo com rótulo acima (ligado pelo id) e dica opcional abaixo. */
+/** Campo com rótulo acima (ligado pelo id) e dica opcional abaixo, com id `${id}-hint` para o aria-describedby. */
 export function Field({
   id,
   label,
@@ -18,7 +18,11 @@ export function Field({
         {label}
       </label>
       {children}
-      {hint && <p className="m-0 text-[14px] text-muted">{hint}</p>}
+      {hint && (
+        <p id={`${id}-hint`} className="m-0 text-[14px] text-muted">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

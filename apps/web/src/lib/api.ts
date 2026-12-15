@@ -1,4 +1,9 @@
 import type {
+  AdminFaqBody,
+  AdminFaqListResponse,
+  AdminFaqResponse,
+  AdminSettingsBody,
+  AdminSettingsResponse,
   AdminPasswordResetResponse,
   AdminStaffBody,
   AdminStaffCreatedResponse,
@@ -198,6 +203,15 @@ export const api = {
       method: 'PUT',
       body: { active },
     }),
+  settings: () => request<AdminSettingsResponse>('/admin/settings'),
+  saveSettings: (body: AdminSettingsBody) =>
+    request<AdminSettingsResponse>('/admin/settings', { method: 'PUT', body }),
+  adminFaq: () => request<AdminFaqListResponse>('/admin/faq'),
+  createFaq: (body: AdminFaqBody) => request<AdminFaqResponse>('/admin/faq', { method: 'POST', body }),
+  updateFaq: (id: string, body: AdminFaqBody) =>
+    request<AdminFaqResponse>(`/admin/faq/${encodeURIComponent(id)}`, { method: 'PUT', body }),
+  deleteFaq: (id: string) => request<null>(`/admin/faq/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  orderFaq: (ids: string[]) => request<null>('/admin/faq/order', { method: 'PUT', body: { ids } }),
   adminProfessionals: () => request<AdminProfessionalsResponse>('/admin/professionals'),
   createProfessional: (body: AdminProfessionalBody) =>
     request<AdminProfessionalResponse>('/admin/professionals', { method: 'POST', body }),
