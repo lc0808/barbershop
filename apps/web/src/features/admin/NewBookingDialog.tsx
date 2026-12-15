@@ -1,5 +1,5 @@
 import type { AdminCreateBookingBody, StaffUserView } from '@barbershop/contracts';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
 import { UI_MESSAGES } from '../../app/messages';
 import { BTN_PRIMARY, FIELD } from '../../components/ui/styles';
@@ -13,6 +13,17 @@ import { ADMIN_SLOTS_KEY } from './adminKeys';
 import { SlotChooser } from './SlotChooser';
 
 const CONFLICTS = new Set(['SLOT_TAKEN', 'SLOT_UNAVAILABLE']);
+const PHONE_DIGITS = 11;
+
+/** Consulta do cliente já cadastrado com esse WhatsApp (compartilhada entre a busca e o aviso). */
+function customerQuery(phone: string, enabled: boolean) {
+  return {
+    queryKey: ['admin', 'customer', phone],
+    queryFn: () => api.customerLookup(phone),
+    enabled,
+    staleTime: 60_000,
+  };
+}
 
 /** Novo agendamento pela equipe: serviços, profissional, horário livre e dados do cliente. */
 export function NewBookingDialog({
@@ -38,6 +49,23 @@ export function NewBookingDialog({
   const [startsAt, setStartsAt] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const phoneComplete = phone.replace(/\D/g, '').length === PHONE_DIGITS;
+  const known = useQuery(customerQuery(phone, phoneComplete));
+  const knownName = phoneComplete ? (known.data?.customer?.name ?? null) : null;
+
+  /** Aplica a máscara e, com o número completo, preenche o nome vazio com o já cadastrado. */
+  const changePhone = (raw: string) => {
+    const masked = maskPhone(raw);
+    setPhone(masked);
+    if (masked.replace(/\D/g, '').length !== PHONE_DIGITS) return;
+    queryClient
+      .fetchQuery(customerQuery(masked, true))
+      .then((response) => {
+        const found = response.customer?.name;
+        if (found) setName((current) => (current.trim() === '' ? found : current));
+      })
+      .catch(() => undefined);
+  };
   const [notes, setNotes] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [errors, setErrors] = useState<CustomerErrors>({});
@@ -190,7 +218,7 @@ export function NewBookingDialog({
             inputMode="tel"
             autoComplete="off"
             value={phone}
-            onChange={(event) => setPhone(maskPhone(event.target.value))}
+            onChange={(event) => changePhone(event.target.value)}
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={errors.phone ? `${ids}-phone-error` : undefined}
             className={FIELD}
@@ -200,6 +228,23 @@ export function NewBookingDialog({
               {UI_MESSAGES.ADMIN.PHONE_ERROR}
             </p>
           )}
+          <div aria-live="polite">
+            {knownName &&
+              (name.trim() === knownName ? (
+                <p className="m-0 text-sm text-muted">{UI_MESSAGES.ADMIN.KNOWN_CUSTOMER(knownName)}</p>
+              ) : (
+                <div className="grid gap-2 rounded-[10px] border border-brass/40 bg-brass/10 p-3">
+                  <p className="m-0 text-sm">{UI_MESSAGES.ADMIN.OTHER_NAME(knownName)}</p>
+                  <button
+                    type="button"
+                    onClick={() => setName(knownName)}
+                    className="justify-self-start text-sm font-semibold text-action underline underline-offset-4"
+                  >
+                    {UI_MESSAGES.ADMIN.USE_NAME(knownName)}
+                  </button>
+                </div>
+              ))}
+          </div>
         </div>
         <div className="grid gap-2">
           <label htmlFor={`${ids}-notes`} className="text-sm font-semibold">

@@ -210,3 +210,9 @@ export interface AdminWeeklyHoursSavedResponse extends AdminWeeklyHoursResponse 
 export interface AdminConflictsResponse {
   conflicts: AdminBookingView[];
 }
+
+export const adminCustomerLookupQuerySchema = z.object({ phone: z.string().trim().min(1).max(30) });
+
+export interface AdminCustomerLookupResponse {
+  customer: { name: string } | null;
+}

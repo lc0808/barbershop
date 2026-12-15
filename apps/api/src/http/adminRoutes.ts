@@ -1,5 +1,6 @@
 import {
   adminAgendaQuerySchema,
+  adminCustomerLookupQuerySchema,
   adminBookingParamsSchema,
   adminCreateBookingBodySchema,
   adminRescheduleBodySchema,
@@ -8,6 +9,7 @@ import {
   loginBodySchema,
   logoutQuerySchema,
   type AdminBookingResponse,
+  type AdminCustomerLookupResponse,
   type AdminDayResponse,
   type ListSlotsResponse,
   type SessionResponse,
@@ -133,6 +135,13 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRoutesDeps)
     const id = bookingId(request);
     const body = parseInput(adminStatusBodySchema, request.body);
     return { booking: toBookingView(await deps.bookings.setStatus(actor, id, body.status)) };
+  });
+
+  app.get('/admin/customers/lookup', async (request): Promise<AdminCustomerLookupResponse> => {
+    await actorOf(request);
+    const query = parseInput(adminCustomerLookupQuerySchema, request.query);
+    const name = await deps.bookings.customerName(query.phone);
+    return { customer: name === null ? null : { name } };
   });
 
   registerAdminTimeOffRoutes(app, { actorOf, timeOff: deps.timeOff });

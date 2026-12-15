@@ -316,6 +316,10 @@ export const UI_MESSAGES = {
     CANCEL_YES: 'Sim, cancelar',
     CANCEL_NO: 'Voltar',
     NEW_BOOKING: 'Novo agendamento',
+    KNOWN_CUSTOMER: (name: string) => `Cliente cadastrado como ${name}.`,
+    OTHER_NAME: (name: string) =>
+      `Este WhatsApp está cadastrado como ${name}. Agendar com outro nome troca o nome do cliente.`,
+    USE_NAME: (name: string) => `Usar ${name}`,
     NEW_CLOSE: 'Fechar novo agendamento',
     RESCHEDULE: 'Remarcar',
     RESCHEDULE_CLOSE: 'Fechar remarcação',

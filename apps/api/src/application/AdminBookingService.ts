@@ -1,3 +1,4 @@
+import { normalizeBrazilianMobile } from '@barbershop/core';
 import type { BookingService } from './BookingService.js';
 import { DomainError } from './errors.js';
 import type {
@@ -55,6 +56,17 @@ export class AdminBookingService {
       { source: 'staff' },
     );
     return this.read(created.booking.id);
+  }
+
+  /**
+   * Nome já cadastrado para um WhatsApp (formato livre), para a equipe conferir antes de agendar.
+   *
+   * @throws DomainError com INVALID_PHONE
+   */
+  async customerName(phone: string): Promise<string | null> {
+    const normalized = normalizeBrazilianMobile(phone);
+    if (!normalized) throw new DomainError('INVALID_PHONE');
+    return this.agenda.customerNameByPhone(normalized);
   }
 
   /**

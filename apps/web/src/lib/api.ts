@@ -23,6 +23,7 @@ import type {
   AdminWeeklyHoursBody,
   AdminWeeklyHoursResponse,
   AdminWeeklyHoursSavedResponse,
+  AdminCustomerLookupResponse,
 } from '@barbershop/contracts';
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? '/api';
@@ -137,6 +138,10 @@ export const api = {
       method: 'POST',
       body: { status },
     }),
+  customerLookup: (phone: string) =>
+    request<AdminCustomerLookupResponse>(
+      `/admin/customers/lookup?${new URLSearchParams({ phone }).toString()}`,
+    ),
   timeOffList: () => request<AdminTimeOffListResponse>('/admin/time-off'),
   timeOffPreview: (body: AdminTimeOffBody) =>
     request<AdminTimeOffPreviewResponse>('/admin/time-off/preview', { method: 'POST', body }),

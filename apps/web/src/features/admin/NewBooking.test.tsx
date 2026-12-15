@@ -19,6 +19,14 @@ beforeEach(() => {
     http.get(`${API_URL}/admin/agenda`, ({ request }) =>
       HttpResponse.json(day(new URL(request.url).searchParams.get('date') ?? DATE)),
     ),
+    http.get(`${API_URL}/admin/customers/lookup`, ({ request }) =>
+      HttpResponse.json({
+        customer:
+          new URL(request.url).searchParams.get('phone') === '(11) 91234-5678'
+            ? { name: 'Bruno Alves' }
+            : null,
+      }),
+    ),
     http.get(`${API_URL}/admin/slots`, ({ request }) => {
       const params = new URL(request.url).searchParams;
       slotQueries.push(params);
@@ -90,6 +98,42 @@ describe('novo agendamento pelo painel', () => {
     const last = slotQueries.at(-1);
     expect(last?.get('serviceIds')).toBe(CUT);
     expect(last?.get('date')).toBe(DATE);
+  });
+
+  it('WhatsApp já cadastrado preenche o nome vazio e avisa', async () => {
+    // Arrange
+    const { events, dialog } = await openForm();
+
+    // Act
+    await events.type(within(dialog).getByLabelText('WhatsApp'), '11912345678');
+
+    // Assert
+    expect(await within(dialog).findByText('Cliente cadastrado como Bruno Alves.')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Nome do cliente')).toHaveValue('Bruno Alves');
+  });
+
+  it('nome diferente do cadastrado avisa que vai trocar e oferece o nome cadastrado', async () => {
+    // Arrange
+    const { events, dialog } = await openForm();
+    await events.click(within(dialog).getByLabelText('Nome do cliente'));
+    await events.paste('Bruno');
+
+    // Act
+    await events.type(within(dialog).getByLabelText('WhatsApp'), '11912345678');
+
+    // Assert
+    expect(
+      await within(dialog).findByText(
+        'Este WhatsApp está cadastrado como Bruno Alves. Agendar com outro nome troca o nome do cliente.',
+      ),
+    ).toBeInTheDocument();
+
+    // Act
+    await events.click(within(dialog).getByRole('button', { name: 'Usar Bruno Alves' }));
+
+    // Assert
+    expect(within(dialog).getByLabelText('Nome do cliente')).toHaveValue('Bruno Alves');
+    expect(within(dialog).queryByText(/troca o nome do cliente/)).not.toBeInTheDocument();
   });
 
   it('mostra só os profissionais que fazem os serviços escolhidos', async () => {

@@ -86,6 +86,15 @@ export class AdminAgendaRepository implements AdminAgendaReader {
     return row ?? null;
   }
 
+  /** Nome do cliente com esse telefone (E.164), se já agendou alguma vez. */
+  async customerNameByPhone(phone: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ name: customers.name })
+      .from(customers)
+      .where(eq(customers.phone, phone));
+    return row?.name ?? null;
+  }
+
   /** Agendamentos confirmados que se sobrepõem ao intervalo; com profissional, só os dele. */
   confirmedOverlapping(query: {
     from: number;

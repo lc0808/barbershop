@@ -188,6 +188,7 @@ export interface AdminAgendaReader {
     professionalId: string | null;
   }): Promise<{ professionals: AgendaProfessional[]; bookings: AgendaBooking[] }>;
   booking(id: string): Promise<AgendaBooking | null>;
+  customerNameByPhone(phone: string): Promise<string | null>;
   confirmedOverlapping(query: {
     from: number;
     to: number;
