@@ -305,3 +305,40 @@ export interface AdminProfessionalResponse {
 export interface AdminProfessionalSavedResponse extends AdminProfessionalResponse {
   conflicts: AdminBookingView[];
 }
+
+export const adminStaffBodySchema = z
+  .object({
+    email: z.string().trim().toLowerCase().pipe(z.email()),
+    role: z.enum(['admin', 'professional']),
+    professionalId: z.uuid().optional(),
+  })
+  .refine((body) => (body.role === 'professional') === (body.professionalId !== undefined));
+
+export type AdminStaffBody = z.infer<typeof adminStaffBodySchema>;
+
+export const adminStaffUpdateBodySchema = z.object({ active: z.boolean() });
+
+export interface AdminStaffView {
+  id: string;
+  email: string;
+  role: 'admin' | 'professional';
+  professionalId: string | null;
+  name: string;
+  active: boolean;
+}
+
+export interface AdminStaffListResponse {
+  staff: AdminStaffView[];
+}
+
+export interface AdminStaffResponse {
+  user: AdminStaffView;
+}
+
+export interface AdminStaffCreatedResponse extends AdminStaffResponse {
+  temporaryPassword: string;
+}
+
+export interface AdminPasswordResetResponse {
+  temporaryPassword: string;
+}

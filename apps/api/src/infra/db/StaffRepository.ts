@@ -1,5 +1,12 @@
-import { eq, sql } from 'drizzle-orm';
-import type { StaffRole, StaffSessionRecord, StaffStore, StaffUserRecord } from '../../application/ports.js';
+import { asc, eq, sql } from 'drizzle-orm';
+import type {
+  StaffAdminStore,
+  StaffMemberRecord,
+  StaffRole,
+  StaffSessionRecord,
+  StaffStore,
+  StaffUserRecord,
+} from '../../application/ports.js';
 import type { Database } from './client.js';
 import { professionals, staffSessions, staffUsers } from './schema.js';
 
@@ -11,7 +18,7 @@ export interface NewStaffUser {
 }
 
 /** Usuários da equipe e sessões do painel no Postgres. */
-export class StaffRepository implements StaffStore {
+export class StaffRepository implements StaffStore, StaffAdminStore {
   /** Recebe a conexão Drizzle. */
   constructor(private readonly db: Database) {}
 
@@ -53,6 +60,49 @@ export class StaffRepository implements StaffStore {
     }
     await this.insertUser({ email, passwordHash, role: 'admin', professionalId: null });
     return 'created';
+  }
+
+  /** Todos os acessos, por e-mail, sem o hash. */
+  async listStaff(): Promise<StaffMemberRecord[]> {
+    const rows = await this.selectUsers().orderBy(asc(staffUsers.email));
+    return rows.map((row) => ({
+      id: row.id,
+      email: row.email,
+      role: row.role,
+      professionalId: row.professionalId,
+      name: row.name,
+      active: row.active,
+    }));
+  }
+
+  /** Troca o hash da senha e encerra as sessões do usuário, numa transação. */
+  async setPassword(id: string, passwordHash: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.update(staffUsers).set({ passwordHash }).where(eq(staffUsers.id, id));
+      await tx.delete(staffSessions).where(eq(staffSessions.userId, id));
+    });
+  }
+
+  /** Ativa ou desativa o acesso; desativar encerra as sessões, numa transação. */
+  async setActive(id: string, active: boolean): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx.update(staffUsers).set({ active }).where(eq(staffUsers.id, id));
+      if (!active) await tx.delete(staffSessions).where(eq(staffSessions.userId, id));
+    });
+  }
+
+  /** Diz se o e-mail já tem acesso (sem diferenciar maiúsculas). */
+  async emailTaken(email: string): Promise<boolean> {
+    return (await this.findUserByEmail(email)) !== null;
+  }
+
+  /** `true`/`false` conforme o profissional está ativo; `null` se não existe. */
+  async professionalActive(id: string): Promise<boolean | null> {
+    const [row] = await this.db
+      .select({ active: professionals.active })
+      .from(professionals)
+      .where(eq(professionals.id, id));
+    return row?.active ?? null;
   }
 
   /** Grava uma sessão nova. */

@@ -14,7 +14,7 @@ import { AuthService } from './application/AuthService.js';
 import { BookingService } from './application/BookingService.js';
 import { CatalogService } from './application/CatalogService.js';
 import { ManageBookingService } from './application/ManageBookingService.js';
-import type { Clock, PasswordHasher, TokenService } from './application/ports.js';
+import type { Clock, PasswordHasher, TokenService, RandomSource } from './application/ports.js';
 import { SlotService } from './application/SlotService.js';
 import { registerAdminRoutes } from './http/adminRoutes.js';
 import { registerCatalogRoutes } from './http/catalogRoutes.js';
@@ -27,7 +27,8 @@ import { CatalogRepository } from './infra/db/CatalogRepository.js';
 import type { Database } from './infra/db/client.js';
 import { ScheduleRepository } from './infra/db/ScheduleRepository.js';
 import { StaffRepository } from './infra/db/StaffRepository.js';
-import { CryptoTokens, SystemClock } from './infra/system.js';
+import { CryptoRandom, CryptoTokens, SystemClock } from './infra/system.js';
+import { AdminStaffService } from './application/AdminStaffService.js';
 
 export interface AppDependencies {
   db: Database;
@@ -38,6 +39,7 @@ export interface AppDependencies {
   bookingRateLimit?: { max: number; timeWindowMs: number };
   loginRateLimit?: { max: number; timeWindowMs: number };
   passwordHasher?: PasswordHasher;
+  random?: RandomSource;
   secureCookies?: boolean;
 }
 
@@ -77,13 +79,9 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
     });
   });
   const agendaReader = new AdminAgendaRepository(deps.db);
-  const auth = new AuthService(
-    new StaffRepository(deps.db),
-    deps.passwordHasher ?? new Argon2Hasher(),
-    tokens,
-    clock,
-    app.log,
-  );
+  const staffStore = new StaffRepository(deps.db);
+  const hasher = deps.passwordHasher ?? new Argon2Hasher();
+  const auth = new AuthService(staffStore, hasher, tokens, clock, app.log);
   void app.register(async (scope) => {
     registerAdminRoutes(scope, {
       auth,
@@ -113,6 +111,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
         app.log,
       ),
       catalog: new AdminCatalogService(new AdminCatalogRepository(deps.db), agendaReader, clock, app.log),
+      staff: new AdminStaffService(staffStore, hasher, deps.random ?? new CryptoRandom(), app.log),
       allowedOrigins: deps.corsOrigins ?? [],
       secureCookies: deps.secureCookies ?? false,
       loginRateLimit: deps.loginRateLimit ?? { max: 5, timeWindowMs: 60_000 },

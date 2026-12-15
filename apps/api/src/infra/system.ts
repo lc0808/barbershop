@@ -1,5 +1,5 @@
-import { createHash, randomBytes } from 'node:crypto';
-import type { Clock, TokenService } from '../application/ports.js';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
+import type { Clock, RandomSource, TokenService } from '../application/ports.js';
 
 /** Relógio real do sistema. */
 export class SystemClock implements Clock {
@@ -19,5 +19,13 @@ export class CryptoTokens implements TokenService {
   /** Hash SHA-256 (hex) do token, para guardar e buscar sem conhecer o token. */
   hash(token: string): string {
     return createHash('sha256').update(token).digest('hex');
+  }
+}
+
+/** Sorteio com o gerador criptográfico do Node. */
+export class CryptoRandom implements RandomSource {
+  /** Inteiro uniforme em [0, max). */
+  pick(max: number): number {
+    return randomInt(max);
   }
 }

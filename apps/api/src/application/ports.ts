@@ -4,6 +4,11 @@ export interface Clock {
   now(): Instant;
 }
 
+/** Sorteio criptográfico de inteiros em [0, max). */
+export interface RandomSource {
+  pick(max: number): number;
+}
+
 export interface TokenService {
   generate(): string;
   hash(token: string): string;
@@ -139,6 +144,30 @@ export interface StaffSessionRecord {
 export interface PasswordHasher {
   hash(plain: string): Promise<string>;
   verify(hash: string, plain: string): Promise<boolean>;
+}
+
+export interface StaffMemberRecord {
+  id: string;
+  email: string;
+  role: StaffRole;
+  professionalId: string | null;
+  name: string;
+  active: boolean;
+}
+
+/** Acessos da equipe mantidos pelo admin; trocar senha ou desativar encerra as sessões do usuário. */
+export interface StaffAdminStore {
+  listStaff(): Promise<StaffMemberRecord[]>;
+  insertUser(user: {
+    email: string;
+    passwordHash: string;
+    role: StaffRole;
+    professionalId: string | null;
+  }): Promise<string>;
+  setPassword(id: string, passwordHash: string): Promise<void>;
+  setActive(id: string, active: boolean): Promise<void>;
+  emailTaken(email: string): Promise<boolean>;
+  professionalActive(id: string): Promise<boolean | null>;
 }
 
 /** Usuários da equipe e suas sessões. */
