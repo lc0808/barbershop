@@ -1,4 +1,9 @@
-import type { AdminBookingView, AdminDayResponse, StaffUserView } from '@barbershop/contracts';
+import type {
+  AdminBookingView,
+  AdminDayResponse,
+  AdminTimeOffView,
+  StaffUserView,
+} from '@barbershop/contracts';
 import { useState } from 'react';
 import { UI_MESSAGES } from '../../app/messages';
 import { ChipScroller } from '../../components/ui/ChipScroller';
@@ -16,6 +21,7 @@ type Entry =
       startsAt: string;
       endsAt: string;
       label: string;
+      block: AdminTimeOffView;
       professionalName: string;
     };
 
@@ -25,11 +31,13 @@ export function DayList({
   bookings,
   user,
   onSelect,
+  onSelectTimeOff,
 }: {
   day: AdminDayResponse;
   bookings: AdminBookingView[];
   user: StaffUserView;
   onSelect: (id: string) => void;
+  onSelectTimeOff: (block: AdminTimeOffView, professionalName: string) => void;
 }) {
   const [professionalId, setProfessionalId] = useState<string | null>(null);
   const names = new Map(day.professionals.map((professional) => [professional.id, professional.name]));
@@ -47,6 +55,7 @@ export function DayList({
           startsAt: block.startsAt,
           endsAt: block.endsAt,
           label: block.reason ?? UI_MESSAGES.ADMIN.TIME_OFF,
+          block,
           professionalName: professional.name,
         })),
       ),
@@ -92,13 +101,21 @@ export function DayList({
                 professionalName={showFilter ? names.get(entry.booking.professionalId) : undefined}
               />
             ) : (
-              <div className="time-off rounded-lg border border-line px-3 py-2 text-[13px] text-muted">
+              <button
+                type="button"
+                onClick={() => onSelectTimeOff(entry.block, entry.professionalName)}
+                aria-label={UI_MESSAGES.ADMIN.TIME_OFF_PAGE.BLOCK_LABEL(
+                  entry.label,
+                  timeRange(entry.startsAt, entry.endsAt, day.timeZone),
+                )}
+                className="press time-off block w-full cursor-pointer rounded-lg border border-line px-3 py-2 text-left text-[13px] text-muted"
+              >
                 <p className="m-0 font-semibold tabular-nums">
                   {timeRange(entry.startsAt, entry.endsAt, day.timeZone)}
                 </p>
                 <p className="m-0 text-[15px] font-semibold text-ink">{entry.label}</p>
                 {showFilter && <p className="m-0">{entry.professionalName}</p>}
-              </div>
+              </button>
             )}
           </li>
         ))}

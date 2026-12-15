@@ -1,3 +1,4 @@
+import type { StaffUserView } from '@barbershop/contracts';
 import { localDateOf } from '@barbershop/core';
 import { UI_MESSAGES } from '../app/messages';
 import { addDays, formatDayMonth, formatTime, weekdayShort } from './time';
@@ -34,4 +35,9 @@ export function describeTimeOff(range: { startsAt: string; endsAt: string }, tim
       ? formatTime(end, timeZone)
       : `${shortDay(lastDay).toLowerCase()} ${formatTime(end, timeZone)}`;
   return `${shortDay(firstDay)} · ${formatTime(start, timeZone)}–${endText}`;
+}
+
+/** Admin exclui qualquer bloqueio; profissional só os próprios (nunca o da barbearia). */
+export function canDeleteTimeOff(user: StaffUserView, professionalId: string | null): boolean {
+  return user.role === 'admin' || (professionalId !== null && professionalId === user.professionalId);
 }

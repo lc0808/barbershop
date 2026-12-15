@@ -1,4 +1,4 @@
-import type { StaffUserView } from '@barbershop/contracts';
+import type { AdminTimeOffView, StaffUserView } from '@barbershop/contracts';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -17,6 +17,8 @@ import { NewBookingDialog } from './NewBookingDialog';
 import { RescheduleDialog } from './RescheduleDialog';
 import { DayColumns } from './DayColumns';
 import { DayList } from './DayList';
+import { TimeOffSheet } from './TimeOffSheet';
+import { TIME_OFF_KEY } from './adminKeys';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const ICON_BTN =
@@ -30,7 +32,8 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
   const [showCancelled, setShowCancelled] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [panel, setPanel] = useState<'details' | 'new' | 'reschedule' | null>(null);
-  const [notice, setNotice] = useState<BookingOutcome | null>(null);
+  const [notice, setNotice] = useState<BookingOutcome | 'time_off_deleted' | null>(null);
+  const [block, setBlock] = useState<{ value: AdminTimeOffView; who: string } | null>(null);
   const queryClient = useQueryClient();
   const closeSheet = useCallback(() => {
     setSelectedId(null);
@@ -40,8 +43,11 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
     setSelectedId(id);
     setPanel('details');
   }, []);
+  const selectBlock = useCallback((value: AdminTimeOffView, who: string) => {
+    setBlock({ value, who: value.professionalId === null ? UI_MESSAGES.ADMIN.TIME_OFF_PAGE.BUSINESS : who });
+  }, []);
   const finish = useCallback(
-    (outcome: BookingOutcome) => {
+    (outcome: BookingOutcome | 'time_off_deleted') => {
       setSelectedId(null);
       setPanel(null);
       setNotice(outcome);
@@ -172,6 +178,20 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
             }}
           />
         )}
+        {agenda.data && block && (
+          <TimeOffSheet
+            block={block.value}
+            who={block.who}
+            user={user}
+            timeZone={agenda.data.timeZone}
+            onClose={() => setBlock(null)}
+            onDeleted={() => {
+              setBlock(null);
+              void queryClient.invalidateQueries({ queryKey: TIME_OFF_KEY });
+              finish('time_off_deleted');
+            }}
+          />
+        )}
         {date && timeZone && panel === 'new' && (
           <NewBookingDialog
             user={user}
@@ -194,8 +214,19 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
                 {UI_MESSAGES.ADMIN.EMPTY_DAY}
               </p>
             )}
-            <DayColumns day={agenda.data} bookings={bookings} onSelect={select} />
-            <DayList day={agenda.data} bookings={bookings} user={user} onSelect={select} />
+            <DayColumns
+              day={agenda.data}
+              bookings={bookings}
+              onSelect={select}
+              onSelectTimeOff={selectBlock}
+            />
+            <DayList
+              day={agenda.data}
+              bookings={bookings}
+              user={user}
+              onSelect={select}
+              onSelectTimeOff={selectBlock}
+            />
           </div>
         )}
       </main>

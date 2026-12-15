@@ -157,7 +157,13 @@ export interface AgendaProfessional {
   name: string;
   photoUrl: string | null;
   shifts: { start: string; end: string }[];
-  timeOff: { startsAt: number; endsAt: number; reason: string | null }[];
+  timeOff: {
+    id: string;
+    professionalId: string | null;
+    startsAt: number;
+    endsAt: number;
+    reason: string | null;
+  }[];
 }
 
 export interface AgendaBooking {

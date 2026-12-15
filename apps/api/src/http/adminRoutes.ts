@@ -86,9 +86,9 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRoutesDeps)
       professionals: day.professionals.map((professional) => ({
         ...professional,
         timeOff: professional.timeOff.map((block) => ({
+          ...block,
           startsAt: iso(block.startsAt),
           endsAt: iso(block.endsAt),
-          reason: block.reason,
         })),
       })),
       bookings: day.bookings.map(toBookingView),

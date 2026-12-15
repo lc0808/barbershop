@@ -1,7 +1,14 @@
-import type { AdminBookingView, AdminDayResponse } from '@barbershop/contracts';
+import type { AdminBookingView, AdminDayResponse, AdminTimeOffView } from '@barbershop/contracts';
 import { UI_MESSAGES } from '../../app/messages';
 import { Avatar } from '../../components/ui/Avatar';
-import { gridRange, minutesOf, minutesWithinDay, placeBlock, type GridRange } from '../../lib/agenda';
+import {
+  gridRange,
+  minutesOf,
+  minutesWithinDay,
+  placeBlock,
+  timeRange,
+  type GridRange,
+} from '../../lib/agenda';
 import { BookingBlock } from './BookingBlock';
 
 const PX_PER_MIN = 1.8;
@@ -24,10 +31,12 @@ export function DayColumns({
   day,
   bookings,
   onSelect,
+  onSelectTimeOff,
 }: {
   day: AdminDayResponse;
   bookings: AdminBookingView[];
   onSelect: (id: string) => void;
+  onSelectTimeOff: (block: AdminTimeOffView, professionalName: string) => void;
 }) {
   const range = gridRange(
     day.professionals.map((professional) => professional.shifts),
@@ -102,9 +111,19 @@ export function DayColumns({
                 range={range}
                 start={minutesWithinDay(block.startsAt, day.date, day.timeZone)}
                 end={minutesWithinDay(block.endsAt, day.date, day.timeZone)}
-                className="time-off flex items-start px-3 py-2 text-[13px] font-semibold text-muted"
+                className="time-off"
               >
-                {block.reason ?? UI_MESSAGES.ADMIN.TIME_OFF}
+                <button
+                  type="button"
+                  onClick={() => onSelectTimeOff(block, professional.name)}
+                  aria-label={UI_MESSAGES.ADMIN.TIME_OFF_PAGE.BLOCK_LABEL(
+                    block.reason ?? UI_MESSAGES.ADMIN.TIME_OFF,
+                    timeRange(block.startsAt, block.endsAt, day.timeZone),
+                  )}
+                  className="flex size-full cursor-pointer items-start px-3 py-2 text-left text-[13px] font-semibold text-muted hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+                >
+                  {block.reason ?? UI_MESSAGES.ADMIN.TIME_OFF}
+                </button>
               </Band>
             ))}
             {bookings

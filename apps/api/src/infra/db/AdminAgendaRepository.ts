@@ -38,9 +38,9 @@ export class AdminAgendaRepository implements AdminAgendaReader {
         shifts: shifts
           .filter((shift) => shift.professionalId === person.id)
           .map(({ start, end }) => ({ start, end })),
-        timeOff: blocks
-          .filter((block) => block.professionalId === null || block.professionalId === person.id)
-          .map(({ startsAt, endsAt, reason }) => ({ startsAt, endsAt, reason })),
+        timeOff: blocks.filter(
+          (block) => block.professionalId === null || block.professionalId === person.id,
+        ),
       })),
       bookings: booked,
     };
@@ -63,6 +63,7 @@ export class AdminAgendaRepository implements AdminAgendaReader {
   private blocks(ids: string[], from: number, to: number) {
     return this.db
       .select({
+        id: timeOff.id,
         professionalId: timeOff.professionalId,
         startsAt: timeOff.startsAt,
         endsAt: timeOff.endsAt,

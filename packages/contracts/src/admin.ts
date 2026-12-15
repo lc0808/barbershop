@@ -39,6 +39,8 @@ export interface AdminShiftView {
 }
 
 export interface AdminTimeOffView {
+  id: string;
+  professionalId: string | null;
   startsAt: string;
   endsAt: string;
   reason: string | null;

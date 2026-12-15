@@ -2,21 +2,21 @@ import type { AdminTimeOffItem, StaffUserView } from '@barbershop/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { UI_MESSAGES } from '../../app/messages';
-import { BTN_PRIMARY, BTN_SECONDARY } from '../../components/ui/styles';
+import { BTN_PRIMARY } from '../../components/ui/styles';
 import { api, ApiError } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
 import { useBusiness, useProfessionals } from '../../lib/queries';
 import { todayIn } from '../../lib/time';
-import { describeTimeOff } from '../../lib/timeOff';
+import { canDeleteTimeOff, describeTimeOff } from '../../lib/timeOff';
 import { useNow } from '../../lib/useNow';
 import { AdminShell } from './AdminShell';
 import { TIME_OFF_KEY } from './adminKeys';
+import { TimeOffDelete } from './TimeOffDelete';
 import { TimeOffDialog } from './TimeOffDialog';
 
 const TEXT = UI_MESSAGES.ADMIN.TIME_OFF_PAGE;
-const SMALL_BTN = 'min-h-10 px-4 text-[14px]';
 
-/** Um bloqueio da lista, com exclusão em dois toques para quem pode excluir. */
+/** Um bloqueio da lista, com exclusão para quem pode excluir. */
 function TimeOffRow({
   item,
   who,
@@ -32,7 +32,6 @@ function TimeOffRow({
   onDelete: () => void;
   deleting: boolean;
 }) {
-  const [confirming, setConfirming] = useState(false);
   return (
     <li className="grid gap-3 rounded-xl border border-line bg-paper p-4 sm:flex sm:items-center">
       <div className="min-w-0 flex-1">
@@ -42,37 +41,11 @@ function TimeOffRow({
           <p className="m-0 mt-0.5 text-[15px] text-muted [overflow-wrap:anywhere]">{item.reason}</p>
         )}
       </div>
-      {canDelete &&
-        (confirming ? (
-          <div className="grid gap-2 sm:max-w-[320px]">
-            <p className="m-0 text-[14px]">{TEXT.DELETE_CONFIRM}</p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                className={`${BTN_SECONDARY} ${SMALL_BTN} flex-1`}
-              >
-                {TEXT.DELETE_NO}
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={onDelete}
-                className={`${BTN_PRIMARY} ${SMALL_BTN} flex-1`}
-              >
-                {TEXT.DELETE_YES}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setConfirming(true)}
-            className={`${BTN_SECONDARY} ${SMALL_BTN}`}
-          >
-            {TEXT.DELETE}
-          </button>
-        ))}
+      {canDelete && (
+        <div className="sm:max-w-[320px]">
+          <TimeOffDelete onConfirm={onDelete} pending={deleting} />
+        </div>
+      )}
     </li>
   );
 }
@@ -147,10 +120,7 @@ export function TimeOffPage({ user }: { user: StaffUserView }) {
                 item={item}
                 who={whoOf(item)}
                 period={describeTimeOff(item, timeZone)}
-                canDelete={
-                  user.role === 'admin' ||
-                  (item.professionalId !== null && item.professionalId === user.professionalId)
-                }
+                canDelete={canDeleteTimeOff(user, item.professionalId)}
                 deleting={remove.isPending}
                 onDelete={() => remove.mutate(item.id)}
               />

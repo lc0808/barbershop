@@ -96,7 +96,13 @@ describe('GET /admin/agenda', () => {
         photoUrl: null,
         shifts: [{ start: '09:00', end: '10:00' }],
         timeOff: [
-          { startsAt: '2026-12-15T12:45:00.000Z', endsAt: '2026-12-15T13:00:00.000Z', reason: 'Médico' },
+          {
+            id: expect.any(String),
+            professionalId: ANA,
+            startsAt: '2026-12-15T12:45:00.000Z',
+            endsAt: '2026-12-15T13:00:00.000Z',
+            reason: 'Médico',
+          },
         ],
       },
       { id: BRUNO, name: 'Bruno', photoUrl: null, shifts: [{ start: '09:00', end: '10:00' }], timeOff: [] },
@@ -128,6 +134,14 @@ describe('GET /admin/agenda', () => {
     expect(body.bookings[2]).toMatchObject({ cancelledBy: 'customer', priceCents: 6500 });
   });
 
+  const BUSINESS_DAY_OFF = {
+    id: expect.any(String),
+    professionalId: null,
+    startsAt: '2026-12-16T03:00:00.000Z',
+    endsAt: '2026-12-17T03:00:00.000Z',
+    reason: null,
+  };
+
   it('inclui o bloqueio geral do estabelecimento em todas as colunas', async () => {
     // Arrange
     await setup();
@@ -138,8 +152,8 @@ describe('GET /admin/agenda', () => {
 
     // Assert
     expect(body.professionals.map((p: { timeOff: unknown[] }) => p.timeOff)).toEqual([
-      [{ startsAt: '2026-12-16T03:00:00.000Z', endsAt: '2026-12-17T03:00:00.000Z', reason: null }],
-      [{ startsAt: '2026-12-16T03:00:00.000Z', endsAt: '2026-12-17T03:00:00.000Z', reason: null }],
+      [BUSINESS_DAY_OFF],
+      [BUSINESS_DAY_OFF],
     ]);
     expect(body.professionals[0].shifts).toEqual([]);
     expect(body.bookings).toEqual([]);

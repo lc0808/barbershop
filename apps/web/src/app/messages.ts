@@ -242,6 +242,8 @@ export const UI_MESSAGES = {
       DELETE_YES: 'Sim, excluir',
       DELETE_NO: 'Não',
       DELETED: 'Bloqueio excluído.',
+      SHEET_TITLE: 'Bloqueio',
+      BLOCK_LABEL: (label: string, range: string) => `Bloqueio: ${label}, ${range}`,
     },
     HOURS_TITLE: 'Horários da equipe',
     HOURS_LEAD: 'Expediente de cada profissional, por dia da semana.',
@@ -295,6 +297,7 @@ export const UI_MESSAGES = {
       cancelled: 'Agendamento cancelado.',
       completed: 'Atendimento marcado como concluído.',
       no_show: 'Falta registrada.',
+      time_off_deleted: 'Bloqueio excluído.',
     },
     STATUS: {
       confirmed: 'Confirmado',

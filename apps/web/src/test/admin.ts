@@ -52,7 +52,15 @@ export function day(date: string): AdminDayResponse {
         name: 'Diego',
         photoUrl: null,
         shifts: [{ start: '09:00', end: '12:00' }],
-        timeOff: [{ startsAt: `${date}T14:00:00.000Z`, endsAt: `${date}T15:00:00.000Z`, reason: 'Almoço' }],
+        timeOff: [
+          {
+            id: 't-almoco',
+            professionalId: DIEGO,
+            startsAt: `${date}T14:00:00.000Z`,
+            endsAt: `${date}T15:00:00.000Z`,
+            reason: 'Almoço',
+          },
+        ],
       },
     ],
     bookings: [
