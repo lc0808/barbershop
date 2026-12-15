@@ -29,6 +29,8 @@ import { ScheduleRepository } from './infra/db/ScheduleRepository.js';
 import { StaffRepository } from './infra/db/StaffRepository.js';
 import { CryptoRandom, CryptoTokens, SystemClock } from './infra/system.js';
 import { AdminStaffService } from './application/AdminStaffService.js';
+import { AdminSettingsService } from './application/AdminSettingsService.js';
+import { AdminSettingsRepository } from './infra/db/AdminSettingsRepository.js';
 
 export interface AppDependencies {
   db: Database;
@@ -112,6 +114,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
       ),
       catalog: new AdminCatalogService(new AdminCatalogRepository(deps.db), agendaReader, clock, app.log),
       staff: new AdminStaffService(staffStore, hasher, deps.random ?? new CryptoRandom(), app.log),
+      settings: new AdminSettingsService(new AdminSettingsRepository(deps.db), app.log),
       allowedOrigins: deps.corsOrigins ?? [],
       secureCookies: deps.secureCookies ?? false,
       loginRateLimit: deps.loginRateLimit ?? { max: 5, timeWindowMs: 60_000 },

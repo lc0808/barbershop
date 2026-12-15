@@ -295,6 +295,48 @@ export type ProfessionalInput = Pick<
   'name' | 'specialty' | 'careerStartYear' | 'instagram' | 'active' | 'serviceIds'
 >;
 
+export interface AdminSettingsRecord {
+  name: string;
+  timeZone: string;
+  whatsapp: string | null;
+  instagram: string | null;
+  addressLine: string | null;
+  city: string | null;
+  addressReference: string | null;
+  parking: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  paymentMethods: string[];
+  amenities: string[];
+  lateToleranceMin: number | null;
+  googleRating: number | null;
+  googleReviewCount: number | null;
+  googleReviewsUrl: string | null;
+  slotStepMin: number;
+  leadTimeMin: number;
+  horizonDays: number;
+  bufferMin: number;
+  maxActiveBookingsPerPhone: number;
+  changeCutoffMin: number;
+}
+
+export interface FaqRecord {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+/** Configurações da barbearia e perguntas frequentes mantidas pelo admin. */
+export interface SettingsAdminStore {
+  readSettings(): Promise<AdminSettingsRecord>;
+  updateSettings(settings: Omit<AdminSettingsRecord, 'timeZone'>): Promise<void>;
+  listFaq(): Promise<FaqRecord[]>;
+  insertFaq(item: Omit<FaqRecord, 'id'>): Promise<string>;
+  updateFaq(id: string, item: Omit<FaqRecord, 'id'>): Promise<boolean>;
+  deleteFaq(id: string): Promise<boolean>;
+  orderFaq(ids: readonly string[]): Promise<void>;
+}
+
 /** Bloqueios de agenda (folgas, feriados) mantidos pela equipe. */
 export interface TimeOffStore {
   listEndingAfter(after: number, professionalId: string | null): Promise<TimeOffRecord[]>;

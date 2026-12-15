@@ -25,6 +25,8 @@ import { registerAdminTimeOffRoutes } from './adminTimeOffRoutes.js';
 import { registerAdminHoursRoutes } from './adminHoursRoutes.js';
 import { registerAdminCatalogRoutes } from './adminCatalogRoutes.js';
 import { registerAdminStaffRoutes } from './adminStaffRoutes.js';
+import { registerAdminSettingsRoutes } from './adminSettingsRoutes.js';
+import type { AdminSettingsService } from '../application/AdminSettingsService.js';
 import type { AdminStaffService } from '../application/AdminStaffService.js';
 import type { AdminCatalogService } from '../application/AdminCatalogService.js';
 import type { AdminHoursService } from '../application/AdminHoursService.js';
@@ -39,6 +41,7 @@ export interface AdminRoutesDeps {
   hours: AdminHoursService;
   catalog: AdminCatalogService;
   staff: AdminStaffService;
+  settings: AdminSettingsService;
   allowedOrigins: readonly string[];
   secureCookies: boolean;
   loginRateLimit: { max: number; timeWindowMs: number };
@@ -154,4 +157,5 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRoutesDeps)
   registerAdminHoursRoutes(app, { actorOf, hours: deps.hours });
   registerAdminCatalogRoutes(app, { actorOf, catalog: deps.catalog });
   registerAdminStaffRoutes(app, { actorOf, staff: deps.staff });
+  registerAdminSettingsRoutes(app, { actorOf, settings: deps.settings });
 }

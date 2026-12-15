@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AMENITIES, PAYMENT_METHODS, type Amenity, type PaymentMethod } from './catalog.js';
 import { MAX_SERVICES_PER_BOOKING } from './booking.js';
 import type { BookingStatus } from './booking.js';
 
@@ -341,4 +342,97 @@ export interface AdminStaffCreatedResponse extends AdminStaffResponse {
 
 export interface AdminPasswordResetResponse {
   temporaryPassword: string;
+}
+
+export const SLOT_STEP_OPTIONS = [5, 10, 15, 20, 30, 60] as const;
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullable()
+    .transform((value) => value || null);
+
+export const adminSettingsBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(60),
+    whatsapp: z.string().trim().max(30).nullable(),
+    instagram: z.string().trim().regex(INSTAGRAM_PATTERN).nullable(),
+    addressLine: optionalText(120),
+    city: optionalText(60),
+    addressReference: optionalText(120),
+    parking: optionalText(120),
+    latitude: z.number().min(-90).max(90).nullable(),
+    longitude: z.number().min(-180).max(180).nullable(),
+    paymentMethods: z.array(z.enum(PAYMENT_METHODS)).max(PAYMENT_METHODS.length),
+    amenities: z.array(z.enum(AMENITIES)).max(AMENITIES.length),
+    lateToleranceMin: z.number().int().min(0).max(60).nullable(),
+    googleRating: z.number().min(1).max(5).nullable(),
+    googleReviewCount: z.number().int().min(0).max(1_000_000).nullable(),
+    googleReviewsUrl: z
+      .url({ protocol: /^https$/ })
+      .max(300)
+      .nullable(),
+    slotStepMin: z.union(SLOT_STEP_OPTIONS.map((value) => z.literal(value))),
+    leadTimeMin: z.number().int().min(0).max(1440),
+    horizonDays: z.number().int().min(1).max(180),
+    bufferMin: z.number().int().min(0).max(60),
+    maxActiveBookingsPerPhone: z.number().int().min(1).max(10),
+    changeCutoffMin: z.number().int().min(0).max(2880),
+  })
+  .strict()
+  .refine((body) => (body.latitude === null) === (body.longitude === null))
+  .refine(
+    (body) =>
+      (body.googleRating === null) === (body.googleReviewCount === null) &&
+      (body.googleRating === null) === (body.googleReviewsUrl === null),
+  );
+
+export type AdminSettingsBody = z.infer<typeof adminSettingsBodySchema>;
+
+export interface AdminSettingsResponse {
+  name: string;
+  timeZone: string;
+  whatsapp: string | null;
+  instagram: string | null;
+  addressLine: string | null;
+  city: string | null;
+  addressReference: string | null;
+  parking: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  paymentMethods: PaymentMethod[];
+  amenities: Amenity[];
+  lateToleranceMin: number | null;
+  googleRating: number | null;
+  googleReviewCount: number | null;
+  googleReviewsUrl: string | null;
+  slotStepMin: number;
+  leadTimeMin: number;
+  horizonDays: number;
+  bufferMin: number;
+  maxActiveBookingsPerPhone: number;
+  changeCutoffMin: number;
+}
+
+export const adminFaqBodySchema = z.object({
+  question: z.string().trim().min(5).max(160),
+  answer: z.string().trim().min(5).max(800),
+});
+
+export type AdminFaqBody = z.infer<typeof adminFaqBodySchema>;
+
+export interface AdminFaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface AdminFaqListResponse {
+  items: AdminFaqItem[];
+}
+
+export interface AdminFaqResponse {
+  item: AdminFaqItem;
 }
