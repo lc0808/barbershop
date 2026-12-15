@@ -237,6 +237,7 @@ describe('rotas do painel sem sessão', () => {
   it.each([
     ['GET', '/admin/auth/me'],
     ['GET', '/admin/agenda?date=2026-12-15'],
+    ['GET', `/admin/slots?date=2026-12-15&serviceIds=${MISSING}&professionalId=${MISSING}`],
     ['POST', '/admin/bookings'],
     ['POST', `/admin/bookings/${MISSING}/cancel`],
     ['POST', `/admin/bookings/${MISSING}/reschedule`],

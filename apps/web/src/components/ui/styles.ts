@@ -5,3 +5,5 @@ export const BTN_SECONDARY = `${BTN} border border-line bg-paper text-ink hover:
 export const LINK_ACTION = 'font-semibold text-action no-underline hover:underline underline-offset-4';
 export const PANEL = 'rounded-2xl border border-line bg-paper';
 export const WRAP = 'mx-auto w-full max-w-[1240px] px-4 sm:px-8';
+export const FIELD =
+  'min-h-12 w-full rounded-[10px] border border-line bg-paper px-4 text-base text-ink transition-colors duration-200 hover:border-ink/30 focus:border-brand aria-[invalid=true]:border-red';

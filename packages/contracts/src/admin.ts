@@ -107,4 +107,22 @@ export const adminStatusBodySchema = z.object({
 
 export type AdminStatusBody = z.infer<typeof adminStatusBodySchema>;
 
+export const adminSlotsQuerySchema = z.object({
+  date: z.iso.date(),
+  serviceIds: z
+    .string()
+    .transform((value) => value.split(','))
+    .pipe(
+      z
+        .array(z.uuid())
+        .min(1)
+        .max(MAX_SERVICES_PER_BOOKING)
+        .refine((ids) => new Set(ids).size === ids.length, { message: 'serviços repetidos' }),
+    ),
+  professionalId: z.uuid(),
+  excludeBookingId: z.uuid().optional(),
+});
+
+export type AdminSlotsQuery = z.infer<typeof adminSlotsQuerySchema>;
+
 export const adminBookingParamsSchema = z.object({ id: z.uuid() });

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
-import { BTN_SECONDARY } from '../../components/ui/styles';
+import { BTN_PRIMARY, BTN_SECONDARY } from '../../components/ui/styles';
 import { visibleBookings } from '../../lib/agenda';
 import { api, ApiError } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
@@ -13,6 +13,8 @@ import { useNow } from '../../lib/useNow';
 import { weekdayOf } from '@barbershop/core';
 import { AdminHeader } from './AdminHeader';
 import { BookingSheet, type BookingOutcome } from './BookingSheet';
+import { NewBookingDialog } from './NewBookingDialog';
+import { RescheduleDialog } from './RescheduleDialog';
 import { DayColumns } from './DayColumns';
 import { DayList } from './DayList';
 
@@ -27,12 +29,21 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
   const [params, setParams] = useSearchParams();
   const [showCancelled, setShowCancelled] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [panel, setPanel] = useState<'details' | 'new' | 'reschedule' | null>(null);
   const [notice, setNotice] = useState<BookingOutcome | null>(null);
   const queryClient = useQueryClient();
-  const closeSheet = useCallback(() => setSelectedId(null), []);
+  const closeSheet = useCallback(() => {
+    setSelectedId(null);
+    setPanel(null);
+  }, []);
+  const select = useCallback((id: string) => {
+    setSelectedId(id);
+    setPanel('details');
+  }, []);
   const finish = useCallback(
     (outcome: BookingOutcome) => {
       setSelectedId(null);
+      setPanel(null);
       setNotice(outcome);
       void queryClient.invalidateQueries({ queryKey: ['admin', 'agenda'] });
     },
@@ -63,10 +74,10 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
   return (
     <div className="min-h-dvh bg-mist">
       <AdminHeader user={user} />
-      <main className="mx-auto grid w-full max-w-[1440px] gap-4 px-4 py-5 sm:px-6">
+      <main className="mx-auto grid w-full max-w-[1440px] gap-4 px-4 pt-5 pb-28 sm:px-6 lg:pb-8">
         {date && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
               <h1 className="m-0 text-[24px] leading-tight font-semibold tracking-tight sm:text-[28px]">
                 {`${weekdayLong(weekdayOf(date))}, ${longDate(date)}`}
               </h1>
@@ -109,6 +120,15 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
               />
               {UI_MESSAGES.ADMIN.SHOW_CANCELLED}
             </label>
+            <div className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-20 lg:static">
+              <button
+                type="button"
+                onClick={() => setPanel('new')}
+                className={`${BTN_PRIMARY} w-full shadow-lg lg:shadow-none`}
+              >
+                {UI_MESSAGES.ADMIN.NEW_BOOKING}
+              </button>
+            </div>
           </div>
         )}
         {(agenda.isPending || business.isPending) && (
@@ -126,7 +146,7 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
             {UI_MESSAGES.ADMIN.DONE[notice]}
           </p>
         )}
-        {agenda.data && selected && (
+        {agenda.data && selected && panel === 'details' && (
           <BookingSheet
             booking={selected}
             timeZone={agenda.data.timeZone}
@@ -136,6 +156,31 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
             now={now}
             onClose={closeSheet}
             onDone={finish}
+            onReschedule={() => setPanel('reschedule')}
+          />
+        )}
+        {agenda.data && selected && panel === 'reschedule' && (
+          <RescheduleDialog
+            booking={selected}
+            user={user}
+            timeZone={agenda.data.timeZone}
+            onClose={closeSheet}
+            onDone={(next) => {
+              goTo(next);
+              finish('rescheduled');
+            }}
+          />
+        )}
+        {date && timeZone && panel === 'new' && (
+          <NewBookingDialog
+            user={user}
+            initialDate={date}
+            timeZone={timeZone}
+            onClose={closeSheet}
+            onCreated={(next) => {
+              goTo(next);
+              finish('created');
+            }}
           />
         )}
         {agenda.data && (
@@ -145,8 +190,8 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
                 {UI_MESSAGES.ADMIN.EMPTY_DAY}
               </p>
             )}
-            <DayColumns day={agenda.data} bookings={bookings} onSelect={setSelectedId} />
-            <DayList day={agenda.data} bookings={bookings} user={user} onSelect={setSelectedId} />
+            <DayColumns day={agenda.data} bookings={bookings} onSelect={select} />
+            <DayList day={agenda.data} bookings={bookings} user={user} onSelect={select} />
           </>
         )}
       </main>

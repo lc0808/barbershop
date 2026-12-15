@@ -4,14 +4,11 @@ import { useId, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
 import { BarberMark } from '../../components/brand/BarberMark';
-import { BTN_PRIMARY, LINK_ACTION, PANEL } from '../../components/ui/styles';
+import { BTN_PRIMARY, FIELD, LINK_ACTION, PANEL } from '../../components/ui/styles';
 import { api, ApiError } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
 import { useBusiness } from '../../lib/queries';
 import { safeReturnPath, SESSION_KEY, useSession } from './useSession';
-
-const FIELD =
-  'min-h-12 w-full rounded-[10px] border border-line bg-paper px-4 text-base text-ink transition-colors duration-200 hover:border-ink/30 focus:border-brand';
 
 /** Tela de login da equipe; depois de entrar, volta à página do painel que a pessoa queria abrir. */
 export function LoginPage() {

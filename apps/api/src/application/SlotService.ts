@@ -39,10 +39,14 @@ export class SlotService {
 
   /**
    * Lista os horários livres do dia para os serviços pedidos, com os profissionais livres em cada um.
+   * A equipe pode pedir sem antecedência mínima e sem contar um agendamento que está remarcando.
    *
    * @throws DomainError com SERVICE_NOT_FOUND, PROFESSIONAL_NOT_FOUND ou SERVICE_NOT_OFFERED
    */
-  async list(request: SlotRequest): Promise<AvailableSlot[]> {
+  async list(
+    request: SlotRequest,
+    options: { leadTimeMin?: number; excludeBookingId?: string | undefined } = {},
+  ): Promise<AvailableSlot[]> {
     const context = await this.resolveContext(request.serviceIds, request.professionalId);
     const byStart = new Map<Instant, string[]>();
     for (const professional of context.candidates) {
@@ -50,7 +54,8 @@ export class SlotService {
         professional.id,
         request.date,
         context,
-        context.settings.leadTimeMin,
+        options.leadTimeMin ?? context.settings.leadTimeMin,
+        options.excludeBookingId,
       );
       for (const start of starts) byStart.set(start, [...(byStart.get(start) ?? []), professional.id]);
     }

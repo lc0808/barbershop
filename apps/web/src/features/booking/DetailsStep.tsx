@@ -4,7 +4,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
 import { StepShell } from '../../components/layout/StepShell';
-import { BTN_PRIMARY } from '../../components/ui/styles';
+import { BTN_PRIMARY, FIELD } from '../../components/ui/styles';
 import { api, ApiError } from '../../lib/api';
 import { maskPhone, NAME_MAX, NOTES_MAX, validateCustomer, type CustomerErrors } from '../../lib/customer';
 import { errorMessage } from '../../lib/errors';
@@ -20,8 +20,6 @@ interface Draft {
 
 const EMPTY: Draft = { name: '', phone: '', notes: '' };
 const CONFLICTS = new Set(['SLOT_TAKEN', 'SLOT_UNAVAILABLE']);
-const FIELD =
-  'min-h-12 w-full rounded-[10px] border border-line bg-paper px-4 text-base text-ink transition-colors duration-200 hover:border-ink/30 focus:border-brand aria-[invalid=true]:border-red';
 const FORM_ID = 'customer-details';
 
 /** Lê o rascunho repassado pelo passo 3 depois de um conflito, se for válido. */

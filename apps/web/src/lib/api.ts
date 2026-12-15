@@ -4,6 +4,8 @@ import type {
   CreateBookingResponse,
   AdminDayResponse,
   AdminBookingResponse,
+  AdminCreateBookingBody,
+  AdminRescheduleBody,
   FaqResponse,
   LoginBody,
   SessionResponse,
@@ -93,6 +95,27 @@ export const api = {
   login: (body: LoginBody) => request<SessionResponse>('/admin/auth/login', { method: 'POST', body }),
   logout: () => request<null>('/admin/auth/logout', { method: 'POST', body: {} }),
   me: () => request<SessionResponse>('/admin/auth/me'),
+  adminSlots: (query: {
+    date: string;
+    serviceIds: readonly string[];
+    professionalId: string;
+    excludeBookingId?: string | undefined;
+  }) =>
+    request<ListSlotsResponse>(
+      `/admin/slots?${new URLSearchParams({
+        date: query.date,
+        serviceIds: query.serviceIds.join(','),
+        professionalId: query.professionalId,
+        ...(query.excludeBookingId ? { excludeBookingId: query.excludeBookingId } : {}),
+      }).toString()}`,
+    ),
+  createStaffBooking: (body: AdminCreateBookingBody) =>
+    request<AdminBookingResponse>('/admin/bookings', { method: 'POST', body }),
+  rescheduleBooking: (id: string, body: AdminRescheduleBody) =>
+    request<AdminBookingResponse>(`/admin/bookings/${encodeURIComponent(id)}/reschedule`, {
+      method: 'POST',
+      body,
+    }),
   cancelBooking: (id: string) =>
     request<AdminBookingResponse>(`/admin/bookings/${encodeURIComponent(id)}/cancel`, {
       method: 'POST',

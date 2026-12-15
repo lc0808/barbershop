@@ -48,6 +48,12 @@ endpoints:
                           customer: { name, phone }, notes, cancelledBy }>
       }
     rules: 'profissional só recebe a própria coluna; cancelados vêm por último no dia e o front os esconde por padrão'
+  slots:
+    method: GET
+    path: /admin/slots
+    query: 'date, serviceIds (separados por vírgula), professionalId; excludeBookingId opcional (remarcação)'
+    response_200: '{ slots: Array<{ startsAt, professionalIds }> }'
+    rules: 'mesmo cálculo do site, sem antecedência mínima (encaixe de quem chegou agora); com excludeBookingId o próprio agendamento não conta como ocupado; profissional só consulta a própria agenda (FORBIDDEN)'
   create:
     method: POST
     path: /admin/bookings

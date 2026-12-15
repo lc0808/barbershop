@@ -32,7 +32,7 @@ export class AdminBookingService {
     private readonly staffWriter: StaffBookingWriter,
     private readonly agenda: AdminAgendaReader,
     private readonly schedule: ScheduleReader,
-    private readonly slots: SlotService,
+    private readonly slotService: SlotService,
     private readonly clock: Clock,
     private readonly logger: AppLogger,
   ) {}
@@ -55,6 +55,24 @@ export class AdminBookingService {
       { source: 'staff' },
     );
     return this.read(created.booking.id);
+  }
+
+  /**
+   * Horários livres para a equipe: sem antecedência mínima e, ao remarcar, sem contar o próprio agendamento.
+   *
+   * @throws DomainError com FORBIDDEN, SERVICE_NOT_FOUND, PROFESSIONAL_NOT_FOUND ou SERVICE_NOT_OFFERED
+   */
+  async slots(
+    actor: Actor,
+    request: {
+      date: string;
+      serviceIds: readonly string[];
+      professionalId: string;
+      excludeBookingId?: string | undefined;
+    },
+  ): Promise<{ startsAt: number; professionalIds: string[] }[]> {
+    this.assertCanUse(actor, request.professionalId);
+    return this.slotService.list(request, { leadTimeMin: 0, excludeBookingId: request.excludeBookingId });
   }
 
   /**
@@ -140,8 +158,8 @@ export class AdminBookingService {
   private async move(booking: StaffBookingRecord, professionalId: string, startsAt: number): Promise<void> {
     if (booking.status !== 'confirmed') throw new DomainError('BOOKING_NOT_ACTIVE');
     const settings = await this.schedule.getSettings();
-    const context = await this.slots.contextFor(settings, booking.services, professionalId);
-    const free = await this.slots.freeCandidatesAt(context, startsAt, false, booking.id, 0);
+    const context = await this.slotService.contextFor(settings, booking.services, professionalId);
+    const free = await this.slotService.freeCandidatesAt(context, startsAt, false, booking.id, 0);
     if (free.length === 0) throw new DomainError('SLOT_UNAVAILABLE');
     const endsAt = startsAt + context.durationMin * MINUTE_MS;
     const moved = await this.writer.reschedule(booking.id, {

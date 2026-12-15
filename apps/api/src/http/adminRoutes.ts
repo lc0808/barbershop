@@ -3,12 +3,14 @@ import {
   adminBookingParamsSchema,
   adminCreateBookingBodySchema,
   adminRescheduleBodySchema,
+  adminSlotsQuerySchema,
   adminStatusBodySchema,
   loginBodySchema,
   logoutQuerySchema,
   type AdminBookingResponse,
   type AdminBookingView,
   type AdminDayResponse,
+  type ListSlotsResponse,
   type SessionResponse,
 } from '@barbershop/contracts';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
@@ -100,6 +102,15 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRoutesDeps)
         })),
       })),
       bookings: day.bookings.map(toBookingView),
+    };
+  });
+
+  app.get('/admin/slots', async (request): Promise<ListSlotsResponse> => {
+    const actor = await actorOf(request);
+    const query = parseInput(adminSlotsQuerySchema, request.query);
+    const slots = await deps.bookings.slots(actor, query);
+    return {
+      slots: slots.map((slot) => ({ startsAt: iso(slot.startsAt), professionalIds: slot.professionalIds })),
     };
   });
 
