@@ -46,6 +46,22 @@ O seed cria a equipe de demonstração com expediente. Numa instalação nova, d
 
 Mudar horário ou criar folga nunca cancela agendamentos: o painel mostra antes quem fica de fora e, depois de salvar, lista cada cliente com WhatsApp, **Remarcar** e **Cancelar**.
 
+## Publicar (Neon, Render, Vercel)
+
+Ordem: banco → API → site. Os três têm plano gratuito.
+
+1. **Neon:** crie o projeto (região `AWS US East (N. Virginia)`, a mesma do Render) e copie a connection string **sem** `-pooler` no host, com `?sslmode=require`. A conexão com pooler não aceita os comandos preparados que a API usa.
+2. **Banco:** no seu computador, aplique as migrations e crie a barbearia e o primeiro admin direto no Neon:
+   ```bash
+   cd apps/api
+   DATABASE_URL="postgresql://..." NODE_ENV=production pnpm db:seed
+   DATABASE_URL="postgresql://..." pnpm admin:create
+   ```
+   Com `NODE_ENV=production`, o seed não cria o login de teste.
+3. **Render:** **New → Blueprint**, escolha o repositório; o `render.yaml` da raiz cria o serviço `barbershop-api`. Preencha `DATABASE_URL` (a do Neon) e, por enquanto, `CORS_ORIGIN` com `https://exemplo.vercel.app`. Confira `https://<servico>.onrender.com/health`. No plano gratuito o serviço dorme após 15 minutos sem uso e leva uns 50 s para acordar.
+4. **Vercel:** troque `TROCAR-PELA-API.onrender.com` em `apps/web/vercel.json` pelo endereço do Render e faça o push. Depois **Add New → Project**, importe o repositório com **Root Directory** `apps/web` (as demais opções vêm do `vercel.json`).
+5. Volte ao Render e troque `CORS_ORIGIN` pelo domínio final da Vercel (ex.: `https://barbershop.vercel.app`; com domínio próprio, os dois separados por vírgula).
+
 ## Domínio e API
 
 O site chama a API em `/api` no próprio domínio; a Vercel repassa para o Render. Isso mantém o cookie do painel no mesmo site (o Safari bloqueia cookie de outro domínio).
@@ -63,3 +79,4 @@ O site chama a API em `/api` no próprio domínio; a Vercel repassa para o Rende
 | `NODE_ENV`                   | `development`           | `production` liga o cookie `Secure` e tira o login de teste do seed |
 | `BOOKING_RATE_LIMIT_PER_MIN` | `10`                    | Agendamentos públicos por minuto por IP                             |
 | `LOGIN_RATE_LIMIT_PER_MIN`   | `5`                     | Tentativas de login por minuto por IP                               |
+| `TRUST_PROXY`                | `false`                 | `true` atrás de proxy (Render): limites usam o IP do visitante      |

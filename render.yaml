@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: barbershop-api
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm exec turbo run build --filter=@barbershop/api
+    startCommand: pnpm --filter @barbershop/api start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: 'true'
+      - key: LOG_LEVEL
+        value: info
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
