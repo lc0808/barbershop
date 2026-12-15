@@ -91,6 +91,12 @@ const PAGES = [
     ready: (page: Page) => expect(page.getByRole('button', { name: /^Editar / }).first()).toBeVisible(),
   },
   {
+    name: 'painel-profissionais',
+    path: '/painel/profissionais',
+    login: true,
+    ready: (page: Page) => expect(page.getByRole('button', { name: /^Editar / }).first()).toBeVisible(),
+  },
+  {
     name: '404',
     path: '/nao-existe',
     ready: (page: Page) => expect(page.getByRole('heading', { level: 1 })).toBeVisible(),

@@ -1,4 +1,7 @@
 import type {
+  AdminProfessionalBody,
+  AdminProfessionalResponse,
+  AdminProfessionalSavedResponse,
   AdminProfessionalsResponse,
   AdminServiceBody,
   AdminServiceResponse,
@@ -179,6 +182,19 @@ export const api = {
     request<AdminServiceResponse>(`/admin/services/${encodeURIComponent(id)}`, { method: 'PUT', body }),
   orderServices: (ids: string[]) => request<null>('/admin/services/order', { method: 'PUT', body: { ids } }),
   adminProfessionals: () => request<AdminProfessionalsResponse>('/admin/professionals'),
+  createProfessional: (body: AdminProfessionalBody) =>
+    request<AdminProfessionalResponse>('/admin/professionals', { method: 'POST', body }),
+  updateProfessional: (id: string, body: AdminProfessionalBody & { active: boolean }) =>
+    request<AdminProfessionalSavedResponse>(`/admin/professionals/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body,
+    }),
+  deactivationPreview: (id: string) =>
+    request<AdminConflictsResponse>(`/admin/professionals/${encodeURIComponent(id)}/deactivate/preview`, {
+      method: 'POST',
+    }),
+  orderProfessionals: (ids: string[]) =>
+    request<null>('/admin/professionals/order', { method: 'PUT', body: { ids } }),
   agenda: (date: string) =>
     request<AdminDayResponse>(`/admin/agenda?${new URLSearchParams({ date }).toString()}`),
 };

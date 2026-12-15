@@ -6,12 +6,11 @@ import { BTN_PRIMARY, BTN_SECONDARY } from '../../components/ui/styles';
 import { api } from '../../lib/api';
 import { moveInGroup } from '../../lib/catalogForm';
 import { formatDuration, formatPrice } from '../../lib/format';
+import { PROFESSIONALS_KEY, SERVICES_KEY } from './adminKeys';
 import { ManagePage } from './ManageHub';
 import { ServiceDialog } from './ServiceDialog';
 
 const TEXT = UI_MESSAGES.ADMIN.SERVICES_PAGE;
-const SERVICES_KEY = ['admin', 'services'] as const;
-const PROFESSIONALS_KEY = ['admin', 'professionals'] as const;
 const SMALL_BUTTON = `${BTN_SECONDARY} min-h-11 px-3 text-[14px]`;
 
 /** Categoria usada para agrupar (sem categoria vira um grupo próprio). */

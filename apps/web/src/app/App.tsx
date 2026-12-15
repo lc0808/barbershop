@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AgendaPage } from '../features/admin/AgendaPage';
 import { ManageHubPage, ManagePage } from '../features/admin/ManageHub';
+import { ProfessionalsPage } from '../features/admin/ProfessionalsPage';
 import { ServicesPage } from '../features/admin/ServicesPage';
 import { HoursPage } from '../features/admin/HoursPage';
 import { LoginPage } from '../features/admin/LoginPage';
@@ -21,7 +22,6 @@ const queryClient = new QueryClient({
 });
 
 const MANAGE_ROUTES = [
-  { path: '/painel/profissionais', section: 'PROFESSIONALS' },
   { path: '/painel/equipe', section: 'STAFF' },
   { path: '/painel/perguntas', section: 'FAQ' },
   { path: '/painel/configuracoes', section: 'SETTINGS' },
@@ -49,6 +49,10 @@ const router = createBrowserRouter([
   {
     path: '/painel/servicos',
     element: <RequireSession>{(user) => <ServicesPage user={user} />}</RequireSession>,
+  },
+  {
+    path: '/painel/profissionais',
+    element: <RequireSession>{(user) => <ProfessionalsPage user={user} />}</RequireSession>,
   },
   {
     path: '/painel/mais',
