@@ -153,3 +153,31 @@ definition_of_done:
   - integração: CRUD com permissões (profissional → 403, sem sessão → 401), desativar some do site público, ordem reflete no site, acesso desativado perde a sessão, senha provisória funciona no login, configurações refletem em /public/business e no cálculo de horários
   - E2E: criar serviço e ver no site, criar profissional com acesso e logar com a senha provisória, alterar configuração; layout sem rolagem horizontal e axe em 360, 768 e 1440 px
   - docs/api.md, docs/personalizacao.md (configurar pelo painel) e changelog
+
+delivery:
+  date: 2026-12-15
+  branch: main
+  impact: o dono mantém serviços, equipe, logins, dados da barbearia, regras de agendamento e perguntas frequentes pelo painel, sem mexer no banco
+  changelog: 'Painel da equipe, fase (c): catálogo, acessos e configurações'
+  notes:
+    - menu "Mais" no celular e no desktop (decisão do ciclo 6), em vez de abas Catálogo e Configurações no desktop
+    - sem migration; as tabelas já existiam
+    - linha inativa usa borda tracejada e fundo diferente em vez de opacidade, que reprovava contraste no axe
+    - fotos e galeria ficam para a fase (d)
+  files:
+    - apps/api/src/application/AdminCatalogService.ts
+    - apps/api/src/application/AdminStaffService.ts
+    - apps/api/src/application/AdminSettingsService.ts
+    - apps/api/src/application/catalogRules.ts
+    - apps/api/src/application/staffRules.ts
+    - apps/api/src/http/adminCatalogRoutes.ts
+    - apps/api/src/http/adminStaffRoutes.ts
+    - apps/api/src/http/adminSettingsRoutes.ts
+    - packages/contracts/src/admin.ts
+    - apps/web/src/features/admin/ManageHub.tsx
+    - apps/web/src/features/admin/ServicesPage.tsx
+    - apps/web/src/features/admin/ProfessionalsPage.tsx
+    - apps/web/src/features/admin/StaffPage.tsx
+    - apps/web/src/features/admin/SettingsPage.tsx
+    - apps/web/src/features/admin/FaqPage.tsx
+    - apps/web/e2e/catalog.spec.ts

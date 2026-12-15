@@ -4,6 +4,12 @@
 
 ### Adicionado
 
+- Painel da equipe, fase (c), só para administradores, no menu **Mais**:
+  - Serviços (`/admin/services`): lista por categoria, ordem, criação e edição com combo, quem faz e desativação (sem excluir).
+  - Profissionais (`/admin/professionals`): cadastro, ordem, serviços, aviso de quem está sem horários e desativação com prévia dos agendamentos futuros e lista para remarcar ou cancelar; o acesso dele ao painel cai junto.
+  - Acessos ao painel (`/admin/staff`): login de profissional ou admin com senha provisória mostrada uma vez, nova senha e desativação, que encerram as sessões; nunca fica sem admin ativo.
+  - Configurações (`/admin/settings`): dados da barbearia e regras de agendamento com explicação de cada uma; o fuso fica só para leitura.
+  - Perguntas frequentes (`/admin/faq`): criar, editar, excluir e ordenar.
 - Painel da equipe, fase (b): menu Agenda, Folgas e Horários (barra no rodapé no celular, abas no desktop).
 - Folgas e bloqueios (`/admin/time-off`): por profissional ou da barbearia inteira, dia todo ou trecho de horas, com motivo; prévia dos agendamentos que ficam dentro e lista para remarcar ou cancelar cada um. Tocar num bloqueio na agenda mostra os detalhes e permite excluir.
 - Expediente semanal (`/admin/professionals/:id/hours`, só admin): até 3 turnos por dia, folga, copiar para os outros dias, validação no aparelho e prévia dos agendamentos que ficam fora do horário.

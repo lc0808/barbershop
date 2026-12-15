@@ -43,7 +43,7 @@ function ProfessionalRow({
   return (
     <li
       aria-label={person.name}
-      className={`flex min-w-0 flex-col gap-3 rounded-[14px] border border-line bg-paper p-4 sm:flex-row sm:items-center ${person.active ? '' : 'opacity-70'}`}
+      className={`flex min-w-0 flex-col gap-3 rounded-[14px] border border-line p-4 sm:flex-row sm:items-center ${person.active ? 'bg-paper' : 'border-dashed bg-mist'}`}
     >
       <div className="grid min-w-0 flex-1 gap-1">
         <div className="flex flex-wrap items-center gap-2">

@@ -382,3 +382,67 @@ Erros: `VALIDATION_ERROR`, `NOT_FOUND`, `FORBIDDEN`.
 ### `POST /admin/professionals/:id/hours/preview`
 
 Mesmo corpo; não grava. Responde `{ "conflicts": [...] }`.
+
+## Catálogo, acessos e configurações
+
+Todas as rotas abaixo são só de admin: profissional recebe `FORBIDDEN` (403), antes de qualquer validação do corpo; sem sessão, `UNAUTHENTICATED` (401). Rotas de ordem recebem `{ "ids": [...] }` com **todos** os itens existentes, sem repetir (senão `VALIDATION_ERROR`), e respondem `204`.
+
+### Serviços
+
+- `GET /admin/services` → `{ "services": [{ "id", "name", "description", "durationMin", "priceCents", "active", "sortOrder", "category", "includes", "popular", "comboOf", "professionalIds" }] }`, ativos e inativos, na ordem do site.
+- `POST /admin/services` → `201 { "service" }`. Corpo:
+
+```json
+{
+  "name": "Pigmentação (2–60)",
+  "description": "opcional, até 300",
+  "durationMin": 25,
+  "priceCents": 3000,
+  "category": "Barba (opcional, até 40)",
+  "includes": ["até 8 itens de até 60"],
+  "popular": false,
+  "comboOf": [],
+  "professionalIds": ["<uuid>"]
+}
+```
+
+Duração de 5 a 480 em passos de 5; preço de 0 a 1.000.000 centavos. Entra no fim da ordem.
+
+- `PUT /admin/services/:id` → `{ "service" }`. Mesmo corpo + `"active"`. Desativar tira do site; agendamentos já feitos guardam preço e duração.
+- `PUT /admin/services/order`.
+
+Erros: `VALIDATION_ERROR`, `NOT_FOUND`, `PROFESSIONAL_NOT_FOUND`, `INVALID_COMBO` (422): combo com menos de 2 partes, parte repetida, inativa, inexistente, que é combo ou o próprio serviço; ou desativar serviço que é parte de combo ativo.
+
+### Profissionais
+
+- `GET /admin/professionals` → `{ "professionals": [{ "id", "name", "photoUrl", "specialty", "careerStartYear", "instagram", "active", "sortOrder", "serviceIds", "hasHours", "access": { "userId", "email", "active" } | null }] }`.
+- `POST /admin/professionals` → `201 { "professional" }`. Corpo `{ "name" (2–40), "specialty"? (até 60), "careerStartYear"? (1950 até o ano atual), "instagram"? (usuário sem @), "serviceIds" }`. Começa sem horários (`hasHours: false`) e só aparece para agendamento depois do expediente.
+- `PUT /admin/professionals/:id` → `{ "professional", "conflicts" }`. Mesmo corpo + `"active"`. Ao desativar, `conflicts` traz os agendamentos confirmados futuros dele (nenhum é cancelado), e o acesso dele ao painel é desativado com as sessões. Reativar não reativa o acesso.
+- `POST /admin/professionals/:id/deactivate/preview` → `{ "conflicts" }`, sem gravar.
+- `PUT /admin/professionals/order`.
+
+Erros: `VALIDATION_ERROR`, `NOT_FOUND`, `SERVICE_NOT_FOUND`.
+
+### Acessos da equipe
+
+- `GET /admin/staff` → `{ "staff": [{ "id", "email", "role", "professionalId", "name", "active" }] }` (nunca o hash).
+- `POST /admin/staff` → `201 { "user", "temporaryPassword" }`. Corpo `{ "email", "role": "admin" | "professional", "professionalId" }` (`professionalId` obrigatório para profissional e proibido para admin). A senha provisória tem 16 caracteres sem ambíguos, vem só nesta resposta e nunca vai para o log.
+- `POST /admin/staff/:id/reset-password` → `{ "temporaryPassword" }`; a senha antiga para de funcionar e as sessões do usuário são encerradas.
+- `PUT /admin/staff/:id` com `{ "active" }` → `{ "user" }`; desativar encerra as sessões.
+
+Erros: `VALIDATION_ERROR`, `NOT_FOUND`, `EMAIL_TAKEN` (409, sem diferenciar maiúsculas), `ACCESS_EXISTS` (409, profissional já tem login), `PROFESSIONAL_NOT_FOUND` (inexistente ou inativo, ao criar ou reativar), `LAST_ADMIN` (409, desativar a si mesmo ou o último admin ativo).
+
+### Configurações
+
+- `GET /admin/settings` → `{ "name", "timeZone", "whatsapp", "instagram", "addressLine", "city", "addressReference", "parking", "latitude", "longitude", "paymentMethods", "amenities", "lateToleranceMin", "googleRating", "googleReviewCount", "googleReviewsUrl", "slotStepMin", "leadTimeMin", "horizonDays", "bufferMin", "maxActiveBookingsPerPhone", "changeCutoffMin" }`.
+- `PUT /admin/settings` com os mesmos campos, menos `timeZone` (campo a mais é recusado). Opcionais vão como `null`. Regras: `slotStepMin` em 5, 10, 15, 20, 30 ou 60; `leadTimeMin` 0–1440; `horizonDays` 1–180; `bufferMin` 0–60; `maxActiveBookingsPerPhone` 1–10; `changeCutoffMin` 0–2880; `lateToleranceMin` 0–60; latitude e longitude juntas; nota (1–5), quantidade e link `https` juntos; pagamento e comodidades só dos valores conhecidos. O WhatsApp é gravado como `+55…`. Vale na hora para `/public/business` e para os horários livres.
+
+Erros: `VALIDATION_ERROR`, `INVALID_PHONE`.
+
+### Perguntas frequentes
+
+- `GET /admin/faq` → `{ "items": [{ "id", "question", "answer" }] }`.
+- `POST /admin/faq` → `201 { "item" }`; corpo `{ "question" (5–160), "answer" (5–800) }`.
+- `PUT /admin/faq/:id` → `{ "item" }`; `DELETE /admin/faq/:id` → `204`; `PUT /admin/faq/order`.
+
+Erros: `VALIDATION_ERROR`, `NOT_FOUND`.

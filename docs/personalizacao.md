@@ -18,6 +18,18 @@ ADMIN_EMAIL=dono@barbearia.com ADMIN_PASSWORD='senha-forte' pnpm --filter @barbe
 
 Em desenvolvimento, `pnpm db:seed` já cria o login de teste `admin@demo.local` / `demo-admin-123`. Ele nunca é criado com `NODE_ENV=production`.
 
+## Configurar pelo painel
+
+Tudo fica em **Painel → Mais**, só para administradores. Numa instalação nova, nesta ordem:
+
+1. **Configurações:** nome, WhatsApp, Instagram, endereço, referência, estacionamento, localização no mapa (copie as coordenadas do Google Maps), formas de pagamento, comodidades e nota do Google (nota, quantidade e link juntos). Embaixo ficam as regras de agendamento (grade, antecedência, janela, intervalo entre atendimentos, limite por WhatsApp, prazo para remarcar), cada uma com explicação. O fuso não muda pelo painel: trocar desloca a agenda inteira, então é feito no banco, na instalação.
+2. **Serviços:** nome, categoria (agrupa no site), duração em passos de 5 minutos, preço, o que inclui, selo **Mais pedido**, combo (junta 2 ou mais serviços simples) e quem faz. Mudar preço ou duração vale só para os próximos agendamentos. Serviço não é excluído, só desativado.
+3. **Profissionais:** nome, especialidade, ano em que começou, Instagram e serviços. Profissional novo só aparece para agendamento depois de ter horários (a lista avisa). Desativar mostra antes os agendamentos futuros dele, que continuam marcados para a equipe remarcar ou cancelar, e derruba o acesso dele ao painel.
+4. **Acessos ao painel:** crie o login de cada profissional (vê a agenda e marca as próprias folgas) ou de outro administrador. O painel gera uma senha provisória e mostra uma única vez, para copiar e repassar. **Nova senha** gera outra e tira a pessoa do painel; **Desativar** tira na hora. O painel nunca fica sem administrador ativo, e ninguém desativa o próprio acesso.
+5. **Perguntas frequentes:** as dúvidas do fim do site, na ordem que quiser.
+
+Fotos (profissionais, galeria e topo do site) ainda são trocadas no banco; o envio pelo painel vem numa próxima fase.
+
 ## Horários e folgas
 
 O seed cria a equipe de demonstração com expediente. Numa instalação nova, depois de cadastrar os profissionais:

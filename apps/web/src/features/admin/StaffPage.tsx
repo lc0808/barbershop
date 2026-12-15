@@ -52,7 +52,7 @@ function StaffRow({
   return (
     <li
       aria-label={member.email}
-      className={`grid min-w-0 gap-3 rounded-[14px] border border-line bg-paper p-4 ${member.active ? '' : 'opacity-70'}`}
+      className={`grid min-w-0 gap-3 rounded-[14px] border border-line p-4 ${member.active ? 'bg-paper' : 'border-dashed bg-mist'}`}
     >
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
         <div className="grid min-w-0 flex-1 gap-1">
