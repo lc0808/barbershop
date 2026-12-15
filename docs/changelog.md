@@ -4,6 +4,14 @@
 
 ### Adicionado
 
+- Painel da equipe, fase (b): menu Agenda, Folgas e Horários (barra no rodapé no celular, abas no desktop).
+- Folgas e bloqueios (`/admin/time-off`): por profissional ou da barbearia inteira, dia todo ou trecho de horas, com motivo; prévia dos agendamentos que ficam dentro e lista para remarcar ou cancelar cada um. Tocar num bloqueio na agenda mostra os detalhes e permite excluir.
+- Expediente semanal (`/admin/professionals/:id/hours`, só admin): até 3 turnos por dia, folga, copiar para os outros dias, validação no aparelho e prévia dos agendamentos que ficam fora do horário.
+- Novo agendamento pelo painel avisa quando o WhatsApp já tem cadastro (`GET /admin/customers/lookup`): preenche o nome ou alerta que outro nome troca o do cliente.
+
+### Corrigido
+
+- Cartão compacto da agenda informa o status (concluído, faltou, cancelado) também em texto para leitores de tela, não só pela cor.
 - Painel da equipe em `/painel` (fase a): login por e-mail e senha com sessão de 14 dias, agenda do dia em colunas por profissional no desktop e em lista no celular, detalhes com WhatsApp do cliente, novo agendamento, remarcar, cancelar e marcar concluído ou falta. Profissional vê só a própria agenda.
 - API do painel (`/admin/auth/*`, `/admin/agenda`, `/admin/slots`, `/admin/bookings/*`), comando `admin:create` e login de teste no seed de desenvolvimento; guia em `docs/personalizacao.md`.
 - O site chama a API por `/api` no próprio domínio (repasse no Vite e rewrite na Vercel).

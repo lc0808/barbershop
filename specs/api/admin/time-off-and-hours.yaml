@@ -101,3 +101,25 @@ definition_of_done:
   - integração: CRUD de bloqueios com permissões (profissional só os próprios, bloqueio geral só admin), horários livres somem e voltam, prévia sem gravar, troca atômica do expediente, 401 sem sessão
   - E2E: criar e excluir folga, alterar expediente com conflito listado; layout sem rolagem horizontal e axe em 360, 768 e 1440 px
   - docs/api.md, docs/personalizacao.md (expediente inicial) e changelog
+
+delivery:
+  date: 2026-12-15
+  branch: main
+  impact: a equipe mantém folgas, feriados e expediente pelo painel, vê antes quem fica de fora e resolve cada agendamento afetado sem sair da tela
+  changelog: 'Painel da equipe, fase (b): folgas, bloqueios e expediente semanal'
+  notes:
+    - nenhuma mudança de agenda cancela agendamentos sozinha; os afetados voltam em conflicts e o painel oferece remarcar ou cancelar
+    - agenda do dia passou a mandar id e professionalId de cada bloqueio (para excluir pela agenda)
+    - aviso de cliente já cadastrado (customer_lookup) entrou como ciclo extra da fase
+    - sem migration; time_off e working_hours já existiam
+  files:
+    - packages/core/src/staffSchedule.ts
+    - packages/contracts/src/admin.ts
+    - apps/api/src/application/AdminTimeOffService.ts
+    - apps/api/src/application/AdminHoursService.ts
+    - apps/api/src/http/adminTimeOffRoutes.ts
+    - apps/api/src/http/adminHoursRoutes.ts
+    - apps/web/src/features/admin/TimeOffPage.tsx
+    - apps/web/src/features/admin/HoursPage.tsx
+    - apps/web/src/features/admin/AffectedBookings.tsx
+    - apps/web/e2e/schedule.spec.ts

@@ -231,7 +231,15 @@ Dia local no fuso do estabelecimento. `professionalId` opcional (admin).
       "name": "Rafael",
       "photoUrl": "/demo/team/rafael.jpg",
       "shifts": [{ "start": "09:00", "end": "12:00" }],
-      "timeOff": [{ "startsAt": "...", "endsAt": "...", "reason": "Médico" }]
+      "timeOff": [
+        {
+          "id": "<uuid>",
+          "professionalId": "<uuid> | null",
+          "startsAt": "...",
+          "endsAt": "...",
+          "reason": "Médico"
+        }
+      ]
     }
   ],
   "bookings": [
@@ -287,3 +295,90 @@ Sem corpo. Registra `cancelledBy: "staff"` e libera o horário. Erros: `NOT_FOUN
 ### `POST /admin/bookings/:id/status`
 
 `{ "status": "completed" | "no_show" }`. Só em agendamento confirmado e depois do início. Erros: `NOT_FOUND`, `FORBIDDEN`, `BOOKING_NOT_ACTIVE`, `NOT_STARTED`.
+
+### `GET /admin/customers/lookup?phone=(11) 98765-4321`
+
+Telefone em qualquer formato. Responde `{ "customer": { "name": "Carlos Lima" } }` ou `{ "customer": null }` (nunca o telefone nem outros dados). O painel usa para avisar que agendar com outro nome troca o nome do cliente.
+
+Erros: `VALIDATION_ERROR`, `INVALID_PHONE`.
+
+## Folgas e bloqueios
+
+Bloqueio com `professionalId: null` vale para a barbearia inteira. Nenhuma rota cancela agendamento: os que ficam dentro do bloqueio voltam em `conflicts` (itens no formato da agenda) para a equipe remarcar ou cancelar.
+
+- **Permissões:** admin mexe em todos; profissional cria e exclui só os próprios e vê também os da barbearia (`FORBIDDEN` no resto).
+
+### `GET /admin/time-off`
+
+Bloqueios que ainda não terminaram, por início. `professionalId` opcional (admin) traz os dele e os da barbearia.
+
+```json
+{
+  "timeOff": [
+    {
+      "id": "<uuid>",
+      "professionalId": "<uuid> | null",
+      "startsAt": "...",
+      "endsAt": "...",
+      "reason": "Médico"
+    }
+  ]
+}
+```
+
+### `POST /admin/time-off`
+
+```json
+{
+  "professionalId": "<uuid> | null",
+  "period": { "kind": "days", "from": "2026-12-24", "to": "2026-12-25" },
+  "reason": "Natal (opcional, até 120)"
+}
+```
+
+Ou `"period": { "kind": "hours", "date": "2026-12-16", "start": "14:00", "end": "16:00" }`. Dias inteiros vão da meia-noite local do primeiro dia à meia-noite seguinte ao último, no fuso da barbearia (no máximo 366 dias). Não pode terminar no passado.
+
+`201` com `{ "timeOff": <item>, "conflicts": [<item da agenda>] }`.
+
+Erros: `VALIDATION_ERROR`, `FORBIDDEN`, `PROFESSIONAL_NOT_FOUND`.
+
+### `POST /admin/time-off/preview`
+
+Mesmo corpo; não grava. Responde `{ "startsAt", "endsAt", "conflicts" }`.
+
+### `DELETE /admin/time-off/:id`
+
+`204`; o horário volta a ficar livre na hora. Erros: `NOT_FOUND`, `FORBIDDEN`.
+
+## Expediente semanal
+
+### `GET /admin/professionals/:id/hours`
+
+Sempre os 7 dias (`weekday` 0 = domingo); folga = `shifts` vazio. Profissional só lê o próprio.
+
+```json
+{
+  "professionalId": "<uuid>",
+  "days": [
+    {
+      "weekday": 2,
+      "shifts": [
+        { "start": "09:00", "end": "12:00" },
+        { "start": "13:00", "end": "19:00" }
+      ]
+    }
+  ]
+}
+```
+
+Erros: `NOT_FOUND`, `FORBIDDEN`.
+
+### `PUT /admin/professionals/:id/hours`
+
+Só admin. Corpo `{ "days": [...] }` com os 7 dias, até 3 turnos por dia, `HH:mm` de 5 em 5 minutos (fim pode ser `24:00`), sem sobreposição. Troca a semana inteira numa transação e responde a semana salva com `conflicts`: agendamentos confirmados futuros, dentro da janela de agendamento, que ficaram fora do horário.
+
+Erros: `VALIDATION_ERROR`, `NOT_FOUND`, `FORBIDDEN`.
+
+### `POST /admin/professionals/:id/hours/preview`
+
+Mesmo corpo; não grava. Responde `{ "conflicts": [...] }`.

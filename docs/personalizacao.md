@@ -18,6 +18,15 @@ ADMIN_EMAIL=dono@barbearia.com ADMIN_PASSWORD='senha-forte' pnpm --filter @barbe
 
 Em desenvolvimento, `pnpm db:seed` já cria o login de teste `admin@demo.local` / `demo-admin-123`. Ele nunca é criado com `NODE_ENV=production`.
 
+## Horários e folgas
+
+O seed cria a equipe de demonstração com expediente. Numa instalação nova, depois de cadastrar os profissionais:
+
+1. Em **Painel → Horários**, escolha cada profissional e monte a semana: marque **Folga** nos dias sem atendimento, use até 3 turnos por dia (ex.: 09:00–12:00 e 13:00–19:00 para o almoço) e **Copiar para os outros dias** para repetir.
+2. Em **Painel → Folgas**, cadastre feriados como **Toda a barbearia** e as folgas de cada um. Cada profissional com login também pode marcar as próprias folgas.
+
+Mudar horário ou criar folga nunca cancela agendamentos: o painel mostra antes quem fica de fora e, depois de salvar, lista cada cliente com WhatsApp, **Remarcar** e **Cancelar**.
+
 ## Domínio e API
 
 O site chama a API em `/api` no próprio domínio; a Vercel repassa para o Render. Isso mantém o cookie do painel no mesmo site (o Safari bloqueia cookie de outro domínio).
