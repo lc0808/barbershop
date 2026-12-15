@@ -85,6 +85,22 @@ export class AdminAgendaRepository implements AdminAgendaReader {
     return row ?? null;
   }
 
+  /** Agendamentos confirmados que se sobrepõem ao intervalo; com profissional, só os dele. */
+  confirmedOverlapping(query: {
+    from: number;
+    to: number;
+    professionalId: string | null;
+  }): Promise<AgendaBooking[]> {
+    return this.load(
+      and(
+        eq(bookings.status, 'confirmed'),
+        lt(bookings.startsAt, query.to),
+        gt(bookings.endsAt, query.from),
+        query.professionalId ? eq(bookings.professionalId, query.professionalId) : undefined,
+      ),
+    );
+  }
+
   /** Agendamentos (de qualquer status) que começam no intervalo, com cliente e serviços. */
   private bookings(ids: string[], from: number, to: number): Promise<AgendaBooking[]> {
     return this.load(

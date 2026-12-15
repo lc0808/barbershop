@@ -8,7 +8,6 @@ import {
   loginBodySchema,
   logoutQuerySchema,
   type AdminBookingResponse,
-  type AdminBookingView,
   type AdminDayResponse,
   type ListSlotsResponse,
   type SessionResponse,
@@ -17,7 +16,10 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { AdminAgendaService } from '../application/AdminAgendaService.js';
 import type { AdminBookingService } from '../application/AdminBookingService.js';
 import type { AuthService } from '../application/AuthService.js';
-import type { Actor, AgendaBooking } from '../application/ports.js';
+import type { AdminTimeOffService } from '../application/AdminTimeOffService.js';
+import type { Actor } from '../application/ports.js';
+import { iso, toBookingView } from './adminViews.js';
+import { registerAdminTimeOffRoutes } from './adminTimeOffRoutes.js';
 import { parseInput } from './errors.js';
 import { clearSessionCookie, originGuard, sessionToken, setSessionCookie } from './session.js';
 
@@ -25,25 +27,10 @@ export interface AdminRoutesDeps {
   auth: AuthService;
   agenda: AdminAgendaService;
   bookings: AdminBookingService;
+  timeOff: AdminTimeOffService;
   allowedOrigins: readonly string[];
   secureCookies: boolean;
   loginRateLimit: { max: number; timeWindowMs: number };
-}
-
-/** Converte Instant em ISO 8601 UTC para a resposta. */
-function iso(instant: number): string {
-  return new Date(instant).toISOString();
-}
-
-/** Formato do contrato para um agendamento no painel: serviços sem preço unitário e valor total. */
-function toBookingView(booking: AgendaBooking): AdminBookingView {
-  return {
-    ...booking,
-    startsAt: iso(booking.startsAt),
-    endsAt: iso(booking.endsAt),
-    services: booking.services.map(({ id, name }) => ({ id, name })),
-    priceCents: booking.services.reduce((total, service) => total + service.priceCents, 0),
-  };
 }
 
 /** Rotas do painel da equipe; toda mudança passa pelo guarda de Origin e toda rota, menos o login, exige sessão. */
@@ -144,4 +131,6 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRoutesDeps)
     const body = parseInput(adminStatusBodySchema, request.body);
     return { booking: toBookingView(await deps.bookings.setStatus(actor, id, body.status)) };
   });
+
+  registerAdminTimeOffRoutes(app, { actorOf, timeOff: deps.timeOff });
 }

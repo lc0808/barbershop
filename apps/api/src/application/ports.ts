@@ -182,6 +182,27 @@ export interface AdminAgendaReader {
     professionalId: string | null;
   }): Promise<{ professionals: AgendaProfessional[]; bookings: AgendaBooking[] }>;
   booking(id: string): Promise<AgendaBooking | null>;
+  confirmedOverlapping(query: {
+    from: number;
+    to: number;
+    professionalId: string | null;
+  }): Promise<AgendaBooking[]>;
+}
+
+export interface TimeOffRecord {
+  id: string;
+  professionalId: string | null;
+  startsAt: number;
+  endsAt: number;
+  reason: string | null;
+}
+
+/** Bloqueios de agenda (folgas, feriados) mantidos pela equipe. */
+export interface TimeOffStore {
+  listEndingAfter(after: number, professionalId: string | null): Promise<TimeOffRecord[]>;
+  insert(record: Omit<TimeOffRecord, 'id'>): Promise<TimeOffRecord>;
+  find(id: string): Promise<TimeOffRecord | null>;
+  remove(id: string): Promise<boolean>;
 }
 
 export interface StaffBookingRecord {

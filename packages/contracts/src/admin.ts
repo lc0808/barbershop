@@ -126,3 +126,57 @@ export const adminSlotsQuerySchema = z.object({
 export type AdminSlotsQuery = z.infer<typeof adminSlotsQuerySchema>;
 
 export const adminBookingParamsSchema = z.object({ id: z.uuid() });
+
+const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/;
+const MAX_TIME_OFF_DAYS = 366;
+const DAY_MS = 86_400_000;
+
+/** Horário local "HH:mm" (00:00 a 24:00). */
+export const localTimeSchema = z.string().regex(TIME_PATTERN);
+
+export const timeOffPeriodSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('days'), from: z.iso.date(), to: z.iso.date() }).refine((period) => {
+    const days = (Date.parse(period.to) - Date.parse(period.from)) / DAY_MS;
+    return days >= 0 && days < MAX_TIME_OFF_DAYS;
+  }),
+  z
+    .object({ kind: z.literal('hours'), date: z.iso.date(), start: localTimeSchema, end: localTimeSchema })
+    .refine((period) => period.start < period.end),
+]);
+
+export type TimeOffPeriodBody = z.infer<typeof timeOffPeriodSchema>;
+
+export const adminTimeOffBodySchema = z.object({
+  professionalId: z.uuid().nullable(),
+  period: timeOffPeriodSchema,
+  reason: z.string().trim().min(1).max(120).optional(),
+});
+
+export type AdminTimeOffBody = z.infer<typeof adminTimeOffBodySchema>;
+
+export const adminTimeOffQuerySchema = z.object({ professionalId: z.uuid().optional() });
+
+export const adminTimeOffParamsSchema = z.object({ id: z.uuid() });
+
+export interface AdminTimeOffItem {
+  id: string;
+  professionalId: string | null;
+  startsAt: string;
+  endsAt: string;
+  reason: string | null;
+}
+
+export interface AdminTimeOffListResponse {
+  timeOff: AdminTimeOffItem[];
+}
+
+export interface AdminTimeOffCreatedResponse {
+  timeOff: AdminTimeOffItem;
+  conflicts: AdminBookingView[];
+}
+
+export interface AdminTimeOffPreviewResponse {
+  startsAt: string;
+  endsAt: string;
+  conflicts: AdminBookingView[];
+}

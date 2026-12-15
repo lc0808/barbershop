@@ -3,6 +3,8 @@ import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import { AdminAgendaService } from './application/AdminAgendaService.js';
+import { AdminTimeOffService } from './application/AdminTimeOffService.js';
+import { TimeOffRepository } from './infra/db/TimeOffRepository.js';
 import { AdminBookingService } from './application/AdminBookingService.js';
 import { AuthService } from './application/AuthService.js';
 import { BookingService } from './application/BookingService.js';
@@ -89,6 +91,13 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
         agendaReader,
         schedule,
         slots,
+        clock,
+        app.log,
+      ),
+      timeOff: new AdminTimeOffService(
+        new TimeOffRepository(deps.db),
+        agendaReader,
+        schedule,
         clock,
         app.log,
       ),

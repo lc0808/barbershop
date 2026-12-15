@@ -43,6 +43,11 @@ export {
   adminRescheduleBodySchema,
   adminSlotsQuerySchema,
   adminStatusBodySchema,
+  adminTimeOffBodySchema,
+  adminTimeOffParamsSchema,
+  adminTimeOffQuerySchema,
+  localTimeSchema,
+  timeOffPeriodSchema,
   loginBodySchema,
   logoutQuerySchema,
 } from './admin.js';
@@ -62,4 +67,10 @@ export type {
   SessionResponse,
   StaffRole,
   StaffUserView,
+  AdminTimeOffBody,
+  AdminTimeOffCreatedResponse,
+  AdminTimeOffItem,
+  AdminTimeOffListResponse,
+  AdminTimeOffPreviewResponse,
+  TimeOffPeriodBody,
 } from './admin.js';
