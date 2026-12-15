@@ -59,14 +59,14 @@ Ordem: banco → API → site. Os três têm plano gratuito.
    ```
    Com `NODE_ENV=production`, o seed não cria o login de teste.
 3. **Render:** **New → Blueprint**, escolha o repositório; o `render.yaml` da raiz cria o serviço `barbershop-api`. Preencha `DATABASE_URL` (a do Neon) e, por enquanto, `CORS_ORIGIN` com `https://exemplo.vercel.app`. Confira `https://<servico>.onrender.com/health`. No plano gratuito o serviço dorme após 15 minutos sem uso e leva uns 50 s para acordar.
-4. **Vercel:** troque `barbershop-api-ory9.onrender.com` em `apps/web/vercel.json` pelo endereço do Render e faça o push. Depois **Add New → Project**, importe o repositório com **Root Directory** `apps/web` (as demais opções vêm do `vercel.json`).
+4. **Vercel:** ponha o endereço do Render no destino de `/api` em `apps/web/vercel.json` e faça o push. Depois **Add New → Project**, importe o repositório com **Root Directory** `apps/web` (as demais opções vêm do `vercel.json`).
 5. Volte ao Render e troque `CORS_ORIGIN` pelo domínio final da Vercel (ex.: `https://barbershop.vercel.app`; com domínio próprio, os dois separados por vírgula).
 
 ## Domínio e API
 
 O site chama a API em `/api` no próprio domínio; a Vercel repassa para o Render. Isso mantém o cookie do painel no mesmo site (o Safari bloqueia cookie de outro domínio).
 
-1. Em `apps/web/vercel.json`, troque `barbershop-api-ory9.onrender.com` pelo endereço do serviço no Render.
+1. Em `apps/web/vercel.json`, o destino de `/api` é o endereço do serviço no Render (nesta instalação, `barbershop-api-ory9.onrender.com`).
 2. No Render, `CORS_ORIGIN` deve ser o domínio do site (ex.: `https://barbearia.com.br`). Mudanças no painel só são aceitas com esse `Origin`.
 3. Não defina `VITE_API_URL` na Vercel: ele faz o site chamar a API direto, e o login do painel deixa de funcionar.
 
