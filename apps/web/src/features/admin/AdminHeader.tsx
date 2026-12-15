@@ -6,6 +6,7 @@ import { BarberMark } from '../../components/brand/BarberMark';
 import { BTN_SECONDARY } from '../../components/ui/styles';
 import { api } from '../../lib/api';
 import { useBusiness } from '../../lib/queries';
+import { AdminNav } from './AdminNav';
 import { SESSION_KEY } from './useSession';
 
 /** Barra do painel: marca, quem está logado e o botão de sair. */
@@ -30,6 +31,7 @@ export function AdminHeader({ user }: { user: StaffUserView }) {
           </p>
           <p className="m-0 truncate text-[13px] text-muted">{user.name}</p>
         </div>
+        <AdminNav user={user} />
         <button
           type="button"
           onClick={() => logout.mutate()}

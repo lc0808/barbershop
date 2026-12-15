@@ -65,6 +65,20 @@ const PAGES = [
       ).toBeVisible(),
   },
   {
+    name: 'painel-folgas',
+    path: '/painel/folgas',
+    login: true,
+    ready: (page: Page) =>
+      expect(page.getByRole('heading', { level: 1, name: 'Folgas e bloqueios' })).toBeVisible(),
+  },
+  {
+    name: 'painel-horarios',
+    path: '/painel/horarios',
+    login: true,
+    ready: (page: Page) =>
+      expect(page.getByRole('heading', { level: 1, name: 'Horários da equipe' })).toBeVisible(),
+  },
+  {
     name: '404',
     path: '/nao-existe',
     ready: (page: Page) => expect(page.getByRole('heading', { level: 1 })).toBeVisible(),

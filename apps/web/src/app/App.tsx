@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AgendaPage } from '../features/admin/AgendaPage';
+import { HoursPage } from '../features/admin/HoursPage';
 import { LoginPage } from '../features/admin/LoginPage';
+import { TimeOffPage } from '../features/admin/TimeOffPage';
 import { RequireSession } from '../features/admin/RequireSession';
 import { BookingPage } from '../features/booking/BookingPage';
 import { DetailsStep } from '../features/booking/DetailsStep';
@@ -27,6 +29,14 @@ const router = createBrowserRouter([
   { path: '/agendamento/:token/remarcar', element: <ReschedulePage /> },
   { path: '/painel/entrar', element: <LoginPage /> },
   { path: '/painel', element: <RequireSession>{(user) => <AgendaPage user={user} />}</RequireSession> },
+  {
+    path: '/painel/folgas',
+    element: <RequireSession>{(user) => <TimeOffPage user={user} />}</RequireSession>,
+  },
+  {
+    path: '/painel/horarios',
+    element: <RequireSession>{(user) => <HoursPage user={user} />}</RequireSession>,
+  },
   { path: '*', element: <NotFoundPage /> },
 ]);
 

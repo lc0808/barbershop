@@ -75,7 +75,7 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
   return (
     <div className="min-h-dvh bg-mist">
       <AdminHeader user={user} />
-      <main className="mx-auto grid w-full max-w-[1440px] gap-4 px-4 pt-5 pb-28 sm:px-6 lg:pb-8">
+      <main className="mx-auto grid w-full max-w-[1440px] gap-4 px-4 pt-5 pb-44 sm:px-6 lg:pb-8">
         {date && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
@@ -121,7 +121,7 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
               />
               {UI_MESSAGES.ADMIN.SHOW_CANCELLED}
             </label>
-            <div className="fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-20 lg:static">
+            <div className="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 lg:static">
               <button
                 type="button"
                 onClick={() => setPanel('new')}
