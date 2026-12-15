@@ -1,4 +1,9 @@
 import type {
+  AdminPasswordResetResponse,
+  AdminStaffBody,
+  AdminStaffCreatedResponse,
+  AdminStaffListResponse,
+  AdminStaffResponse,
   AdminProfessionalBody,
   AdminProfessionalResponse,
   AdminProfessionalSavedResponse,
@@ -181,6 +186,18 @@ export const api = {
   updateService: (id: string, body: AdminServiceUpdateBody) =>
     request<AdminServiceResponse>(`/admin/services/${encodeURIComponent(id)}`, { method: 'PUT', body }),
   orderServices: (ids: string[]) => request<null>('/admin/services/order', { method: 'PUT', body: { ids } }),
+  staff: () => request<AdminStaffListResponse>('/admin/staff'),
+  createStaff: (body: AdminStaffBody) =>
+    request<AdminStaffCreatedResponse>('/admin/staff', { method: 'POST', body }),
+  resetStaffPassword: (id: string) =>
+    request<AdminPasswordResetResponse>(`/admin/staff/${encodeURIComponent(id)}/reset-password`, {
+      method: 'POST',
+    }),
+  setStaffActive: (id: string, active: boolean) =>
+    request<AdminStaffResponse>(`/admin/staff/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: { active },
+    }),
   adminProfessionals: () => request<AdminProfessionalsResponse>('/admin/professionals'),
   createProfessional: (body: AdminProfessionalBody) =>
     request<AdminProfessionalResponse>('/admin/professionals', { method: 'POST', body }),

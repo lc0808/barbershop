@@ -144,7 +144,9 @@ describe('tela de profissionais', () => {
       },
     ]);
     const notice = await screen.findByRole('status');
-    expect(notice).toHaveTextContent('Cadastro de Bruna feito. Defina os horários para aparecer no agendamento.');
+    expect(notice).toHaveTextContent(
+      'Cadastro de Bruna feito. Defina os horários para aparecer no agendamento.',
+    );
     expect(within(notice).getByRole('link', { name: 'Definir horários' })).toHaveAttribute(
       'href',
       '/painel/horarios',

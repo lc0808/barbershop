@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AgendaPage } from '../features/admin/AgendaPage';
 import { ManageHubPage, ManagePage } from '../features/admin/ManageHub';
 import { ProfessionalsPage } from '../features/admin/ProfessionalsPage';
+import { StaffPage } from '../features/admin/StaffPage';
 import { ServicesPage } from '../features/admin/ServicesPage';
 import { HoursPage } from '../features/admin/HoursPage';
 import { LoginPage } from '../features/admin/LoginPage';
@@ -22,7 +23,6 @@ const queryClient = new QueryClient({
 });
 
 const MANAGE_ROUTES = [
-  { path: '/painel/equipe', section: 'STAFF' },
   { path: '/painel/perguntas', section: 'FAQ' },
   { path: '/painel/configuracoes', section: 'SETTINGS' },
 ] as const;
@@ -53,6 +53,10 @@ const router = createBrowserRouter([
   {
     path: '/painel/profissionais',
     element: <RequireSession>{(user) => <ProfessionalsPage user={user} />}</RequireSession>,
+  },
+  {
+    path: '/painel/equipe',
+    element: <RequireSession>{(user) => <StaffPage user={user} />}</RequireSession>,
   },
   {
     path: '/painel/mais',
