@@ -95,6 +95,27 @@ web:
 
 definition_of_done:
   - unit: hash e verificação de senha, expiração e renovação da sessão
-  - integração: login/logout/me, rate limit, rotas sem sessão → 401, profissional vendo só a própria agenda (403 nas outras), criar com sobreposição → SLOT_TAKEN, status só após o início, cancelar/remarcar só confirmed
+  - integração: login/logout/me, rate limit, rotas sem sessão → 401, profissional vendo só a própria agenda (403 nas outras), criar com sobreposição → SLOT_UNAVAILABLE (SLOT_TAKEN na corrida), status só após o início, cancelar/remarcar só confirmed
   - E2E: login no celular e no desktop, criar agendamento pelo painel e marcar concluído; layout sem rolagem horizontal e axe em 360, 768 e 1440 px
   - docs/api.md, docs/personalizacao.md (criar admin) e changelog
+
+delivery:
+  date: 2026-12-14
+  branch: main
+  impact: a equipe entra no painel, vê a agenda do dia, cria, remarca, cancela e registra o atendimento sem depender do WhatsApp
+  changelog: 'Painel da equipe, fase (a): login e agenda do dia'
+  notes:
+    - GET /admin/slots entrou durante a fase, para encaixe sem antecedência mínima e remarcação que ignora o próprio agendamento
+    - limite de login só por IP (por e-mail deixaria qualquer pessoa travar o login do dono)
+    - cliente é identificado pelo WhatsApp; agendar com um número existente atualiza o nome do cliente em todos os agendamentos dele (comportamento herdado do site público)
+    - vercel.json com o endereço do Render a definir no deploy
+  files:
+    - packages/contracts/src/admin.ts
+    - apps/api/drizzle/0009_staff.sql
+    - apps/api/src/application/AuthService.ts
+    - apps/api/src/application/AdminAgendaService.ts
+    - apps/api/src/application/AdminBookingService.ts
+    - apps/api/src/http/adminRoutes.ts
+    - apps/api/src/scripts/adminCreate.ts
+    - apps/web/src/features/admin/
+    - apps/web/vercel.json

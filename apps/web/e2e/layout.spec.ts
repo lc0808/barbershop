@@ -8,6 +8,15 @@ async function firstServiceId(page: Page): Promise<string> {
   return body.services[0]?.id ?? '';
 }
 
+/** Abre a sessão do admin de demonstração pelo mesmo endereço do site, para o cookie valer nas páginas. */
+async function loginAsAdmin(page: Page): Promise<void> {
+  const response = await page.request.post('/api/admin/auth/login', {
+    data: { email: 'admin@demo.local', password: 'demo-admin-123' },
+    headers: { origin: new URL(test.info().project.use.baseURL ?? '').origin },
+  });
+  expect(response.ok()).toBe(true);
+}
+
 const WIDTHS = [360, 768, 1440] as const;
 const PAGES = [
   {
@@ -39,6 +48,23 @@ const PAGES = [
       expect(page.getByRole('group', { name: 'Dias' }).getByRole('button').first()).toBeVisible(),
   },
   {
+    name: 'painel-entrar',
+    path: '/painel/entrar',
+    ready: (page: Page) => expect(page.getByRole('button', { name: 'Entrar' })).toBeVisible(),
+  },
+  {
+    name: 'painel',
+    path: '/painel',
+    login: true,
+    ready: (page: Page) =>
+      expect(
+        page
+          .getByRole('region', { name: 'Agenda por profissional' })
+          .or(page.getByRole('region', { name: 'Agenda em lista' }))
+          .locator('visible=true'),
+      ).toBeVisible(),
+  },
+  {
     name: '404',
     path: '/nao-existe',
     ready: (page: Page) => expect(page.getByRole('heading', { level: 1 })).toBeVisible(),
@@ -54,6 +80,7 @@ for (const width of WIDTHS) {
 
       // Act
       const cut = await firstServiceId(page);
+      if ('login' in target && target.login) await loginAsAdmin(page);
       await page.goto(target.path.replace('__CUT__', cut));
       await target.ready(page);
 

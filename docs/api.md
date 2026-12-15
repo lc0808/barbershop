@@ -21,6 +21,12 @@ Todo erro segue o envelope:
 | `SLOT_UNAVAILABLE`       | 409  | Horário fora da lista de livres (passado, fora do expediente, grade, janela) |
 | `SLOT_TAKEN`             | 409  | Outro agendamento ocupou o horário no instante da gravação                   |
 | `BOOKING_LIMIT_REACHED`  | 409  | Telefone já tem o máximo de agendamentos futuros                             |
+| `BOOKING_NOT_ACTIVE`     | 409  | Agendamento já cancelado, concluído ou com falta registrada                  |
+| `CHANGE_WINDOW_CLOSED`   | 409  | Cliente tentou mudar depois do prazo (2 h antes, pelo link)                  |
+| `NOT_STARTED`            | 409  | Equipe tentou marcar concluído ou falta antes do horário de início           |
+| `UNAUTHENTICATED`        | 401  | Rota do painel sem sessão válida                                             |
+| `INVALID_CREDENTIALS`    | 401  | E-mail ou senha incorretos (mesma resposta para e-mail inexistente)          |
+| `FORBIDDEN`              | 403  | Sem permissão (agenda de outro profissional) ou mudança vinda de outro site  |
 | `RATE_LIMITED`           | 429  | Muitas requisições do mesmo IP                                               |
 | `INTERNAL`               | 500  | Erro inesperado (detalhes só no log do servidor)                             |
 
@@ -183,3 +189,101 @@ Erros: `NOT_FOUND`, `BOOKING_NOT_ACTIVE`, `CHANGE_WINDOW_CLOSED`.
 Responde a mesma view com o novo horário. Mantém serviços (preço e duração copiados no agendamento), cliente e token. A troca é atômica: o horário antigo só é liberado junto com a gravação do novo. Para listar horários, o front usa `GET /public/slots` com os mesmos serviços.
 
 Erros: `NOT_FOUND`, `VALIDATION_ERROR`, `BOOKING_NOT_ACTIVE`, `CHANGE_WINDOW_CLOSED`, `PROFESSIONAL_NOT_FOUND`, `SERVICE_NOT_OFFERED`, `SLOT_UNAVAILABLE`, `SLOT_TAKEN`.
+
+## Painel da equipe
+
+Todas as rotas `/admin/*`, menos o login, exigem a sessão (`UNAUTHENTICATED` sem ela). Em produção o site chama a API por `/api` no próprio domínio (rewrite da Vercel), para o cookie ser do mesmo site.
+
+- **Sessão:** cookie `sid` `httpOnly`, `SameSite=Lax`, `Secure` em produção, válido por 14 dias desde o último uso; no banco fica só o SHA-256 do token.
+- **CSRF:** `POST` em `/admin/*` só com o header `Origin` igual a um dos `CORS_ORIGIN` (`FORBIDDEN` caso contrário).
+- **Papéis:** `admin` vê e altera tudo; `professional` só a própria agenda (`FORBIDDEN` nas outras).
+- **Telefone:** o painel recebe o WhatsApp completo do cliente (E.164); as rotas públicas nunca.
+
+### `POST /admin/auth/login`
+
+```json
+{ "email": "dono@barbearia.com", "password": "..." }
+```
+
+Responde `{ "user": { "id", "email", "role": "admin|professional", "professionalId": "<uuid>|null", "name" } }` e grava o cookie. Limite de `LOGIN_RATE_LIMIT_PER_MIN` tentativas por minuto por IP (padrão 5).
+
+Erros: `VALIDATION_ERROR`, `INVALID_CREDENTIALS`, `RATE_LIMITED`, `FORBIDDEN` (Origin).
+
+### `POST /admin/auth/logout`
+
+`?all=1` encerra as sessões de todos os aparelhos do usuário. Responde `204` e apaga o cookie.
+
+### `GET /admin/auth/me`
+
+Responde `{ "user": ... }` como o login.
+
+### `GET /admin/agenda?date=2026-12-15`
+
+Dia local no fuso do estabelecimento. `professionalId` opcional (admin).
+
+```json
+{
+  "date": "2026-12-15",
+  "timeZone": "America/Sao_Paulo",
+  "professionals": [
+    {
+      "id": "<uuid>",
+      "name": "Rafael",
+      "photoUrl": "/demo/team/rafael.jpg",
+      "shifts": [{ "start": "09:00", "end": "12:00" }],
+      "timeOff": [{ "startsAt": "...", "endsAt": "...", "reason": "Médico" }]
+    }
+  ],
+  "bookings": [
+    {
+      "id": "<uuid>",
+      "professionalId": "<uuid>",
+      "startsAt": "...",
+      "endsAt": "...",
+      "status": "confirmed",
+      "source": "public",
+      "services": [{ "id": "<uuid>", "name": "Corte" }],
+      "priceCents": 4500,
+      "customer": { "name": "Carlos Lima", "phone": "+5511987654321" },
+      "notes": null,
+      "cancelledBy": null
+    }
+  ]
+}
+```
+
+Bloqueios gerais do estabelecimento aparecem em todas as colunas. Cancelados vêm no fim.
+
+Erros: `VALIDATION_ERROR`, `FORBIDDEN`.
+
+### `GET /admin/slots`
+
+Mesma query de `GET /public/slots` (com `professionalId` obrigatório e definido) e `excludeBookingId` opcional. Sem antecedência mínima, para encaixar quem chegou agora; com `excludeBookingId`, o agendamento remarcado não conta como ocupado.
+
+### `POST /admin/bookings`
+
+```json
+{
+  "serviceIds": ["<uuid>"],
+  "professionalId": "<uuid>",
+  "startsAt": "2026-12-15T12:00:00.000Z",
+  "customer": { "name": "Ana Souza", "phone": "(11) 98765-4321" },
+  "notes": "opcional"
+}
+```
+
+`201` com `{ "booking": <item da agenda> }`. Ignora antecedência mínima e o limite por telefone; `source: "staff"`.
+
+Erros: `VALIDATION_ERROR`, `INVALID_PHONE`, `FORBIDDEN`, `SERVICE_NOT_FOUND`, `PROFESSIONAL_NOT_FOUND`, `SERVICE_NOT_OFFERED`, `SLOT_UNAVAILABLE`, `SLOT_TAKEN`.
+
+### `POST /admin/bookings/:id/cancel`
+
+Sem corpo. Registra `cancelledBy: "staff"` e libera o horário. Erros: `NOT_FOUND`, `FORBIDDEN`, `BOOKING_NOT_ACTIVE`.
+
+### `POST /admin/bookings/:id/reschedule`
+
+`{ "startsAt": "...", "professionalId": "<uuid> (opcional)" }`. Mesmas regras de criar; troca atômica. Erros: os de criar mais `NOT_FOUND` e `BOOKING_NOT_ACTIVE`.
+
+### `POST /admin/bookings/:id/status`
+
+`{ "status": "completed" | "no_show" }`. Só em agendamento confirmado e depois do início. Erros: `NOT_FOUND`, `FORBIDDEN`, `BOOKING_NOT_ACTIVE`, `NOT_STARTED`.

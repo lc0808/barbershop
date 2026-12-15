@@ -4,6 +4,9 @@
 
 ### Adicionado
 
+- Painel da equipe em `/painel` (fase a): login por e-mail e senha com sessão de 14 dias, agenda do dia em colunas por profissional no desktop e em lista no celular, detalhes com WhatsApp do cliente, novo agendamento, remarcar, cancelar e marcar concluído ou falta. Profissional vê só a própria agenda.
+- API do painel (`/admin/auth/*`, `/admin/agenda`, `/admin/slots`, `/admin/bookings/*`), comando `admin:create` e login de teste no seed de desenvolvimento; guia em `docs/personalizacao.md`.
+- O site chama a API por `/api` no próprio domínio (repasse no Vite e rewrite na Vercel).
 - Paleta tabaco e terracota no site público, com tokens semânticos (`brand`, `action`) no lugar de nomes de cor; vermelho só para erro e cancelamento.
 - Faixas de botões que rolam (próximos horários, filtros da galeria, índice de serviços) ficam dentro dos limites, com borda esmaecida e encaixe; próximos horários com todos os serviços.
 - No passo 1, marcar um combo desmarca as partes dele, que ficam travadas com "Incluso em <combo>" (sem cobrar o mesmo serviço duas vezes).

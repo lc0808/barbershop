@@ -1,5 +1,5 @@
 import type { StaffUserView } from '@barbershop/contracts';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { UI_MESSAGES } from '../../app/messages';
@@ -57,6 +57,7 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
     queryKey: ['admin', 'agenda', date],
     queryFn: () => api.agenda(date ?? ''),
     enabled: Boolean(date),
+    placeholderData: keepPreviousData,
   });
 
   /** Troca o dia mostrado, guardando-o na URL. */
@@ -131,7 +132,7 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
             </div>
           </div>
         )}
-        {(agenda.isPending || business.isPending) && (
+        {(agenda.isPending || business.isPending) && !agenda.data && (
           <p role="status" className="m-0 text-muted">
             {UI_MESSAGES.ADMIN.LOADING}
           </p>
@@ -184,7 +185,10 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
           />
         )}
         {agenda.data && (
-          <>
+          <div
+            aria-busy={agenda.isPlaceholderData}
+            className={`grid gap-4 transition-opacity duration-200 ${agenda.isPlaceholderData ? 'opacity-50' : ''}`}
+          >
             {bookings.length === 0 && (
               <p className="m-0 rounded-xl bg-paper p-4 text-[15px] text-muted">
                 {UI_MESSAGES.ADMIN.EMPTY_DAY}
@@ -192,7 +196,7 @@ export function AgendaPage({ user }: { user: StaffUserView }) {
             )}
             <DayColumns day={agenda.data} bookings={bookings} onSelect={select} />
             <DayList day={agenda.data} bookings={bookings} user={user} onSelect={select} />
-          </>
+          </div>
         )}
       </main>
     </div>

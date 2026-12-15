@@ -15,6 +15,7 @@ describe('loadEnv', () => {
       PGLITE_DATA_DIR: '.data/pglite',
       CORS_ORIGIN: ['http://localhost:5173'],
       BOOKING_RATE_LIMIT_PER_MIN: 10,
+      LOGIN_RATE_LIMIT_PER_MIN: 5,
     });
   });
 

@@ -23,6 +23,7 @@ export default defineConfig({
         CORS_ORIGIN: `http://localhost:${WEB_PORT}`,
         LOG_LEVEL: 'warn',
         BOOKING_RATE_LIMIT_PER_MIN: '1000',
+        LOGIN_RATE_LIMIT_PER_MIN: '1000',
       },
     },
     {
