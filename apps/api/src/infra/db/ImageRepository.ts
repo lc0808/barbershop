@@ -15,6 +15,19 @@ function unused(): SQL {
     )`;
 }
 
+/** Apaga, dentro da transação informada, as imagens da lista que nenhum lugar usa; devolve quantas. */
+export async function deleteUnusedImages(
+  tx: Pick<Database, 'delete'>,
+  ids: readonly string[],
+): Promise<number> {
+  if (ids.length === 0) return 0;
+  const removed = await tx
+    .delete(images)
+    .where(and(inArray(images.id, [...ids]), unused()))
+    .returning({ id: images.id });
+  return removed.length;
+}
+
 /** Imagens do painel no Postgres (bytea). */
 export class ImageRepository implements ImageStore {
   /** Recebe a conexão Drizzle. */
@@ -50,12 +63,7 @@ export class ImageRepository implements ImageStore {
 
   /** Apaga, entre os ids informados, as imagens que nenhum lugar usa; devolve quantas. */
   async deleteIfUnused(ids: readonly string[]): Promise<number> {
-    if (ids.length === 0) return 0;
-    const removed = await this.db
-      .delete(images)
-      .where(and(inArray(images.id, [...ids]), unused()))
-      .returning({ id: images.id });
-    return removed.length;
+    return deleteUnusedImages(this.db, ids);
   }
 
   /** Apaga as imagens sem uso enviadas antes do instante informado; devolve quantas. */

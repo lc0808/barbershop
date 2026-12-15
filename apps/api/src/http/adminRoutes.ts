@@ -27,6 +27,8 @@ import { registerAdminCatalogRoutes } from './adminCatalogRoutes.js';
 import { registerAdminStaffRoutes } from './adminStaffRoutes.js';
 import { registerAdminSettingsRoutes } from './adminSettingsRoutes.js';
 import { registerImageRoutes } from './imageRoutes.js';
+import { registerAdminPhotoRoutes } from './adminPhotoRoutes.js';
+import type { AdminPhotoService } from '../application/AdminPhotoService.js';
 import type { ImageService } from '../application/ImageService.js';
 import type { AdminSettingsService } from '../application/AdminSettingsService.js';
 import type { AdminStaffService } from '../application/AdminStaffService.js';
@@ -48,6 +50,7 @@ export interface AdminRoutesDeps {
   secureCookies: boolean;
   loginRateLimit: { max: number; timeWindowMs: number };
   images: ImageService;
+  photos: AdminPhotoService;
   imageUploadRateLimit: { max: number; timeWindowMs: number };
 }
 
@@ -162,5 +165,6 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRoutesDeps)
   registerAdminCatalogRoutes(app, { actorOf, catalog: deps.catalog });
   registerAdminStaffRoutes(app, { actorOf, staff: deps.staff });
   registerAdminSettingsRoutes(app, { actorOf, settings: deps.settings });
+  registerAdminPhotoRoutes(app, { actorOf, photos: deps.photos, catalog: deps.catalog });
   registerImageRoutes(app, { actorOf, images: deps.images, uploadRateLimit: deps.imageUploadRateLimit });
 }

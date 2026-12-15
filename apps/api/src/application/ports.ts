@@ -363,6 +363,38 @@ export interface ImageStore {
   deleteUnusedOlderThan(before: number): Promise<number>;
 }
 
+export interface GalleryRecord {
+  id: string;
+  imageUrl: string;
+  alt: string;
+  style: string;
+  professionalId: string | null;
+}
+
+export interface SiteImages {
+  hero: string | null;
+  services: string | null;
+  place: string | null;
+}
+
+/**
+ * Onde as fotos são usadas (profissional, site, galeria). Cada troca grava e apaga, na mesma transação, as imagens
+ * antigas informadas que ficaram sem uso.
+ */
+export interface PhotoAdminStore {
+  imageExists(id: string): Promise<boolean>;
+  professionalPhoto(id: string): Promise<{ photoUrl: string | null } | null>;
+  setProfessionalPhoto(id: string, photoUrl: string | null, release: readonly string[]): Promise<void>;
+  siteImages(): Promise<SiteImages>;
+  setSiteImages(images: SiteImages, release: readonly string[]): Promise<void>;
+  listGallery(): Promise<GalleryRecord[]>;
+  insertGallery(photo: Omit<GalleryRecord, 'id'>): Promise<string>;
+  updateGallery(id: string, photo: Pick<GalleryRecord, 'alt' | 'style' | 'professionalId'>): Promise<boolean>;
+  deleteGallery(id: string, release: readonly string[]): Promise<boolean>;
+  orderGallery(ids: readonly string[]): Promise<void>;
+  professionalExists(id: string): Promise<boolean>;
+}
+
 /** Bloqueios de agenda (folgas, feriados) mantidos pela equipe. */
 export interface TimeOffStore {
   listEndingAfter(after: number, professionalId: string | null): Promise<TimeOffRecord[]>;

@@ -436,3 +436,58 @@ export interface AdminFaqListResponse {
 export interface AdminFaqResponse {
   item: AdminFaqItem;
 }
+
+export const imageIdSchema = z.string().regex(/^[0-9a-f]{64}$/);
+
+export const adminProfessionalPhotoBodySchema = z.object({ imageId: imageIdSchema.nullable() });
+
+export const adminSiteImagesBodySchema = z.object({
+  hero: imageIdSchema.nullable(),
+  services: imageIdSchema.nullable(),
+  place: imageIdSchema.nullable(),
+});
+
+export type AdminSiteImagesBody = z.infer<typeof adminSiteImagesBodySchema>;
+
+export const adminGalleryUpdateBodySchema = z.object({
+  alt: z.string().trim().min(3).max(120),
+  style: z.string().trim().min(2).max(40),
+  professionalId: z.uuid().optional(),
+});
+
+export const adminGalleryBodySchema = adminGalleryUpdateBodySchema.extend({ imageId: imageIdSchema });
+
+export type AdminGalleryBody = z.infer<typeof adminGalleryBodySchema>;
+export type AdminGalleryUpdateBody = z.infer<typeof adminGalleryUpdateBodySchema>;
+
+export interface AdminUploadedImage {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+}
+
+export interface AdminImageUploadResponse {
+  image: AdminUploadedImage;
+}
+
+export interface AdminSiteImagesResponse {
+  images: { hero: string | null; services: string | null; place: string | null };
+}
+
+export interface AdminGalleryPhoto {
+  id: string;
+  imageUrl: string;
+  alt: string;
+  style: string;
+  professionalId: string | null;
+}
+
+export interface AdminGalleryListResponse {
+  photos: AdminGalleryPhoto[];
+}
+
+export interface AdminGalleryPhotoResponse {
+  photo: AdminGalleryPhoto;
+}

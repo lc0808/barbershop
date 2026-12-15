@@ -37,6 +37,8 @@ import { CryptoRandom, CryptoTokens, SystemClock } from './infra/system.js';
 import { AdminStaffService } from './application/AdminStaffService.js';
 import multipart from '@fastify/multipart';
 import { ImageService } from './application/ImageService.js';
+import { AdminPhotoService } from './application/AdminPhotoService.js';
+import { PhotoRepository } from './infra/db/PhotoRepository.js';
 import { ImageRepository } from './infra/db/ImageRepository.js';
 import { SharpImageProcessor } from './infra/sharpImages.js';
 import { AdminSettingsService } from './application/AdminSettingsService.js';
@@ -137,6 +139,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
         clock,
         app.log,
       ),
+      photos: new AdminPhotoService(new PhotoRepository(deps.db), app.log),
       imageUploadRateLimit: deps.imageUploadRateLimit ?? { max: 30, timeWindowMs: 60_000 },
     });
   });
