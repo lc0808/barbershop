@@ -1,0 +1,115 @@
+spec: images
+module: admin
+status: approved
+description: >
+  Fase (d) do painel: o admin envia, corta e comprime as fotos do site pelo painel (foto de cada profissional,
+  fotos do topo, serviços e espaço, galeria de trabalhos), sem mexer no projeto nem publicar de novo.
+
+decisions:
+  - imagens guardadas no próprio Postgres (tabela images), atrás da porta ImageStore; trocar por R2/S3 depois não muda telas nem rotas
+  - tudo desta fase é só do admin (FORBIDDEN para profissional)
+  - o navegador reduz para no máximo 1600 px e comprime antes de enviar; a API sempre recodifica em WebP com sharp (nunca guarda o arquivo original)
+  - recodificar remove todos os metadados, inclusive localização GPS
+  - id da imagem = hash SHA-256 do WebP final; a mesma foto enviada duas vezes vira uma imagem só
+  - corte com arrastar e zoom feito no aparelho; a API recebe a imagem já cortada
+  - opção "Preto e branco" na foto do profissional, desmarcada por padrão (aplicada no aparelho)
+  - descrição (texto alternativo) obrigatória na galeria, pré-preenchida com o estilo
+  - imagem que deixa de ser usada por qualquer lugar é apagada na mesma transação
+  - caminhos antigos (/demo/...) continuam valendo; o seed segue com as fotos do Unsplash e CREDITS.md
+
+data:
+  images:
+    id: 'text, hash SHA-256 hex do WebP'
+    bytes: bytea
+    width: integer
+    height: integer
+    size_bytes: integer
+    created_at: timestamptz
+  references: >
+    professionals.photo_url, business_settings.hero_image_url / services_image_url / place_image_url e
+    gallery_photos.image_url passam a aceitar também /api/public/images/<id>.webp (sem mudar o tipo da coluna)
+
+limits:
+  upload_max_bytes: 10485760
+  accepted_types: [image/jpeg, image/png, image/webp, image/heic, image/heif]
+  max_dimension_px: 1600
+  min_dimension_px: 200
+  webp_quality: 80
+  gallery_max_photos: 60
+
+endpoints:
+  image_upload:
+    method: POST
+    path: /admin/images
+    body: 'multipart/form-data, campo file'
+    rules: 'só admin; confere o tipo pelo conteúdo (não pela extensão); reduz se passar de 1600 px; recusa menor que 200 px'
+    response_201: '{ image: { id, url, width, height, sizeBytes } }'
+    errors: [VALIDATION_ERROR (400), FILE_TOO_LARGE (413), UNSUPPORTED_IMAGE (415), FORBIDDEN (403)]
+    rate_limit: '30 envios por minuto por sessão'
+  image_get:
+    method: GET
+    path: /public/images/:id.webp
+    response_200: 'image/webp, cache-control: public, max-age=31536000, immutable'
+    errors: [NOT_FOUND (404)]
+  professional_photo:
+    method: PUT
+    path: /admin/professionals/:id/photo
+    body: '{ imageId: string | null }   # null volta para as iniciais'
+    errors: [NOT_FOUND (404), IMAGE_NOT_FOUND (404)]
+  site_images:
+    method: PUT
+    path: /admin/settings/images
+    body: '{ hero: imageId | null, services: imageId | null, place: imageId | null }   # null = mantém a atual'
+    errors: [IMAGE_NOT_FOUND (404)]
+  gallery_list:
+    method: GET
+    path: /admin/gallery
+    response_200: '{ photos: Array<{ id, imageUrl, alt, style, professionalId }> }'
+  gallery_create:
+    method: POST
+    path: /admin/gallery
+    body: '{ imageId, alt (3–120), style (2–40), professionalId? }'
+    errors: [VALIDATION_ERROR (400), IMAGE_NOT_FOUND (404), PROFESSIONAL_NOT_FOUND (404), GALLERY_FULL (409)]
+  gallery_update:
+    method: PUT
+    path: /admin/gallery/:id
+    body: '{ alt, style, professionalId? }'
+  gallery_delete:
+    method: DELETE
+    path: /admin/gallery/:id
+  gallery_order:
+    method: PUT
+    path: /admin/gallery/order
+    body: '{ ids: uuid[] }'
+
+cleanup: >
+  Ao trocar ou remover uma foto (profissional, site ou galeria), se a imagem antiga não for usada em mais nenhum
+  lugar, ela é apagada na mesma transação. Imagens enviadas e nunca usadas são apagadas após 24 h, na próxima vez
+  que alguém envia uma imagem.
+
+web:
+  component: >
+    ImagePicker: escolher arquivo ou câmera, reduzir no aparelho, cortar arrastando e com zoom (proporção fixa
+    por lugar), progresso do envio e erro em português; teclado também move e dá zoom (setas e +/−)
+  aspect_ratios: { professional: '1:1', hero: '16:9', services: '4:3', place: '4:3', gallery: '4:5' }
+  screens:
+    - 'Profissionais: foto no formulário, com "Preto e branco" e "Remover foto"'
+    - 'Configurações: bloco "Fotos do site" com as três fotos e prévia'
+    - '/painel/galeria: grade de fotos, envio múltiplo, descrição, estilo, profissional, ordem e excluir; atalho no Mais'
+
+logs:
+  info:
+    [
+      'Imagem enviada (id, tamanho, dimensões)',
+      'Foto do profissional alterada',
+      'Fotos do site alteradas',
+      'Galeria alterada',
+      'Imagens órfãs apagadas (quantidade)',
+    ]
+  never: ['bytes da imagem', 'nome original do arquivo']
+
+definition_of_done:
+  - unit: processamento (reduz, recodifica em WebP, remove GPS, recusa arquivo falso e imagem pequena), hash estável
+  - integração: envio com permissões (profissional 403, sem sessão 401), limite de tamanho, entrega com cache imutável, troca de foto apaga a antiga sem uso, imagem usada em dois lugares não é apagada, galeria cheia, foto aparece em /public/professionals e /public/gallery
+  - E2E: enviar foto de profissional e ver no site; galeria em 360, 768 e 1440 px sem rolagem horizontal e com axe
+  - docs/api.md, docs/personalizacao.md (fotos pelo painel) e changelog

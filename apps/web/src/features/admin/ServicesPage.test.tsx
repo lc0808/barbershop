@@ -106,11 +106,15 @@ describe('tela de serviços', () => {
     const dialog = screen.getByRole('dialog', { name: 'Novo serviço' });
 
     // Act
-    await user.type(within(dialog).getByLabelText('Nome'), 'Pigmentação');
-    await user.type(within(dialog).getByLabelText('Categoria'), 'Barba');
+    await user.click(within(dialog).getByLabelText('Nome'));
+    await user.paste('Pigmentação');
+    await user.click(within(dialog).getByLabelText('Categoria'));
+    await user.paste('Barba');
     await user.clear(within(dialog).getByLabelText('Duração (min)'));
-    await user.type(within(dialog).getByLabelText('Duração (min)'), '25');
-    await user.type(within(dialog).getByLabelText('Preço (R$)'), '30,50');
+    await user.click(within(dialog).getByLabelText('Duração (min)'));
+    await user.paste('25');
+    await user.click(within(dialog).getByLabelText('Preço (R$)'));
+    await user.paste('30,50');
     await user.type(
       within(dialog).getByLabelText('O que inclui (um por linha)'),
       'Teste de cor{enter}Finalização',

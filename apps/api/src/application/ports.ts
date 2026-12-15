@@ -337,6 +337,27 @@ export interface SettingsAdminStore {
   orderFaq(ids: readonly string[]): Promise<void>;
 }
 
+export interface StoredImage {
+  bytes: Uint8Array;
+  width: number;
+  height: number;
+  sizeBytes: number;
+}
+
+/** Imagens enviadas pelo painel; "em uso" = referenciada por profissional, fotos do site ou galeria. */
+export interface ImageStore {
+  save(image: {
+    id: string;
+    bytes: Uint8Array;
+    width: number;
+    height: number;
+    createdAt: number;
+  }): Promise<void>;
+  find(id: string): Promise<StoredImage | null>;
+  deleteIfUnused(ids: readonly string[]): Promise<number>;
+  deleteUnusedOlderThan(before: number): Promise<number>;
+}
+
 /** Bloqueios de agenda (folgas, feriados) mantidos pela equipe. */
 export interface TimeOffStore {
   listEndingAfter(after: number, professionalId: string | null): Promise<TimeOffRecord[]>;

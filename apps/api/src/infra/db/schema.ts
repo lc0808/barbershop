@@ -22,6 +22,26 @@ const instant = customType<{ data: number; driverData: string | Date }>({
   fromDriver: (value) => (typeof value === 'string' ? Date.parse(value) : value.getTime()),
 });
 
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({
+  dataType: () => 'bytea',
+});
+
+export const images = pgTable(
+  'images',
+  {
+    id: text('id').primaryKey(),
+    bytes: bytea('bytes').notNull(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    createdAt: instant('created_at').notNull(),
+  },
+  (table) => [
+    check('images_id_sha256', sql`${table.id} ~ '^[0-9a-f]{64}$'`),
+    index('images_created_at_idx').on(table.createdAt),
+  ],
+);
+
 export const bookingStatus = pgEnum('booking_status', ['confirmed', 'completed', 'no_show', 'cancelled']);
 export const bookingSource = pgEnum('booking_source', ['public', 'staff']);
 export const cancelledBy = pgEnum('cancelled_by', ['customer', 'staff']);
