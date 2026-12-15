@@ -70,9 +70,11 @@ describe('novo agendamento pelo painel', () => {
     await events.click(within(dialog).getByRole('checkbox', { name: /Corte/ }));
     await events.selectOptions(within(dialog).getByLabelText('Profissional'), RAFAEL);
     await events.click(await within(dialog).findByRole('button', { name: '10:00' }));
-    await events.type(within(dialog).getByLabelText('Nome do cliente'), 'Ana Souza');
+    await events.click(within(dialog).getByLabelText('Nome do cliente'));
+    await events.paste('Ana Souza');
     await events.type(within(dialog).getByLabelText('WhatsApp'), '11987654321');
-    await events.type(within(dialog).getByLabelText('Observação (opcional)'), 'Primeira vez');
+    await events.click(within(dialog).getByLabelText('Observação (opcional)'));
+    await events.paste('Primeira vez');
     await events.click(within(dialog).getByRole('button', { name: 'Agendar' }));
 
     // Assert
