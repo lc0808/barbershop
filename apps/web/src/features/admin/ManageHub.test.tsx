@@ -28,6 +28,7 @@ describe('Mais: catálogo e configurações', () => {
       '/painel/profissionais',
       '/painel/equipe',
       '/painel/perguntas',
+      '/painel/galeria',
       '/painel/configuracoes',
     ]);
   });

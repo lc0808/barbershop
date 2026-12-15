@@ -1,4 +1,8 @@
 import type {
+  AdminGalleryBody,
+  AdminGalleryListResponse,
+  AdminGalleryPhotoResponse,
+  AdminGalleryUpdateBody,
   AdminSiteImagesBody,
   AdminSiteImagesResponse,
   AdminImageUploadResponse,
@@ -252,6 +256,14 @@ export const api = {
     }),
   setSiteImages: (body: AdminSiteImagesBody) =>
     request<AdminSiteImagesResponse>('/admin/settings/images', { method: 'PUT', body }),
+  adminGallery: () => request<AdminGalleryListResponse>('/admin/gallery'),
+  createGalleryPhoto: (body: AdminGalleryBody) =>
+    request<AdminGalleryPhotoResponse>('/admin/gallery', { method: 'POST', body }),
+  updateGalleryPhoto: (id: string, body: AdminGalleryUpdateBody) =>
+    request<AdminGalleryPhotoResponse>(`/admin/gallery/${encodeURIComponent(id)}`, { method: 'PUT', body }),
+  deleteGalleryPhoto: (id: string) =>
+    request<null>(`/admin/gallery/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  orderGallery: (ids: string[]) => request<null>('/admin/gallery/order', { method: 'PUT', body: { ids } }),
   adminProfessionals: () => request<AdminProfessionalsResponse>('/admin/professionals'),
   createProfessional: (body: AdminProfessionalBody) =>
     request<AdminProfessionalResponse>('/admin/professionals', { method: 'POST', body }),

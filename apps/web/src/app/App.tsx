@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AgendaPage } from '../features/admin/AgendaPage';
 import { ManageHubPage } from '../features/admin/ManageHub';
 import { FaqPage } from '../features/admin/FaqPage';
+import { GalleryPage } from '../features/admin/GalleryPage';
 import { SettingsPage } from '../features/admin/SettingsPage';
 import { ProfessionalsPage } from '../features/admin/ProfessionalsPage';
 import { StaffPage } from '../features/admin/StaffPage';
@@ -58,6 +59,10 @@ const router = createBrowserRouter([
   {
     path: '/painel/perguntas',
     element: <RequireSession>{(user) => <FaqPage user={user} />}</RequireSession>,
+  },
+  {
+    path: '/painel/galeria',
+    element: <RequireSession>{(user) => <GalleryPage user={user} />}</RequireSession>,
   },
   {
     path: '/painel/configuracoes',

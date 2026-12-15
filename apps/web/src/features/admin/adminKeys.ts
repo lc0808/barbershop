@@ -4,4 +4,5 @@ export const SERVICES_KEY = ['admin', 'services'] as const;
 export const PROFESSIONALS_KEY = ['admin', 'professionals'] as const;
 export const STAFF_KEY = ['admin', 'staff'] as const;
 export const SETTINGS_KEY = ['admin', 'settings'] as const;
+export const GALLERY_KEY = ['admin', 'gallery'] as const;
 export const FAQ_KEY = ['admin', 'faq'] as const;

@@ -9,7 +9,14 @@ const TEXT = UI_MESSAGES.ADMIN.MANAGE;
 
 export type ManageSection = keyof typeof TEXT.SECTIONS;
 
-const SECTION_ORDER: readonly ManageSection[] = ['SERVICES', 'PROFESSIONALS', 'STAFF', 'FAQ', 'SETTINGS'];
+const SECTION_ORDER: readonly ManageSection[] = [
+  'SERVICES',
+  'PROFESSIONALS',
+  'STAFF',
+  'FAQ',
+  'GALLERY',
+  'SETTINGS',
+];
 
 /** Caminho da tela de cada seção, na mesma ordem do menu. */
 function pathOf(section: ManageSection): string {

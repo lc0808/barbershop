@@ -109,6 +109,12 @@ const PAGES = [
     ready: (page: Page) => expect(page.getByRole('button', { name: 'Nova pergunta' })).toBeVisible(),
   },
   {
+    name: 'painel-galeria',
+    path: '/painel/galeria',
+    login: true,
+    ready: (page: Page) => expect(page.getByLabel('Estilo da próxima foto')).toBeVisible(),
+  },
+  {
     name: 'painel-configuracoes',
     path: '/painel/configuracoes',
     login: true,
