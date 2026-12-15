@@ -1,0 +1,103 @@
+spec: time-off-and-hours
+module: admin
+status: approved
+description: >
+  Fase (b) do painel da equipe: bloqueios (folgas, feriados, compromissos) e expediente semanal
+  de cada profissional. O cálculo de horários livres já respeita as duas tabelas; esta fase dá à
+  equipe como mantê-las, com prévia dos agendamentos que ficam fora do horário.
+
+decisions:
+  - conflito com agendamento já marcado não cancela nada sozinho; a tela lista os afetados antes de salvar, com atalho para remarcar ou cancelar cada um
+  - profissional cria e exclui as próprias folgas, sem aprovação; admin vê e mexe em todas
+  - bloqueio da barbearia inteira (professionalId nulo) e expediente semanal só o admin altera; profissional só lê o próprio expediente
+  - salvar o expediente troca a semana inteira do profissional numa transação (nunca fica pela metade)
+  - folgas passadas não aparecem na lista (só as que terminam depois de agora); excluir folga passada é permitido, mas sem efeito prático
+  - aviso de cliente já cadastrado no novo agendamento do painel entra nesta fase (ciclo extra), ver endpoint customer_lookup
+
+data:
+  time_off: 'já existe (id, professional_id nulo = barbearia, starts_at, ends_at, reason). Migration só se faltar índice por (professional_id, ends_at)'
+  working_hours: 'já existe (id, professional_id, weekday 0-6 domingo=0, start_time HH:mm, end_time HH:mm)'
+
+endpoints:
+  time_off_list:
+    method: GET
+    path: /admin/time-off
+    query: 'professionalId opcional (admin); profissional recebe só as próprias e as da barbearia'
+    response_200: '{ timeOff: Array<{ id, professionalId: uuid | null, startsAt, endsAt, reason }> }   # só as que terminam depois de agora, em ordem de início'
+  time_off_create:
+    method: POST
+    path: /admin/time-off
+    body: |
+      { professionalId: uuid | null,
+        period: { kind: "days", from: "YYYY-MM-DD", to: "YYYY-MM-DD" }
+              | { kind: "hours", date: "YYYY-MM-DD", start: "HH:mm", end: "HH:mm" },
+        reason?: string (até 120) }
+    response_201: '{ timeOff: <item da lista>, conflicts: Array<item da agenda> }'
+    rules: >
+      dias inteiros vão de 00:00 do primeiro dia até 00:00 do dia seguinte ao último, no fuso da barbearia
+      (horário de verão respeitado); to >= from e no máximo 366 dias; trecho de horas com start < end;
+      não pode terminar no passado; bloqueios podem se sobrepor entre si;
+      a resposta lista os agendamentos confirmados que ficaram dentro do bloqueio (não cancela nenhum)
+    errors: [VALIDATION_ERROR (400), FORBIDDEN (403), PROFESSIONAL_NOT_FOUND (404)]
+  time_off_preview:
+    method: POST
+    path: /admin/time-off/preview
+    body: 'mesmo corpo de time_off_create'
+    response_200: '{ startsAt, endsAt, conflicts: Array<item da agenda> }'
+    rules: 'não grava nada; o front mostra "N agendamentos ficam dentro do bloqueio" antes de confirmar'
+  time_off_delete:
+    method: DELETE
+    path: /admin/time-off/:id
+    response_204: libera o horário na hora
+    errors: [NOT_FOUND (404), FORBIDDEN (403)]
+  hours_read:
+    method: GET
+    path: /admin/professionals/:id/hours
+    response_200: '{ professionalId, days: Array<{ weekday: 0-6, shifts: Array<{ start: "HH:mm", end: "HH:mm" }> }> }   # sempre 7 dias; folga = shifts vazio'
+    errors: [NOT_FOUND (404), FORBIDDEN (403, profissional lendo outro)]
+  hours_preview:
+    method: POST
+    path: /admin/professionals/:id/hours/preview
+    body: '{ days: <mesmo formato> }'
+    response_200: '{ conflicts: Array<item da agenda> }'
+    rules: 'agendamentos confirmados futuros (dentro da janela de agendamento) que ficariam fora do novo expediente'
+    errors: [VALIDATION_ERROR (400), NOT_FOUND (404), FORBIDDEN (403)]
+  hours_replace:
+    method: PUT
+    path: /admin/professionals/:id/hours
+    body: '{ days: <mesmo formato> }'
+    response_200: '{ professionalId, days, conflicts: Array<item da agenda> }'
+    rules: >
+      só admin; exatamente 7 dias, cada weekday uma vez; até 3 turnos por dia, HH:mm em passos de 5 min,
+      start < end, sem sobreposição nem encostar fora de ordem; substitui tudo numa transação
+    errors: [VALIDATION_ERROR (400), NOT_FOUND (404), FORBIDDEN (403)]
+  customer_lookup:
+    method: GET
+    path: /admin/customers/lookup
+    query: 'phone (formato livre, normalizado como no agendamento)'
+    response_200: '{ customer: { name } | null }'
+    rules: 'só equipe com sessão; usado no novo agendamento para mostrar "Cliente cadastrado como Fulano" e preencher o nome'
+    errors: [VALIDATION_ERROR (400), INVALID_PHONE (400)]
+
+web:
+  navigation: 'menu do painel: Agenda, Folgas, Horários (só admin); barra inferior no celular, abas no topo no desktop'
+  routes:
+    - '/painel/folgas: próximos bloqueios (profissional, período, motivo, excluir com confirmação) e botão "Nova folga"'
+    - '/painel/horarios: escolher profissional, grade de 7 dias com turnos, "Folga" por dia, "Copiar para os outros dias", salvar'
+  agenda: 'tocar num bloqueio hachurado abre os detalhes com "Excluir bloqueio"'
+  conflicts: 'prévia antes de salvar; depois de salvar, lista dos afetados com "Remarcar" e "Cancelar" (janelas da fase a)'
+
+logs:
+  info:
+    [
+      'bloqueio criado (timeOffId, professionalId, conflitos)',
+      'bloqueio excluído',
+      'expediente alterado (professionalId, conflitos)',
+    ]
+  warning: ['ação recusada por permissão']
+
+definition_of_done:
+  - unit: conversão de período local em instantes (virada de dia, horário de verão), validação de turnos, detecção de conflitos
+  - integração: CRUD de bloqueios com permissões (profissional só os próprios, bloqueio geral só admin), horários livres somem e voltam, prévia sem gravar, troca atômica do expediente, 401 sem sessão
+  - E2E: criar e excluir folga, alterar expediente com conflito listado; layout sem rolagem horizontal e axe em 360, 768 e 1440 px
+  - docs/api.md, docs/personalizacao.md (expediente inicial) e changelog
