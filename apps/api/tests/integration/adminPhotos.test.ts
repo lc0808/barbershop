@@ -234,16 +234,14 @@ describe('galeria', () => {
   it('galeria com 60 fotos recusa a próxima (GALLERY_FULL)', async () => {
     // Arrange
     await setup();
-    await ctx.db
-      .insert(galleryPhotos)
-      .values(
-        Array.from({ length: 60 }, (_, index) => ({
-          imageUrl: `/demo/${index}.jpg`,
-          alt: 'Foto',
-          style: 'Corte',
-          sortOrder: index,
-        })),
-      );
+    await ctx.db.insert(galleryPhotos).values(
+      Array.from({ length: 60 }, (_, index) => ({
+        imageUrl: `/demo/${index}.jpg`,
+        alt: 'Foto',
+        style: 'Corte',
+        sortOrder: index,
+      })),
+    );
 
     // Act
     const response = await admin.request({
