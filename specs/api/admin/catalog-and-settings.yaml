@@ -127,7 +127,7 @@ endpoints:
     body: '{ ids: uuid[] }'
 
 web:
-  navigation: 'menu: Agenda, Folgas, Horários, Catálogo, Configurações (os três últimos só admin); no celular, Catálogo e Configurações entram num item "Mais"'
+  navigation: 'menu: Agenda, Folgas, Horários e Mais (os dois últimos só admin), igual no celular e no desktop; Mais (/painel/mais) leva a Serviços, Profissionais, Acessos, Perguntas e Configurações e fica marcado em todas essas telas'
   routes:
     - '/painel/servicos: lista por categoria, ativos e inativos, subir/descer, formulário em janela'
     - '/painel/profissionais: lista com serviços, acesso e alerta "sem horários"; formulário; desativar com afetados'

@@ -200,7 +200,20 @@ export const UI_MESSAGES = {
     FORGOT: 'Esqueceu a senha? Peça ao responsável pela barbearia para redefinir.',
     BACK_TO_SITE: 'Voltar ao site',
     LOADING: 'Carregando o painel…',
-    NAV: { LABEL: 'Painel', AGENDA: 'Agenda', TIME_OFF: 'Folgas', HOURS: 'Horários' },
+    NAV: { LABEL: 'Painel', AGENDA: 'Agenda', TIME_OFF: 'Folgas', HOURS: 'Horários', MORE: 'Mais' },
+    MANAGE: {
+      TITLE: 'Catálogo e configurações',
+      LEAD: 'O que aparece no site e as regras de agendamento.',
+      LIST_LABEL: 'Telas de catálogo e configurações',
+      BACK: 'Voltar para catálogo e configurações',
+      SECTIONS: {
+        SERVICES: { TITLE: 'Serviços', LEAD: 'Preços, durações, combos e quem faz cada serviço.' },
+        PROFESSIONALS: { TITLE: 'Profissionais', LEAD: 'Quem atende, o que faz e a ordem no site.' },
+        STAFF: { TITLE: 'Acessos ao painel', LEAD: 'Logins da equipe: criar, trocar senha e desativar.' },
+        FAQ: { TITLE: 'Perguntas frequentes', LEAD: 'Dúvidas que aparecem no fim do site.' },
+        SETTINGS: { TITLE: 'Configurações', LEAD: 'Contatos, endereço e regras de agendamento.' },
+      },
+    },
     TIME_OFF_TITLE: 'Folgas e bloqueios',
     TIME_OFF_LEAD: 'Dias e horários em que não dá para agendar: folgas, feriados e compromissos.',
     TIME_OFF_PAGE: {

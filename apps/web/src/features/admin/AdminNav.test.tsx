@@ -21,14 +21,14 @@ beforeEach(() => {
 });
 
 describe('menu do painel', () => {
-  it('admin vê Agenda, Folgas e Horários, com a página atual marcada', async () => {
+  it('admin vê Agenda, Folgas, Horários e Mais, com a página atual marcada', async () => {
     // Act
     renderRoutes([{ path: '/painel/folgas', element: <TimeOffPage user={ADMIN} /> }], '/painel/folgas');
 
     // Assert
     const nav = await screen.findByRole('navigation', { name: 'Painel' });
     const links = within(nav).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual(['Agenda', 'Folgas', 'Horários']);
+    expect(links.map((link) => link.textContent)).toEqual(['Agenda', 'Folgas', 'Horários', 'Mais']);
     expect(within(nav).getByRole('link', { name: 'Folgas' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('link', { name: 'Agenda' })).toHaveAttribute('href', '/painel');
     expect(screen.getByRole('heading', { level: 1, name: 'Folgas e bloqueios' })).toBeInTheDocument();

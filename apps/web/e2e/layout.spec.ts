@@ -78,6 +78,13 @@ const PAGES = [
     ready: (page: Page) => expect(page.getByRole('group', { name: 'Terça' })).toBeVisible(),
   },
   {
+    name: 'painel-mais',
+    path: '/painel/mais',
+    login: true,
+    ready: (page: Page) =>
+      expect(page.getByRole('heading', { level: 1, name: 'Catálogo e configurações' })).toBeVisible(),
+  },
+  {
     name: '404',
     path: '/nao-existe',
     ready: (page: Page) => expect(page.getByRole('heading', { level: 1 })).toBeVisible(),

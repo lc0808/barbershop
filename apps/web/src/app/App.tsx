@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AgendaPage } from '../features/admin/AgendaPage';
+import { ManageHubPage, ManagePage } from '../features/admin/ManageHub';
 import { HoursPage } from '../features/admin/HoursPage';
 import { LoginPage } from '../features/admin/LoginPage';
 import { TimeOffPage } from '../features/admin/TimeOffPage';
@@ -17,6 +18,14 @@ import { NotFoundPage } from '../features/NotFoundPage';
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
+
+const MANAGE_ROUTES = [
+  { path: '/painel/servicos', section: 'SERVICES' },
+  { path: '/painel/profissionais', section: 'PROFESSIONALS' },
+  { path: '/painel/equipe', section: 'STAFF' },
+  { path: '/painel/perguntas', section: 'FAQ' },
+  { path: '/painel/configuracoes', section: 'SETTINGS' },
+] as const;
 
 const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
@@ -37,6 +46,14 @@ const router = createBrowserRouter([
     path: '/painel/horarios',
     element: <RequireSession>{(user) => <HoursPage user={user} />}</RequireSession>,
   },
+  {
+    path: '/painel/mais',
+    element: <RequireSession>{(user) => <ManageHubPage user={user} />}</RequireSession>,
+  },
+  ...MANAGE_ROUTES.map(({ path, section }) => ({
+    path,
+    element: <RequireSession>{(user) => <ManagePage user={user} section={section} />}</RequireSession>,
+  })),
   { path: '*', element: <NotFoundPage /> },
 ]);
 
