@@ -2,12 +2,20 @@ import type { AdminProfessionalBody, AdminProfessionalView } from '@barbershop/c
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_URL } from '../../lib/api';
 import { ADMIN, booking } from '../../test/admin';
 import { renderRoutes } from '../../test/render';
 import { DIEGO, RAFAEL, server } from '../../test/server';
 import { ProfessionalsPage } from './ProfessionalsPage';
+
+vi.mock('../../lib/imageFile', () => ({
+  loadImage: vi.fn(async () => ({ width: 1000, height: 1000, url: 'blob:foto', source: {} })),
+  renderCrop: vi.fn(async () => new Blob(['jpg'], { type: 'image/jpeg' })),
+  releaseImage: vi.fn(),
+}));
+
+const IMAGE_ID = 'b'.repeat(64);
 
 const CAIO = 'a0000000-0000-4000-8000-000000000009';
 
@@ -17,6 +25,7 @@ let updated: { id: string; body: AdminProfessionalBody & { active: boolean } }[]
 let orders: string[][];
 let previews: string[];
 let conflicts: ReturnType<typeof booking>[];
+let photos: { id: string; imageId: string | null }[];
 
 /** Profissional de exemplo para a lista. */
 function person(
@@ -42,6 +51,7 @@ beforeEach(() => {
   orders = [];
   previews = [];
   conflicts = [];
+  photos = [];
   people = [
     person({
       id: RAFAEL,
@@ -71,6 +81,25 @@ beforeEach(() => {
         { professional: person({ id: 'novo', name: body.name, hasHours: false }) },
         { status: 201 },
       );
+    }),
+    http.post(`${API_URL}/admin/images`, () =>
+      HttpResponse.json(
+        {
+          image: {
+            id: IMAGE_ID,
+            url: `/api/public/images/${IMAGE_ID}.webp`,
+            width: 1000,
+            height: 1000,
+            sizeBytes: 1,
+          },
+        },
+        { status: 201 },
+      ),
+    ),
+    http.put(`${API_URL}/admin/professionals/:id/photo`, async ({ request, params }) => {
+      const { imageId } = (await request.json()) as { imageId: string | null };
+      photos.push({ id: String(params.id), imageId });
+      return HttpResponse.json({ professional: person({ id: String(params.id), name: 'Rafael' }) });
     }),
     http.put(`${API_URL}/admin/professionals/order`, async ({ request }) => {
       orders.push(((await request.json()) as { ids: string[] }).ids);
@@ -220,5 +249,45 @@ describe('tela de profissionais', () => {
 
     // Assert
     expect(orders).toEqual([[DIEGO, RAFAEL, CAIO]]);
+  });
+
+  it('na edição envia a foto na hora e permite remover', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    people = [{ ...(people[0] as AdminProfessionalView), photoUrl: '/demo/rafael.jpg' }, ...people.slice(1)];
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Editar Rafael' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar profissional' });
+
+    // Act
+    expect(within(dialog).getByRole('img', { name: 'Foto atual' })).toHaveAttribute(
+      'src',
+      '/demo/rafael.jpg',
+    );
+    await user.upload(
+      within(dialog).getByLabelText('Trocar foto'),
+      new File(['jpg'], 'f.jpg', { type: 'image/jpeg' }),
+    );
+    await user.click(await within(dialog).findByRole('button', { name: 'Usar esta foto' }));
+    expect(await within(dialog).findByRole('status')).toHaveTextContent('Foto enviada.');
+    await user.click(within(dialog).getByRole('button', { name: 'Remover foto' }));
+
+    // Assert
+    expect(photos).toEqual([
+      { id: RAFAEL, imageId: IMAGE_ID },
+      { id: RAFAEL, imageId: null },
+    ]);
+  });
+
+  it('no cadastro novo avisa que a foto vem depois de salvar', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    renderPage();
+
+    // Act
+    await user.click(await screen.findByRole('button', { name: 'Novo profissional' }));
+
+    // Assert
+    expect(screen.getByRole('dialog')).toHaveTextContent('Salve o cadastro para adicionar a foto.');
   });
 });

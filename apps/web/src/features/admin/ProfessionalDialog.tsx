@@ -4,19 +4,69 @@ import type {
   AdminProfessionalView,
   AdminServiceView,
 } from '@barbershop/contracts';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { UI_MESSAGES } from '../../app/messages';
 import { BTN_PRIMARY, BTN_SECONDARY, FIELD } from '../../components/ui/styles';
 import { api, ApiError } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
 import { AdminDialog } from './AdminDialog';
+import { PROFESSIONALS_KEY } from './adminKeys';
+import { ImagePicker } from './ImagePicker';
 import { ConflictList } from './ConflictList';
 import { CheckGroup, CheckOption, Field } from './FormParts';
 
 const TEXT = UI_MESSAGES.ADMIN.PROFESSIONALS_PAGE;
 const INSTAGRAM_PATTERN = /^[A-Za-z0-9._]{1,30}$/;
 const FIRST_YEAR = 1950;
+
+/** Foto do profissional: grava assim que é enviada ou removida, independente do resto do formulário. */
+function ProfessionalPhoto({
+  professionalId,
+  initialUrl,
+}: {
+  professionalId: string;
+  initialUrl: string | null;
+}) {
+  const queryClient = useQueryClient();
+  const [url, setUrl] = useState(initialUrl);
+  const [problem, setProblem] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: (image: { id: string; url: string } | null) =>
+      api.setProfessionalPhoto(professionalId, image?.id ?? null).then(() => image?.url ?? null),
+    onSuccess: (next) => {
+      setUrl(next);
+      void queryClient.invalidateQueries({ queryKey: PROFESSIONALS_KEY });
+    },
+    onError: (error) => setProblem(errorMessage(error instanceof ApiError ? error.code : 'INTERNAL')),
+  });
+  return (
+    <div className="grid min-w-0 gap-2">
+      <ImagePicker
+        label={TEXT.PHOTO}
+        aspect={1}
+        currentUrl={url}
+        grayscaleOption
+        onUploaded={(image) => save.mutate(image)}
+      />
+      {url && (
+        <button
+          type="button"
+          className={`${BTN_SECONDARY} w-fit`}
+          disabled={save.isPending}
+          onClick={() => save.mutate(null)}
+        >
+          {TEXT.REMOVE_PHOTO}
+        </button>
+      )}
+      {problem && (
+        <p role="alert" className="m-0 text-[15px] text-red">
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}
 
 /**
  * Formulário de profissional (novo ou edição). Desativar quem estava ativo pede antes a prévia dos agendamentos
@@ -202,6 +252,11 @@ export function ProfessionalDialog({
               />
             ))}
           </CheckGroup>
+          {professional ? (
+            <ProfessionalPhoto professionalId={professional.id} initialUrl={professional.photoUrl} />
+          ) : (
+            <p className="m-0 text-[15px] text-muted">{TEXT.PHOTO_LATER}</p>
+          )}
           {professional && <CheckOption label={TEXT.ACTIVE_FIELD} checked={active} onChange={setActive} />}
           {problem && (
             <p role="alert" className="m-0 text-[15px] text-red">

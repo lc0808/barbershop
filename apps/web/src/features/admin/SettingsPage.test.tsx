@@ -1,19 +1,29 @@
 import type { AdminSettingsBody, AdminSettingsResponse } from '@barbershop/contracts';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_URL } from '../../lib/api';
 import { ADMIN } from '../../test/admin';
 import { renderRoutes } from '../../test/render';
 import { server } from '../../test/server';
 import { SettingsPage } from './SettingsPage';
 
+vi.mock('../../lib/imageFile', () => ({
+  loadImage: vi.fn(async () => ({ width: 1600, height: 900, url: 'blob:foto', source: {} })),
+  renderCrop: vi.fn(async () => new Blob(['jpg'], { type: 'image/jpeg' })),
+  releaseImage: vi.fn(),
+}));
+
+const IMAGE_ID = 'c'.repeat(64);
+
 let saved: AdminSettingsBody[];
 let current: AdminSettingsResponse;
+let siteImages: unknown[];
 
 beforeEach(() => {
   saved = [];
+  siteImages = [];
   current = {
     name: 'Barbearia Demo',
     timeZone: 'America/Sao_Paulo',
@@ -39,6 +49,26 @@ beforeEach(() => {
     changeCutoffMin: 120,
   };
   server.use(
+    http.post(`${API_URL}/admin/images`, () =>
+      HttpResponse.json(
+        {
+          image: {
+            id: IMAGE_ID,
+            url: `/api/public/images/${IMAGE_ID}.webp`,
+            width: 1600,
+            height: 900,
+            sizeBytes: 1,
+          },
+        },
+        { status: 201 },
+      ),
+    ),
+    http.put(`${API_URL}/admin/settings/images`, async ({ request }) => {
+      siteImages.push(await request.json());
+      return HttpResponse.json({
+        images: { hero: `/api/public/images/${IMAGE_ID}.webp`, services: null, place: null },
+      });
+    }),
     http.get(`${API_URL}/admin/settings`, () => HttpResponse.json(current)),
     http.put(`${API_URL}/admin/settings`, async ({ request }) => {
       const body = (await request.json()) as AdminSettingsBody;
@@ -146,5 +176,24 @@ describe('tela de configurações', () => {
 
     // Assert
     expect(await screen.findByRole('alert')).toHaveTextContent('Informe um celular com DDD');
+  });
+
+  it('troca a foto do topo do site e grava só ela', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    renderPage();
+    const section = await screen.findByRole('region', { name: 'Fotos do site' });
+    const hero = within(section).getByRole('group', { name: 'Foto do topo' });
+
+    // Act
+    await user.upload(
+      within(hero).getByLabelText(/foto/),
+      new File(['jpg'], 'f.jpg', { type: 'image/jpeg' }),
+    );
+    await user.click(await within(hero).findByRole('button', { name: 'Usar esta foto' }));
+
+    // Assert
+    expect(await within(hero).findByRole('status')).toHaveTextContent('Foto enviada.');
+    expect(siteImages).toEqual([{ hero: IMAGE_ID, services: null, place: null }]);
   });
 });

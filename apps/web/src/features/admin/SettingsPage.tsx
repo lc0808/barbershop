@@ -14,6 +14,8 @@ import { api, ApiError } from '../../lib/api';
 import { maskPhone } from '../../lib/customer';
 import { errorMessage } from '../../lib/errors';
 import { SETTINGS_KEY } from './adminKeys';
+import { ImagePicker } from './ImagePicker';
+import { useBusiness } from '../../lib/queries';
 import { CheckGroup, CheckOption, Field } from './FormParts';
 import { ManagePage } from './ManageHub';
 
@@ -323,6 +325,47 @@ function SettingsForm({ initial }: { initial: AdminSettingsResponse }) {
   );
 }
 
+const SITE_PHOTOS = [
+  { key: 'hero', label: TEXT.PHOTO_HERO, aspect: 16 / 9 },
+  { key: 'services', label: TEXT.PHOTO_SERVICES, aspect: 4 / 3 },
+  { key: 'place', label: TEXT.PHOTO_PLACE, aspect: 4 / 3 },
+] as const;
+
+/** Fotos do topo, dos serviços e do espaço; cada uma é gravada assim que enviada. */
+function SitePhotos() {
+  const queryClient = useQueryClient();
+  const business = useBusiness();
+  const [problem, setProblem] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: api.setSiteImages,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['business'] }),
+    onError: (error) => setProblem(errorMessage(error instanceof ApiError ? error.code : 'INTERNAL')),
+  });
+  const current = business.data?.images;
+  return (
+    <Section title={TEXT.PHOTOS} hint={TEXT.PHOTOS_HINT}>
+      <div className="grid min-w-0 items-start gap-6 md:grid-cols-3">
+        {SITE_PHOTOS.map((photo) => (
+          <ImagePicker
+            key={photo.key}
+            label={photo.label}
+            aspect={photo.aspect}
+            currentUrl={current?.[photo.key] ?? null}
+            onUploaded={(image) =>
+              save.mutate({ hero: null, services: null, place: null, [photo.key]: image.id })
+            }
+          />
+        ))}
+      </div>
+      {problem && (
+        <p role="alert" className="m-0 text-[15px] text-red">
+          {problem}
+        </p>
+      )}
+    </Section>
+  );
+}
+
 /** Tela de configurações da barbearia (só admin). */
 export function SettingsPage({ user }: { user: StaffUserView }) {
   const settings = useQuery({
@@ -332,6 +375,7 @@ export function SettingsPage({ user }: { user: StaffUserView }) {
   });
   return (
     <ManagePage user={user} section="SETTINGS">
+      {settings.data && <SitePhotos />}
       {settings.data && <SettingsForm initial={settings.data} />}
     </ManagePage>
   );

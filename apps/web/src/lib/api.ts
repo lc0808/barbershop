@@ -1,4 +1,6 @@
 import type {
+  AdminSiteImagesBody,
+  AdminSiteImagesResponse,
   AdminImageUploadResponse,
   AdminFaqBody,
   AdminFaqListResponse,
@@ -243,6 +245,13 @@ export const api = {
     request<AdminFaqResponse>(`/admin/faq/${encodeURIComponent(id)}`, { method: 'PUT', body }),
   deleteFaq: (id: string) => request<null>(`/admin/faq/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   orderFaq: (ids: string[]) => request<null>('/admin/faq/order', { method: 'PUT', body: { ids } }),
+  setProfessionalPhoto: (id: string, imageId: string | null) =>
+    request<unknown>(`/admin/professionals/${encodeURIComponent(id)}/photo`, {
+      method: 'PUT',
+      body: { imageId },
+    }),
+  setSiteImages: (body: AdminSiteImagesBody) =>
+    request<AdminSiteImagesResponse>('/admin/settings/images', { method: 'PUT', body }),
   adminProfessionals: () => request<AdminProfessionalsResponse>('/admin/professionals'),
   createProfessional: (body: AdminProfessionalBody) =>
     request<AdminProfessionalResponse>('/admin/professionals', { method: 'POST', body }),

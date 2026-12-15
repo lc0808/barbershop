@@ -119,8 +119,10 @@ export function ImagePicker({
 
   const rect = image ? cropRect(image, aspect, view) : null;
   return (
-    <div className="grid min-w-0 gap-3">
-      <span className="text-sm font-semibold">{label}</span>
+    <div role="group" aria-labelledby={`${ids}-label`} className="grid min-w-0 content-start gap-3">
+      <span id={`${ids}-label`} className="text-sm font-semibold">
+        {label}
+      </span>
       {!image && currentUrl && (
         <img
           src={currentUrl}

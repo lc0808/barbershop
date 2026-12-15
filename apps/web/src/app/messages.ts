@@ -265,6 +265,9 @@ export const UI_MESSAGES = {
       INSTAGRAM_HINT: 'Só o usuário, ex.: rafael.barber',
       SERVICES: 'Serviços que faz',
       ACTIVE_FIELD: 'Ativo (aparece no site e na agenda)',
+      PHOTO: 'Foto do profissional',
+      PHOTO_LATER: 'Salve o cadastro para adicionar a foto.',
+      REMOVE_PHOTO: 'Remover foto',
       SAVE: 'Salvar profissional',
       SAVING: 'Salvando…',
       CONFLICTS: (count: number) =>
@@ -314,6 +317,11 @@ export const UI_MESSAGES = {
     },
     SETTINGS_PAGE: {
       SAVE: 'Salvar configurações',
+      PHOTOS: 'Fotos do site',
+      PHOTOS_HINT: 'Cada foto é salva na hora, sem precisar do botão de salvar lá embaixo.',
+      PHOTO_HERO: 'Foto do topo',
+      PHOTO_SERVICES: 'Foto dos serviços',
+      PHOTO_PLACE: 'Foto do espaço',
       SAVING: 'Salvando…',
       SAVED: 'Configurações salvas.',
       BUSINESS: 'Dados da barbearia',
