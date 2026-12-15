@@ -1,6 +1,6 @@
 import type { AdminBookingView, AdminTimeOffBody, StaffUserView } from '@barbershop/contracts';
 import { useMutation } from '@tanstack/react-query';
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { UI_MESSAGES } from '../../app/messages';
 import { BTN_PRIMARY, BTN_SECONDARY, FIELD } from '../../components/ui/styles';
 import { api, ApiError } from '../../lib/api';
@@ -8,6 +8,7 @@ import { errorMessage } from '../../lib/errors';
 import { useProfessionals } from '../../lib/queries';
 import { addDays, formatTime } from '../../lib/time';
 import { AdminDialog } from './AdminDialog';
+import { Field } from './FormParts';
 import { ConflictList } from './ConflictList';
 
 const TEXT = UI_MESSAGES.ADMIN.TIME_OFF_PAGE;
@@ -21,18 +22,6 @@ function suggestedHours(today: string, currentTime: string): { date: string; sta
   if (next > LAST_DEFAULT_HOUR) return { date: addDays(today, 1), start: '12:00', end: '13:00' };
   const pad = (hour: number) => `${String(hour).padStart(2, '0')}:00`;
   return { date: today, start: pad(next), end: pad(next + 1) };
-}
-
-/** Campo com rótulo acima, ligado pelo id. */
-function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
-  return (
-    <div className="grid min-w-0 gap-2">
-      <label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </label>
-      {children}
-    </div>
-  );
 }
 
 /** Nova folga ou bloqueio: para quem, dias inteiros ou trecho de horas, motivo e prévia dos agendamentos afetados. */

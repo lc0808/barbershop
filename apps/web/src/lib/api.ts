@@ -1,4 +1,9 @@
 import type {
+  AdminProfessionalsResponse,
+  AdminServiceBody,
+  AdminServiceResponse,
+  AdminServicesResponse,
+  AdminServiceUpdateBody,
   BusinessResponse,
   CreateBookingBody,
   CreateBookingResponse,
@@ -167,6 +172,13 @@ export const api = {
         body,
       },
     ),
+  adminServices: () => request<AdminServicesResponse>('/admin/services'),
+  createService: (body: AdminServiceBody) =>
+    request<AdminServiceResponse>('/admin/services', { method: 'POST', body }),
+  updateService: (id: string, body: AdminServiceUpdateBody) =>
+    request<AdminServiceResponse>(`/admin/services/${encodeURIComponent(id)}`, { method: 'PUT', body }),
+  orderServices: (ids: string[]) => request<null>('/admin/services/order', { method: 'PUT', body: { ids } }),
+  adminProfessionals: () => request<AdminProfessionalsResponse>('/admin/professionals'),
   agenda: (date: string) =>
     request<AdminDayResponse>(`/admin/agenda?${new URLSearchParams({ date }).toString()}`),
 };

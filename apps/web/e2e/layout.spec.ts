@@ -85,6 +85,12 @@ const PAGES = [
       expect(page.getByRole('heading', { level: 1, name: 'Catálogo e configurações' })).toBeVisible(),
   },
   {
+    name: 'painel-servicos',
+    path: '/painel/servicos',
+    login: true,
+    ready: (page: Page) => expect(page.getByRole('button', { name: /^Editar / }).first()).toBeVisible(),
+  },
+  {
     name: '404',
     path: '/nao-existe',
     ready: (page: Page) => expect(page.getByRole('heading', { level: 1 })).toBeVisible(),
