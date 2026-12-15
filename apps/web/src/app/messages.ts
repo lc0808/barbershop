@@ -353,6 +353,12 @@ export const UI_MESSAGES = {
   },
   ERRORS: {
     VALIDATION_ERROR: 'Confira os dados e tente de novo.',
+    INVALID_COMBO:
+      'Um combo junta pelo menos 2 serviços ativos que não sejam combos. Para desativar um serviço, desative antes os combos que o usam.',
+    EMAIL_TAKEN: 'Esse e-mail já tem acesso ao painel.',
+    ACCESS_EXISTS: 'Esse profissional já tem acesso ao painel.',
+    LAST_ADMIN:
+      'O painel precisa de pelo menos um administrador ativo, e você não pode desativar o próprio acesso.',
     NOT_FOUND: 'Não encontramos esse agendamento. Confira o link.',
     INVALID_PHONE: 'Informe um celular com DDD, ex.: (11) 98765-4321.',
     SERVICE_NOT_FOUND: 'Um dos serviços não está mais disponível. Escolha de novo.',

@@ -8,6 +8,10 @@ describe('sendError', () => {
     ['INVALID_CREDENTIALS', 401],
     ['FORBIDDEN', 403],
     ['NOT_STARTED', 409],
+    ['INVALID_COMBO', 422],
+    ['EMAIL_TAKEN', 409],
+    ['ACCESS_EXISTS', 409],
+    ['LAST_ADMIN', 409],
   ] as const)('%s responde %i com o envelope padrão', async (code, status) => {
     // Arrange
     const app = Fastify();

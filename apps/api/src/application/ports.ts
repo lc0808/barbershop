@@ -216,6 +216,32 @@ export interface WorkingHoursStore {
   replace(professionalId: string, shifts: readonly WeeklyShiftRecord[]): Promise<void>;
 }
 
+export interface AdminServiceRecord {
+  id: string;
+  name: string;
+  description: string | null;
+  durationMin: number;
+  priceCents: number;
+  active: boolean;
+  sortOrder: number;
+  category: string | null;
+  includes: string[];
+  popular: boolean;
+  comboOf: string[];
+  professionalIds: string[];
+}
+
+export type ServiceInput = Omit<AdminServiceRecord, 'id' | 'sortOrder'>;
+
+/** Catálogo mantido pelo admin: serviços (com quem faz) e a ordem no site. */
+export interface CatalogAdminStore {
+  listServices(): Promise<AdminServiceRecord[]>;
+  insertService(service: ServiceInput): Promise<string>;
+  updateService(id: string, service: ServiceInput): Promise<boolean>;
+  orderServices(ids: readonly string[]): Promise<void>;
+  professionalsExist(ids: readonly string[]): Promise<boolean>;
+}
+
 /** Bloqueios de agenda (folgas, feriados) mantidos pela equipe. */
 export interface TimeOffStore {
   listEndingAfter(after: number, professionalId: string | null): Promise<TimeOffRecord[]>;

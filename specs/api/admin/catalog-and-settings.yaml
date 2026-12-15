@@ -1,0 +1,155 @@
+spec: catalog-and-settings
+module: admin
+status: approved
+description: >
+  Fase (c) do painel da equipe: o admin mantém serviços, profissionais, acessos da equipe,
+  configurações da barbearia e perguntas frequentes sem mexer no banco. Fotos e galeria ficam
+  para a fase (d).
+
+decisions:
+  - tudo desta fase é só do admin (FORBIDDEN para profissional)
+  - serviço e profissional não são excluídos, só desativados; somem do site e o histórico fica (agendamentos guardam preço, duração e nome dos serviços)
+  - mudar preço ou duração vale só para agendamentos novos
+  - desativar profissional com agendamentos futuros não cancela nada; prévia e lista de afetados, como na fase (b); o acesso dele ao painel é desativado junto
+  - profissional novo começa sem expediente e não aparece para agendamento até ter horários
+  - senha provisória gerada pela API (16 caracteres, sem ambíguos) e devolvida uma única vez; nunca logada
+  - nunca fica sem admin ativo; desativar o próprio acesso também é recusado
+  - fuso horário só leitura no painel (trocar desloca a agenda inteira; feito na instalação)
+  - fotos (profissionais, galeria, topo) continuam como estão até a fase (d)
+
+endpoints:
+  services_list:
+    method: GET
+    path: /admin/services
+    response_200: '{ services: Array<{ id, name, description, durationMin, priceCents, active, sortOrder, category, includes, popular, comboOf, professionalIds }> }   # ativos e inativos, em ordem'
+  services_create:
+    method: POST
+    path: /admin/services
+    body: '{ name (2–60), description? (até 300), durationMin (5–480, múltiplo de 5), priceCents (0–1.000.000), category? (até 40), includes: string[] (até 8, cada até 60), popular, comboOf: uuid[], professionalIds: uuid[] }'
+    response_201: '{ service }'
+    rules: 'combo: pelo menos 2 partes, todas ativas e nenhuma sendo combo (INVALID_COMBO); entra no fim da ordem'
+    errors: [VALIDATION_ERROR (400), INVALID_COMBO (422), PROFESSIONAL_NOT_FOUND (404)]
+  services_update:
+    method: PUT
+    path: /admin/services/:id
+    body: 'mesmo corpo de criar + active'
+    rules: 'desativar serviço que é parte de combo ativo → INVALID_COMBO (desative o combo antes)'
+    errors: [VALIDATION_ERROR (400), NOT_FOUND (404), INVALID_COMBO (422), PROFESSIONAL_NOT_FOUND (404)]
+  services_order:
+    method: PUT
+    path: /admin/services/order
+    body: '{ ids: uuid[] }   # todos os serviços, na nova ordem'
+    errors: [VALIDATION_ERROR (400, lista não bate com os existentes)]
+
+  professionals_list:
+    method: GET
+    path: /admin/professionals
+    response_200: '{ professionals: Array<{ id, name, photoUrl, specialty, careerStartYear, instagram, active, sortOrder, serviceIds, hasHours, access: { userId, email, active } | null }> }'
+  professionals_create:
+    method: POST
+    path: /admin/professionals
+    body: '{ name (2–40), specialty? (até 60), careerStartYear? (1950–ano atual), instagram? (usuário sem @, até 30), serviceIds: uuid[] }'
+    response_201: '{ professional }'
+    errors: [VALIDATION_ERROR (400), SERVICE_NOT_FOUND (404)]
+  professionals_update:
+    method: PUT
+    path: /admin/professionals/:id
+    body: 'mesmo corpo de criar + active'
+    rules: 'desativar devolve conflicts (agendamentos confirmados futuros dele) e desativa o acesso dele; reativar não reativa o acesso'
+    response_200: '{ professional, conflicts: Array<item da agenda> }'
+    errors: [VALIDATION_ERROR (400), NOT_FOUND (404), SERVICE_NOT_FOUND (404)]
+  professionals_preview:
+    method: POST
+    path: /admin/professionals/:id/deactivate/preview
+    response_200: '{ conflicts }'
+  professionals_order:
+    method: PUT
+    path: /admin/professionals/order
+    body: '{ ids: uuid[] }'
+
+  staff_list:
+    method: GET
+    path: /admin/staff
+    response_200: '{ staff: Array<{ id, email, role, professionalId, name, active }> }'
+  staff_create:
+    method: POST
+    path: /admin/staff
+    body: '{ email, role: admin|professional, professionalId? (obrigatório se professional; profissional ativo e sem acesso) }'
+    response_201: '{ user, temporaryPassword }   # senha só nesta resposta'
+    errors: [VALIDATION_ERROR (400), EMAIL_TAKEN (409), PROFESSIONAL_NOT_FOUND (404), ACCESS_EXISTS (409)]
+  staff_reset_password:
+    method: POST
+    path: /admin/staff/:id/reset-password
+    response_200: '{ temporaryPassword }'
+    rules: 'encerra todas as sessões do usuário'
+    errors: [NOT_FOUND (404)]
+  staff_update:
+    method: PUT
+    path: /admin/staff/:id
+    body: '{ active }'
+    rules: 'desativar encerra as sessões; recusa desativar a si mesmo e o último admin ativo (LAST_ADMIN)'
+    errors: [NOT_FOUND (404), LAST_ADMIN (409)]
+
+  settings_read:
+    method: GET
+    path: /admin/settings
+    response_200: >
+      { name, timeZone, whatsapp, instagram, addressLine, city, addressReference, parking, latitude, longitude,
+        paymentMethods, amenities, lateToleranceMin, googleRating, googleReviewCount, googleReviewsUrl,
+        slotStepMin, leadTimeMin, horizonDays, bufferMin, maxActiveBookingsPerPhone, changeCutoffMin }
+  settings_update:
+    method: PUT
+    path: /admin/settings
+    body: 'os mesmos campos menos timeZone'
+    rules: >
+      slotStepMin em [5, 10, 15, 20, 30, 60]; leadTimeMin 0–1440; horizonDays 1–180; bufferMin 0–60;
+      maxActiveBookingsPerPhone 1–10; changeCutoffMin 0–2880; WhatsApp celular brasileiro;
+      latitude e longitude juntas ou nenhuma; nota 1–5 com contagem e link juntos ou nenhum;
+      paymentMethods e amenities só dos valores conhecidos
+    errors: [VALIDATION_ERROR (400), INVALID_PHONE (400)]
+
+  faq_list:
+    method: GET
+    path: /admin/faq
+  faq_create:
+    method: POST
+    path: /admin/faq
+    body: '{ question (5–160), answer (5–800) }'
+  faq_update:
+    method: PUT
+    path: /admin/faq/:id
+  faq_delete:
+    method: DELETE
+    path: /admin/faq/:id
+  faq_order:
+    method: PUT
+    path: /admin/faq/order
+    body: '{ ids: uuid[] }'
+
+web:
+  navigation: 'menu: Agenda, Folgas, Horários, Catálogo, Configurações (os três últimos só admin); no celular, Catálogo e Configurações entram num item "Mais"'
+  routes:
+    - '/painel/servicos: lista por categoria, ativos e inativos, subir/descer, formulário em janela'
+    - '/painel/profissionais: lista com serviços, acesso e alerta "sem horários"; formulário; desativar com afetados'
+    - '/painel/equipe: acessos (criar, senha provisória mostrada uma vez com copiar, redefinir, desativar)'
+    - '/painel/configuracoes: dados da barbearia e regras de agendamento com explicação de cada uma'
+    - '/painel/perguntas: lista, formulário, excluir, subir/descer'
+
+logs:
+  info:
+    [
+      'serviço criado/alterado',
+      'profissional criado/alterado',
+      'acesso criado',
+      'senha redefinida',
+      'acesso desativado',
+      'configurações alteradas',
+      'pergunta alterada',
+    ]
+  never: ['senha provisória', 'hash']
+
+definition_of_done:
+  - unit: validação de combo, geração de senha provisória, regra do último admin
+  - integração: CRUD com permissões (profissional → 403, sem sessão → 401), desativar some do site público, ordem reflete no site, acesso desativado perde a sessão, senha provisória funciona no login, configurações refletem em /public/business e no cálculo de horários
+  - E2E: criar serviço e ver no site, criar profissional com acesso e logar com a senha provisória, alterar configuração; layout sem rolagem horizontal e axe em 360, 768 e 1440 px
+  - docs/api.md, docs/personalizacao.md (configurar pelo painel) e changelog

@@ -6,6 +6,8 @@ import { AdminAgendaService } from './application/AdminAgendaService.js';
 import { AdminTimeOffService } from './application/AdminTimeOffService.js';
 import { TimeOffRepository } from './infra/db/TimeOffRepository.js';
 import { AdminHoursService } from './application/AdminHoursService.js';
+import { AdminCatalogService } from './application/AdminCatalogService.js';
+import { AdminCatalogRepository } from './infra/db/AdminCatalogRepository.js';
 import { WorkingHoursRepository } from './infra/db/WorkingHoursRepository.js';
 import { AdminBookingService } from './application/AdminBookingService.js';
 import { AuthService } from './application/AuthService.js';
@@ -110,6 +112,7 @@ export function buildApp(deps: AppDependencies): FastifyInstance {
         clock,
         app.log,
       ),
+      catalog: new AdminCatalogService(new AdminCatalogRepository(deps.db), app.log),
       allowedOrigins: deps.corsOrigins ?? [],
       secureCookies: deps.secureCookies ?? false,
       loginRateLimit: deps.loginRateLimit ?? { max: 5, timeWindowMs: 60_000 },

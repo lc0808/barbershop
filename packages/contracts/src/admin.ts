@@ -216,3 +216,52 @@ export const adminCustomerLookupQuerySchema = z.object({ phone: z.string().trim(
 export interface AdminCustomerLookupResponse {
   customer: { name: string } | null;
 }
+
+const MAX_PRICE_CENTS = 1_000_000;
+const MAX_DURATION_MIN = 480;
+const DURATION_STEP_MIN = 5;
+
+export const adminServiceBodySchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  description: z.string().trim().max(300).optional(),
+  durationMin: z.number().int().min(DURATION_STEP_MIN).max(MAX_DURATION_MIN).multipleOf(DURATION_STEP_MIN),
+  priceCents: z.number().int().min(0).max(MAX_PRICE_CENTS),
+  category: z.string().trim().max(40).optional(),
+  includes: z.array(z.string().trim().min(1).max(60)).max(8),
+  popular: z.boolean(),
+  comboOf: z.array(z.uuid()).max(10),
+  professionalIds: z.array(z.uuid()).max(50),
+});
+
+export type AdminServiceBody = z.infer<typeof adminServiceBodySchema>;
+
+export const adminServiceUpdateBodySchema = adminServiceBodySchema.extend({ active: z.boolean() });
+
+export type AdminServiceUpdateBody = z.infer<typeof adminServiceUpdateBodySchema>;
+
+export const adminOrderBodySchema = z.object({ ids: z.array(z.uuid()).min(1).max(200) });
+
+export const adminIdParamsSchema = z.object({ id: z.uuid() });
+
+export interface AdminServiceView {
+  id: string;
+  name: string;
+  description: string | null;
+  durationMin: number;
+  priceCents: number;
+  active: boolean;
+  sortOrder: number;
+  category: string | null;
+  includes: string[];
+  popular: boolean;
+  comboOf: string[];
+  professionalIds: string[];
+}
+
+export interface AdminServicesResponse {
+  services: AdminServiceView[];
+}
+
+export interface AdminServiceResponse {
+  service: AdminServiceView;
+}
