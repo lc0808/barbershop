@@ -19,6 +19,10 @@ import type {
   AdminTimeOffCreatedResponse,
   AdminTimeOffListResponse,
   AdminTimeOffPreviewResponse,
+  AdminConflictsResponse,
+  AdminWeeklyHoursBody,
+  AdminWeeklyHoursResponse,
+  AdminWeeklyHoursSavedResponse,
 } from '@barbershop/contracts';
 
 export const API_URL: string = import.meta.env.VITE_API_URL ?? '/api';
@@ -140,6 +144,24 @@ export const api = {
     request<AdminTimeOffCreatedResponse>('/admin/time-off', { method: 'POST', body }),
   deleteTimeOff: (id: string) =>
     request<null>(`/admin/time-off/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  hours: (professionalId: string) =>
+    request<AdminWeeklyHoursResponse>(`/admin/professionals/${encodeURIComponent(professionalId)}/hours`),
+  hoursPreview: (professionalId: string, body: AdminWeeklyHoursBody) =>
+    request<AdminConflictsResponse>(
+      `/admin/professionals/${encodeURIComponent(professionalId)}/hours/preview`,
+      {
+        method: 'POST',
+        body,
+      },
+    ),
+  saveHours: (professionalId: string, body: AdminWeeklyHoursBody) =>
+    request<AdminWeeklyHoursSavedResponse>(
+      `/admin/professionals/${encodeURIComponent(professionalId)}/hours`,
+      {
+        method: 'PUT',
+        body,
+      },
+    ),
   agenda: (date: string) =>
     request<AdminDayResponse>(`/admin/agenda?${new URLSearchParams({ date }).toString()}`),
 };

@@ -1,9 +1,24 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { API_URL } from '../../lib/api';
 import { ADMIN, RAFAEL_USER } from '../../test/admin';
 import { renderRoutes } from '../../test/render';
+import { server } from '../../test/server';
 import { HoursPage } from './HoursPage';
 import { TimeOffPage } from './TimeOffPage';
+
+beforeEach(() => {
+  server.use(
+    http.get(`${API_URL}/admin/time-off`, () => HttpResponse.json({ timeOff: [] })),
+    http.get(`${API_URL}/admin/professionals/:id/hours`, ({ params }) =>
+      HttpResponse.json({
+        professionalId: params.id,
+        days: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, shifts: [] })),
+      }),
+    ),
+  );
+});
 
 describe('menu do painel', () => {
   it('admin vê Agenda, Folgas e Horários, com a página atual marcada', async () => {

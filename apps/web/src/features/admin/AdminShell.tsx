@@ -17,7 +17,7 @@ export function AdminShell({
   return (
     <div className="min-h-dvh bg-mist">
       <AdminHeader user={user} />
-      <main className="mx-auto grid w-full max-w-[1440px] gap-4 px-4 pt-5 pb-28 sm:px-6 lg:pb-8">
+      <main className="mx-auto grid w-full max-w-[1440px] grid-cols-[minmax(0,1fr)] gap-4 px-4 pt-5 pb-44 sm:px-6 lg:pb-8">
         <div>
           <h1 className="m-0 text-[26px] leading-tight font-semibold tracking-tight lg:text-[28px]">
             {title}

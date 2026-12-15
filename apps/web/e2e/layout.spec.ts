@@ -75,8 +75,7 @@ const PAGES = [
     name: 'painel-horarios',
     path: '/painel/horarios',
     login: true,
-    ready: (page: Page) =>
-      expect(page.getByRole('heading', { level: 1, name: 'Horários da equipe' })).toBeVisible(),
+    ready: (page: Page) => expect(page.getByRole('group', { name: 'Terça' })).toBeVisible(),
   },
   {
     name: '404',

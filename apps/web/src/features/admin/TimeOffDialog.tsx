@@ -7,9 +7,8 @@ import { api, ApiError } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
 import { useProfessionals } from '../../lib/queries';
 import { addDays, formatTime } from '../../lib/time';
-import { shortDay } from '../../lib/timeOff';
-import { localDateOf } from '@barbershop/core';
 import { AdminDialog } from './AdminDialog';
+import { ConflictList } from './ConflictList';
 
 const TEXT = UI_MESSAGES.ADMIN.TIME_OFF_PAGE;
 const REASON_MAX = 120;
@@ -119,16 +118,11 @@ export function TimeOffDialog({
             <p className="m-0 text-[17px] font-semibold">{TEXT.CONFLICTS(conflicts.length)}</p>
             <p className="m-0 mt-1 text-[15px] text-muted">{TEXT.CONFLICTS_HINT}</p>
           </div>
-          <ul className="m-0 grid list-none gap-2 p-0">
-            {conflicts.map((item) => (
-              <li key={item.id} className="rounded-[10px] border border-line px-4 py-3 text-[15px]">
-                {shortDay(localDateOf(Date.parse(item.startsAt), timeZone))} ·{' '}
-                {formatTime(item.startsAt, timeZone)}–{formatTime(item.endsAt, timeZone)} ·{' '}
-                {item.customer.name}
-                {user.role === 'admin' && ` · ${nameOf(item.professionalId)}`}
-              </li>
-            ))}
-          </ul>
+          <ConflictList
+            conflicts={conflicts}
+            timeZone={timeZone}
+            professionalName={user.role === 'admin' ? nameOf : undefined}
+          />
           {problem && (
             <p role="alert" className="m-0 text-[15px] text-red">
               {problem}

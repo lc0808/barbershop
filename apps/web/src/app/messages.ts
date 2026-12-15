@@ -245,6 +245,37 @@ export const UI_MESSAGES = {
       SHEET_TITLE: 'Bloqueio',
       BLOCK_LABEL: (label: string, range: string) => `Bloqueio: ${label}, ${range}`,
     },
+    HOURS_PAGE: {
+      PROFESSIONAL: 'Profissional',
+      DAY_OFF: 'Folga',
+      START: (index: number) => `Início do turno ${index}`,
+      END: (index: number) => `Fim do turno ${index}`,
+      REMOVE: (index: number) => `Remover turno ${index}`,
+      REMOVE_SHORT: 'Remover',
+      ADD: 'Adicionar turno',
+      COPY: 'Copiar para os outros dias',
+      SAVE: 'Salvar horários',
+      SAVING: 'Salvando…',
+      DISCARD: 'Descartar alterações',
+      UNTIL: 'até',
+      ISSUES: {
+        DAYS: 'Confira os dias da semana e tente de novo.',
+        TOO_MANY_SHIFTS: 'No máximo 3 turnos por dia.',
+        SHIFT_ORDER: 'O fim do turno precisa ser depois do início.',
+        STEP: 'Use horários de 5 em 5 minutos.',
+        OVERLAP: 'Os turnos de um mesmo dia não podem se sobrepor.',
+      },
+      CONFLICTS: (count: number) =>
+        count === 1 ? '1 agendamento fica fora do horário' : `${count} agendamentos ficam fora do horário`,
+      CONFLICTS_HINT: 'Eles não serão cancelados. Depois de salvar, remarque ou cancele cada um pela agenda.',
+      CONFIRM: 'Salvar mesmo assim',
+      BACK: 'Voltar',
+      SAVED: 'Horários salvos.',
+      SAVED_WITH: (count: number) =>
+        count === 1
+          ? 'Horários salvos. 1 agendamento ficou fora; remarque ou cancele pela agenda.'
+          : `Horários salvos. ${count} agendamentos ficaram fora; remarque ou cancele pela agenda.`,
+    },
     HOURS_TITLE: 'Horários da equipe',
     HOURS_LEAD: 'Expediente de cada profissional, por dia da semana.',
     LOGOUT: 'Sair',
