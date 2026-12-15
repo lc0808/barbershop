@@ -1,4 +1,5 @@
 import type {
+  AdminImageUploadResponse,
   AdminFaqBody,
   AdminFaqListResponse,
   AdminFaqResponse,
@@ -80,19 +81,49 @@ async function request<T>(
   }
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
-    const code =
-      body &&
-      typeof body === 'object' &&
-      'error' in body &&
-      body.error &&
-      typeof body.error === 'object' &&
-      'code' in body.error
-        ? String(body.error.code)
-        : 'INTERNAL';
-    throw new ApiError(code, response.status);
+    throw new ApiError(errorCodeOf(body), response.status);
   }
   if (response.status === 204) return null as T;
   return (await response.json()) as T;
+}
+
+/** Código de erro do envelope da API, ou INTERNAL. */
+function errorCodeOf(body: unknown): string {
+  return body &&
+    typeof body === 'object' &&
+    'error' in body &&
+    body.error &&
+    typeof body.error === 'object' &&
+    'code' in body.error
+    ? String(body.error.code)
+    : 'INTERNAL';
+}
+
+/**
+ * Envia a foto pelo painel com o progresso do envio (de 0 a 1).
+ *
+ * @throws ApiError com o código da API ou `NETWORK` sem conexão
+ */
+export function uploadImage(
+  file: Blob,
+  onProgress: (fraction: number) => void = () => {},
+): Promise<AdminImageUploadResponse> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const form = new FormData();
+    form.append('file', file, 'foto.jpg');
+    xhr.open('POST', `${API_URL}/admin/images`);
+    xhr.responseType = 'json';
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.response as AdminImageUploadResponse);
+      else reject(new ApiError(errorCodeOf(xhr.response), xhr.status));
+    };
+    xhr.onerror = () => reject(new ApiError('NETWORK', 0));
+    xhr.send(form);
+  });
 }
 
 /** Codifica o token para uso seguro no caminho da URL. */
