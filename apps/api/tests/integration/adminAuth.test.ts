@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { ADMIN_EMAIL, ADMIN_PASSWORD, addStaff, sidFrom, StaffClient } from '../support/staff.js';
-import { createTestApp, type TestApp } from '../support/testApp.js';
+import { createTestApp, SITE_ORIGIN, type TestApp } from '../support/testApp.js';
 
 let ctx: TestApp;
 
@@ -67,6 +67,28 @@ describe('POST /admin/auth/login', () => {
 
     // Assert
     expect(response.json()).toEqual({ error: { code: 'VALIDATION_ERROR' } });
+  });
+
+  it('atrás de proxy, o limite de login é por visitante (x-forwarded-for)', async () => {
+    // Arrange
+    ctx = await createTestApp({ loginRateLimitMax: 2, trustProxy: true });
+    const attempt = (ip: string) =>
+      ctx.app.inject({
+        method: 'POST',
+        url: '/admin/auth/login',
+        headers: { origin: SITE_ORIGIN, 'x-forwarded-for': ip },
+        payload: { email: ADMIN_EMAIL, password: 'errada' },
+      });
+    await attempt('203.0.113.1');
+    await attempt('203.0.113.1');
+
+    // Act
+    const blocked = await attempt('203.0.113.1');
+    const other = await attempt('203.0.113.2');
+
+    // Assert
+    expect(blocked.statusCode).toBe(429);
+    expect(other.statusCode).toBe(401);
   });
 
   it('limita tentativas de login por minuto', async () => {

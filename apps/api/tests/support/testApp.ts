@@ -57,6 +57,7 @@ export async function createTestApp(
     rateLimitMax?: number;
     loginRateLimitMax?: number;
     imageRateLimitMax?: number;
+    trustProxy?: boolean;
     database?: DatabaseHandle;
   } = {},
 ): Promise<TestApp> {
@@ -79,6 +80,7 @@ export async function createTestApp(
     imageUploadRateLimit: { max: options.imageRateLimitMax ?? 1000, timeWindowMs: 60_000 },
     corsOrigins: [SITE_ORIGIN],
     passwordHasher: new FakeHasher(),
+    trustProxy: options.trustProxy ?? false,
   });
   await app.ready();
   return {

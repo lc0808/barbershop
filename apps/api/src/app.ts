@@ -57,13 +57,18 @@ export interface AppDependencies {
   passwordHasher?: PasswordHasher;
   random?: RandomSource;
   secureCookies?: boolean;
+  /** Atrás de proxy (Render, Vercel): usa o IP do visitante em `x-forwarded-for` no limite por IP. */
+  trustProxy?: boolean;
 }
 
 /**
  * Monta a aplicação HTTP (rotas, CORS, rate limit e erros padronizados) com as dependências injetadas, sem abrir porta.
  */
 export function buildApp(deps: AppDependencies): FastifyInstance {
-  const app = Fastify(deps.logger ? { loggerInstance: deps.logger } : { logger: false });
+  const trustProxy = deps.trustProxy ?? false;
+  const app = Fastify(
+    deps.logger ? { loggerInstance: deps.logger, trustProxy } : { logger: false, trustProxy },
+  );
   const clock = deps.clock ?? new SystemClock();
   const tokens = deps.tokens ?? new CryptoTokens();
   const schedule = new ScheduleRepository(deps.db);

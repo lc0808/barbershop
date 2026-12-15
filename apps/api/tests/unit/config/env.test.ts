@@ -16,7 +16,15 @@ describe('loadEnv', () => {
       CORS_ORIGIN: ['http://localhost:5173'],
       BOOKING_RATE_LIMIT_PER_MIN: 10,
       LOGIN_RATE_LIMIT_PER_MIN: 5,
+      TRUST_PROXY: false,
     });
+  });
+
+  it('TRUST_PROXY aceita true e false', () => {
+    // Act / Assert
+    expect(loadEnv({ TRUST_PROXY: 'true' }).TRUST_PROXY).toBe(true);
+    expect(loadEnv({ TRUST_PROXY: 'false' }).TRUST_PROXY).toBe(false);
+    expect(() => loadEnv({ TRUST_PROXY: 'sim' })).toThrow();
   });
 
   it('recusa porta inválida', () => {

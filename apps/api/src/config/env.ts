@@ -18,6 +18,10 @@ const envSchema = z.object({
     ),
   BOOKING_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).default(10),
   LOGIN_RATE_LIMIT_PER_MIN: z.coerce.number().int().min(1).default(5),
+  TRUST_PROXY: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
 });
 
 export type Env = z.infer<typeof envSchema>;
