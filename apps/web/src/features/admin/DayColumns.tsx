@@ -14,10 +14,17 @@ import { BookingBlock } from './BookingBlock';
 const PX_PER_MIN = 1.8;
 const FULL_CARD_MIN = 40;
 const HOUR = 60;
+/** Respiro acima da primeira e abaixo da última hora, para os rótulos não encostarem na borda. */
+const EDGE_PX = 16;
 
 /** Converte minutos da grade em pixels. */
 function px(minutes: number): string {
   return `${minutes * PX_PER_MIN}px`;
+}
+
+/** Posição vertical na grade: minutos desde o início mais o respiro do topo. */
+function at(minutes: number): string {
+  return `${minutes * PX_PER_MIN + EDGE_PX}px`;
 }
 
 /** Minutos do dia de um "HH:mm". */
@@ -47,7 +54,7 @@ export function DayColumns({
     { length: (range.endMin - range.startMin) / HOUR + 1 },
     (_, index) => range.startMin + index * HOUR,
   );
-  const height = px(range.endMin - range.startMin);
+  const height = `${(range.endMin - range.startMin) * PX_PER_MIN + EDGE_PX * 2}px`;
   return (
     <section
       aria-label={UI_MESSAGES.ADMIN.COLUMNS_LABEL}
@@ -73,8 +80,8 @@ export function DayColumns({
           {hours.map((minute) => (
             <span
               key={minute}
-              className="absolute right-2 -translate-y-1/2 text-[12px] text-muted tabular-nums first:translate-y-0"
-              style={{ top: px(minute - range.startMin) }}
+              className="absolute right-2 -translate-y-1/2 text-[12px] leading-none text-muted tabular-nums"
+              style={{ top: at(minute - range.startMin) }}
             >
               {`${String(minute / HOUR).padStart(2, '0')}:00`}
             </span>
@@ -102,7 +109,7 @@ export function DayColumns({
                 key={minute}
                 aria-hidden="true"
                 className="absolute inset-x-0 border-t border-line/70"
-                style={{ top: px(minute - range.startMin) }}
+                style={{ top: at(minute - range.startMin) }}
               />
             ))}
             {professional.timeOff.map((block) => (
@@ -138,7 +145,7 @@ export function DayColumns({
                   <div
                     key={booking.id}
                     className="absolute inset-x-1.5 z-[1]"
-                    style={{ top: px(place.top), height: px(place.height) }}
+                    style={{ top: at(place.top), height: px(place.height) }}
                   >
                     <BookingBlock
                       booking={booking}
@@ -176,7 +183,7 @@ function Band({
   return (
     <div
       className={`absolute inset-x-0 ${className}`}
-      style={{ top: px(place.top), height: px(place.height) }}
+      style={{ top: at(place.top), height: px(place.height) }}
     >
       {children}
     </div>
