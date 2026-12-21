@@ -96,7 +96,7 @@ describe('HoursPage', () => {
     expect(asked).toBe(DIEGO);
   });
 
-  it('edita, tira um turno, copia para os outros dias e salva', async () => {
+  it('edita, tira um turno, copia para os dias escolhidos e salva', async () => {
     // Arrange
     const events = await open();
 
@@ -106,7 +106,11 @@ describe('HoursPage', () => {
     await events.clear(within(monday).getByLabelText('Fim do turno 1'));
     await events.type(within(monday).getByLabelText('Fim do turno 1'), '18:00');
     await events.click(within(dayGroup('Terça')).getByRole('button', { name: 'Remover turno 2' }));
-    await events.click(within(monday).getByRole('button', { name: 'Copiar para os outros dias' }));
+    await events.click(within(monday).getByRole('button', { name: 'Copiar para outros dias' }));
+    const copy = screen.getByRole('dialog', { name: 'Copiar horário de Segunda' });
+    for (const day of ['Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'])
+      await events.click(within(copy).getByRole('checkbox', { name: day }));
+    await events.click(within(copy).getByRole('button', { name: 'Copiar para 5 dias' }));
     await events.click(screen.getByRole('button', { name: 'Salvar horários' }));
 
     // Assert

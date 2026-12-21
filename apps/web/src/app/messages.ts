@@ -260,7 +260,7 @@ export const UI_MESSAGES = {
       CLOSE: 'Fechar',
       NAME: 'Nome',
       SPECIALTY: 'Especialidade (opcional)',
-      CAREER_START: 'Começou a atender em (ano, opcional)',
+      CAREER_START: 'Atende desde (ano, opcional)',
       INSTAGRAM: 'Instagram (opcional)',
       INSTAGRAM_HINT: 'Só o usuário, ex.: rafael.barber',
       SERVICES: 'Serviços que faz',
@@ -506,7 +506,18 @@ export const UI_MESSAGES = {
       REMOVE: (index: number) => `Remover turno ${index}`,
       REMOVE_SHORT: 'Remover',
       ADD: 'Adicionar turno',
-      COPY: 'Copiar para os outros dias',
+      COPY: 'Copiar para outros dias',
+      COPY_TITLE: (day: string) => `Copiar horário de ${day}`,
+      COPY_HINT: 'Escolha os dias que vão receber os mesmos turnos. Os demais ficam como estão.',
+      COPY_APPLY: (count: number) =>
+        count === 0
+          ? 'Escolha ao menos um dia'
+          : count === 1
+            ? 'Copiar para 1 dia'
+            : `Copiar para ${count} dias`,
+      COPY_CANCEL: 'Cancelar',
+      COPY_ALL: 'Marcar todos',
+      COPY_NONE: 'Desmarcar todos',
       SAVE: 'Salvar horários',
       SAVING: 'Salvando…',
       DISCARD: 'Descartar alterações',

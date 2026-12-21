@@ -12,12 +12,12 @@ export function setShifts(days: WeekDays, weekday: number, shifts: Shift[]): Wee
   return days.map((day) => (day.weekday === weekday ? { weekday, shifts } : day));
 }
 
-/** Copia os turnos de um dia para todos os outros que não estão de folga. */
-export function copyToWorkingDays(days: WeekDays, weekday: number): WeekDays {
+/** Copia os turnos de um dia para os dias escolhidos (um dia de folga escolhido passa a ter os turnos). */
+export function copyToDays(days: WeekDays, weekday: number, targets: readonly number[]): WeekDays {
   const source = days.find((day) => day.weekday === weekday)?.shifts ?? [];
   return days.map((day) =>
-    day.weekday === weekday || day.shifts.length === 0
-      ? day
-      : { weekday: day.weekday, shifts: source.map((s) => ({ ...s })) },
+    day.weekday !== weekday && targets.includes(day.weekday)
+      ? { weekday: day.weekday, shifts: source.map((s) => ({ ...s })) }
+      : day,
   );
 }
