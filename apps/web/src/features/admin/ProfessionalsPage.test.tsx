@@ -157,7 +157,7 @@ describe('tela de profissionais', () => {
     // Act
     await user.type(within(dialog).getByLabelText('Nome'), 'Bruna');
     await user.type(within(dialog).getByLabelText('Especialidade (opcional)'), 'Tranças');
-    await user.type(within(dialog).getByLabelText('Começou a atender em (ano, opcional)'), '2018');
+    await user.type(within(dialog).getByLabelText('Atende desde (ano, opcional)'), '2018');
     await user.type(within(dialog).getByLabelText('Instagram (opcional)'), '@bruna.trancas');
     await user.click(within(dialog).getByRole('checkbox', { name: 'Barba' }));
     await user.click(within(dialog).getByRole('button', { name: 'Salvar profissional' }));

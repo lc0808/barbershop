@@ -203,3 +203,13 @@
     color-mix(in srgb, var(--color-line) 70%, transparent) 8px 10px
   );
 }
+
+/* Fora de camada para vencer o px-4 do FIELD: seta própria e mesma altura do texto que os inputs. */
+select:not([multiple]) {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23716a62' stroke-width='2'%3E%3Cpath d='M6 8l4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 1.125rem;
+}

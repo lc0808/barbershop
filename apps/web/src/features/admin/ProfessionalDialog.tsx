@@ -158,7 +158,7 @@ export function ProfessionalDialog({
       wide
     >
       {pending ? (
-        <div className="grid min-w-0 gap-4">
+        <div className="mt-5 grid min-w-0 gap-5">
           {pending.conflicts.length > 0 && (
             <>
               <p className="m-0 text-[15px]">{TEXT.CONFLICTS(pending.conflicts.length)}</p>
@@ -190,7 +190,7 @@ export function ProfessionalDialog({
       ) : (
         <form
           noValidate
-          className="grid min-w-0 gap-4"
+          className="mt-5 grid min-w-0 gap-5"
           onSubmit={(event) => {
             event.preventDefault();
             submit();

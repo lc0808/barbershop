@@ -91,7 +91,7 @@ export function ServiceDialog({
     <AdminDialog title={service ? TEXT.EDIT_TITLE : TEXT.NEW} closeLabel={TEXT.CLOSE} onClose={onClose} wide>
       <form
         noValidate
-        className="grid min-w-0 gap-4"
+        className="mt-5 grid min-w-0 gap-5"
         onSubmit={(event) => {
           event.preventDefault();
           submit();

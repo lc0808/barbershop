@@ -159,7 +159,7 @@ function GalleryDialog({
     <AdminDialog title={TEXT.EDIT_TITLE} closeLabel={TEXT.CLOSE} onClose={onClose} wide>
       <form
         noValidate
-        className="grid min-w-0 gap-4"
+        className="mt-5 grid min-w-0 gap-5"
         onSubmit={(event) => {
           event.preventDefault();
           const [cleanAlt, cleanStyle] = [alt.trim(), style.trim()];

@@ -22,6 +22,7 @@
 - Agenda do painel: respiro acima e abaixo da grade; o último horário não fica mais sobre a borda nem cortado.
 - Expediente semanal: "Copiar para outros dias" abre uma escolha dos dias e só aplica ao confirmar, em vez de sobrescrever todos os dias de trabalho.
 - Agendamento: marcar um combo que contém outro (ex.: corte + barba + sobrancelha) desmarca o combo menor, que passa a aparecer como incluído.
+- Formulários do menu **Mais**: campos lado a lado alinhados mesmo quando só um tem dica, prévias de foto com a mesma altura, listas de opção com a mesma altura e seta dos campos, e espaço entre o título e o primeiro campo das janelas.
 - Cartão compacto da agenda informa o status (concluído, faltou, cancelado) também em texto para leitores de tela, não só pela cor.
 - Painel da equipe em `/painel` (fase a): login por e-mail e senha com sessão de 14 dias, agenda do dia em colunas por profissional no desktop e em lista no celular, detalhes com WhatsApp do cliente, novo agendamento, remarcar, cancelar e marcar concluído ou falta. Profissional vê só a própria agenda.
 - API do painel (`/admin/auth/*`, `/admin/agenda`, `/admin/slots`, `/admin/bookings/*`), comando `admin:create` e login de teste no seed de desenvolvimento; guia em `docs/personalizacao.md`.

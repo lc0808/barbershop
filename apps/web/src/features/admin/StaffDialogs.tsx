@@ -46,7 +46,7 @@ export function NewStaffDialog({
     <AdminDialog title={TEXT.NEW} closeLabel={TEXT.CLOSE} onClose={onClose}>
       <form
         noValidate
-        className="grid min-w-0 gap-4"
+        className="mt-5 grid min-w-0 gap-5"
         onSubmit={(event) => {
           event.preventDefault();
           submit();

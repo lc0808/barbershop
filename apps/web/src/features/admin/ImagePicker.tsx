@@ -127,7 +127,7 @@ export function ImagePicker({
         <img
           src={currentUrl}
           alt={TEXT.CURRENT}
-          className="w-full max-w-[280px] rounded-[10px] border border-line object-cover"
+          className="h-44 w-auto max-w-full justify-self-start rounded-[10px] border border-line object-cover"
           style={{ aspectRatio: aspect }}
         />
       )}
