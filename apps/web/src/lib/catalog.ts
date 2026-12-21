@@ -40,19 +40,38 @@ export function savingsLabel(service: CatalogServiceView, services: CatalogServi
   return savings === null ? null : UI_MESSAGES.HOME.COMBO_SAVES.replace('{valor}', formatPrice(savings));
 }
 
-/** Combo marcado que já inclui o serviço `id`, ou `undefined`. */
+/** Itens que o serviço entrega: as partes, se for combo; ele mesmo, se for avulso. */
+function itemsOf(service: CatalogServiceView): string[] {
+  return service.comboOf.length > 0 ? service.comboOf : [service.id];
+}
+
+/** Se o combo `combo` já entrega tudo o que `service` entrega (uma parte dele ou um combo menor contido nele). */
+function covers(combo: CatalogServiceView, service: CatalogServiceView): boolean {
+  if (combo.id === service.id || combo.comboOf.length === 0) return false;
+  return itemsOf(service).every((item) => combo.comboOf.includes(item));
+}
+
+/** Combo marcado que já inclui o serviço `id` (como parte ou como combo menor), ou `undefined`. */
 export function coveringCombo(
   id: string,
   selectedIds: string[],
   services: CatalogServiceView[],
 ): CatalogServiceView | undefined {
-  return services.find((service) => selectedIds.includes(service.id) && service.comboOf.includes(id));
+  const service = services.find((item) => item.id === id);
+  if (!service) return undefined;
+  return services.find((combo) => selectedIds.includes(combo.id) && covers(combo, service));
 }
 
-/** Marca ou desmarca um serviço na ordem do catálogo; marcar um combo desmarca as partes dele. */
+/** Marca ou desmarca um serviço na ordem do catálogo; marcar um combo desmarca o que ele já inclui (partes e combos menores). */
 export function toggleService(selectedIds: string[], id: string, services: CatalogServiceView[]): string[] {
   if (selectedIds.includes(id)) return selectedIds.filter((item) => item !== id);
-  const parts = services.find((service) => service.id === id)?.comboOf ?? [];
-  const next = [...selectedIds.filter((item) => !parts.includes(item)), id];
+  const chosen = services.find((service) => service.id === id);
+  const next = [
+    ...selectedIds.filter((item) => {
+      const other = services.find((service) => service.id === item);
+      return !(chosen && other && covers(chosen, other));
+    }),
+    id,
+  ];
   return services.map((service) => service.id).filter((item) => next.includes(item));
 }

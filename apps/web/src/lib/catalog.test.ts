@@ -1,6 +1,6 @@
 import type { CatalogServiceView } from '@barbershop/contracts';
 import { describe, expect, it } from 'vitest';
-import { comboParts, comboSavingsCents, groupByCategory } from './catalog';
+import { comboParts, comboSavingsCents, coveringCombo, groupByCategory, toggleService } from './catalog';
 
 /** Serviço mínimo para os testes. */
 function service(id: string, extra: Partial<CatalogServiceView> = {}): CatalogServiceView {
@@ -75,5 +75,39 @@ describe('combo', () => {
     expect(
       comboSavingsCents(service('y', { priceCents: 9000, comboOf: ['cut', 'beard'] }), [cut, beard]),
     ).toBeNull();
+  });
+});
+
+describe('combo contido em outro', () => {
+  const cut = service('cut');
+  const beard = service('beard');
+  const brow = service('brow');
+  const small = service('small', { comboOf: ['cut', 'beard'] });
+  const big = service('big', { comboOf: ['cut', 'beard', 'brow'] });
+  const all = [cut, beard, brow, small, big];
+
+  it('marcar o combo maior desmarca o combo menor e as partes', () => {
+    // Act
+    const selected = toggleService(['small', 'brow'], 'big', all);
+
+    // Assert
+    expect(selected).toEqual(['big']);
+  });
+
+  it('com o combo maior marcado, o menor aparece como incluído', () => {
+    // Act
+    const covering = coveringCombo('small', ['big'], all);
+
+    // Assert
+    expect(covering?.id).toBe('big');
+    expect(coveringCombo('big', ['small'], all)).toBeUndefined();
+  });
+
+  it('marcar o combo menor não mexe no maior', () => {
+    // Act
+    const selected = toggleService(['brow'], 'small', all);
+
+    // Assert
+    expect(selected).toEqual(['brow', 'small']);
   });
 });
