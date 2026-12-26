@@ -8,7 +8,11 @@ export function SiteHeader({ name }: { name: string | undefined }) {
   return (
     <header className="border-b border-line bg-paper">
       <div className={`${WRAP} flex min-h-[72px] items-center justify-between gap-4`}>
-        <Link to="/" className="flex min-w-0 items-center gap-3 text-ink no-underline">
+        <Link
+          to="/"
+          aria-label={name ? undefined : UI_MESSAGES.NAV.HOME}
+          className="flex min-w-0 items-center gap-3 text-ink no-underline"
+        >
           <BarberMark />
           <span className="truncate text-[17px] font-semibold">{name ?? ''}</span>
         </Link>

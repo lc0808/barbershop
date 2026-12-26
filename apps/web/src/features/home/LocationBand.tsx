@@ -182,7 +182,9 @@ export function LocationBand({ business, today }: { business: BusinessResponse |
                         {weekdayLong(weekday)}
                         {isToday ? ` (${UI_MESSAGES.HOME.TODAY})` : ''}
                       </span>
-                      <span>{hours ? `${hours.open}–${hours.close}` : UI_MESSAGES.HOME.CLOSED}</span>
+                      <span>
+                        {business ? (hours ? `${hours.open}–${hours.close}` : UI_MESSAGES.HOME.CLOSED) : '…'}
+                      </span>
                     </li>
                   );
                 })}

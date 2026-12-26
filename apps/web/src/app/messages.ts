@@ -5,6 +5,7 @@ export const UI_MESSAGES = {
     PLACE: 'Endereço e horários',
     BOOK: 'Agendar horário',
     MAIN: 'Principal',
+    HOME: 'Página inicial',
   },
   HOME: {
     TITLE: 'Corte e barba com hora marcada, sem fila de espera.',

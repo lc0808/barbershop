@@ -26,6 +26,19 @@ afterEach(() => {
 });
 
 describe('HomePage', () => {
+  it('não diz que está fechado enquanto o horário de funcionamento não chega', async () => {
+    // Arrange
+    server.use(http.get(`${API_URL}/public/business`, () => new Promise<never>(() => {})));
+
+    // Act
+    renderRoute(<HomePage />);
+
+    // Assert
+    expect(await screen.findByRole('link', { name: 'Agendar Corte' })).toBeInTheDocument();
+    expect(screen.getByText('Segunda')).toBeInTheDocument();
+    expect(screen.queryByText('Fechado')).not.toBeInTheDocument();
+  });
+
   it('mostra o título, o status de aberto, os serviços e a equipe', async () => {
     // Act
     renderRoute(<HomePage />);

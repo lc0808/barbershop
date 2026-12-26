@@ -19,6 +19,8 @@
 
 ### Corrigido
 
+- O horário de funcionamento não mostra mais "Fechado" em todos os dias enquanto os dados carregam.
+- O link da marca no topo tem nome para leitores de tela enquanto os dados da barbearia carregam.
 - Agenda do painel: respiro acima e abaixo da grade; o último horário não fica mais sobre a borda nem cortado.
 - Expediente semanal: "Copiar para outros dias" abre uma escolha dos dias e só aplica ao confirmar, em vez de sobrescrever todos os dias de trabalho.
 - Agendamento: marcar um combo que contém outro (ex.: corte + barba + sobrancelha) desmarca o combo menor, que passa a aparecer como incluído.
