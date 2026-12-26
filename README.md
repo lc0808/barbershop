@@ -2,7 +2,7 @@
 
 Agendamento online para barbearias, salões e estúdios: o cliente escolhe serviço, profissional e horário livre sem criar conta; a equipe gerencia tudo num painel. Feito para ser personalizado por estabelecimento (marca, cores, horários).
 
-> Em desenvolvimento.
+> Projeto pessoal, no ar em <https://barbershop-lucasvieirac-dev.vercel.app/>.
 
 ## Stack
 
