@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import { WakingNotice } from '../components/layout/WakingNotice';
 import { AgendaPage } from '../features/admin/AgendaPage';
 import { ManageHubPage } from '../features/admin/ManageHub';
 import { FaqPage } from '../features/admin/FaqPage';
@@ -79,6 +80,7 @@ const router = createBrowserRouter([
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <WakingNotice />
       <RouterProvider router={router} />
     </QueryClientProvider>
   );

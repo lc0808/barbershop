@@ -51,6 +51,8 @@ import type {
   AdminCustomerLookupResponse,
 } from '@barbershop/contracts';
 
+import { serverWatch } from './serverWatch';
+
 export const API_URL: string = import.meta.env.VITE_API_URL ?? '/api';
 
 /** Erro vindo da API (ou da falta dela), com o código do contrato para escolher a mensagem. */
@@ -76,12 +78,14 @@ async function request<T>(
 ): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
-      method: init.method ?? 'GET',
-      ...(init.body === undefined
-        ? {}
-        : { body: JSON.stringify(init.body), headers: { 'content-type': 'application/json' } }),
-    });
+    response = await serverWatch.track(
+      fetch(`${API_URL}${path}`, {
+        method: init.method ?? 'GET',
+        ...(init.body === undefined
+          ? {}
+          : { body: JSON.stringify(init.body), headers: { 'content-type': 'application/json' } }),
+      }),
+    );
   } catch {
     throw new ApiError('NETWORK', 0);
   }

@@ -1,4 +1,5 @@
 export const UI_MESSAGES = {
+  SERVER_WAKING: 'O servidor estava em repouso e está acordando. Isso leva até 1 minuto.',
   NAV: {
     SERVICES: 'Serviços',
     TEAM: 'Equipe',

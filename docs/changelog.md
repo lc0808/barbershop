@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Aviso de servidor acordando: na hospedagem gratuita a API dorme sem uso; se a primeira resposta passar de 3 s, o site e o painel explicam a espera e o aviso some sozinho.
 - Deploy: `render.yaml` (API no Render), build da Vercel em `apps/web/vercel.json` e guia de publicação com Neon em `docs/personalizacao.md`. `TRUST_PROXY=true` faz os limites por IP usarem o IP do visitante atrás do proxy.
 - Fotos pelo painel, fase (d), só para administradores: foto do profissional (com preto e branco opcional), fotos do topo, dos serviços e do espaço em **Configurações**, e tela **Galeria** com envio, descrição, estilo, profissional, ordem e exclusão (até 60). Enquadramento arrastando ou pelo teclado com zoom, redução no aparelho e progresso do envio. A API (`/admin/images`, `/admin/gallery`, `/admin/professionals/:id/photo`, `/admin/settings/images`) guarda as fotos no Postgres em WebP sem metadados, entrega em `/public/images/<id>.webp` com cache imutável e apaga as que ficam sem uso.
 - Painel da equipe, fase (c), só para administradores, no menu **Mais**:
